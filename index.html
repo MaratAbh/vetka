@@ -527,6 +527,9 @@
 
       var allEventReels = [];
       var mySubscribed = {};
+      var myBonusClaims = {};
+      var myBonuses = {};
+      var bonusDialogEl = null;
 
       var slides = [];
       var videoUrls = [];
@@ -596,6 +599,119 @@
         }
       }
 
+      async function loadMyBonusClaims(){
+        try {
+          var user = await authReady;
+          if (!user) return;
+          var res = await supabaseClient.from('bonus_claims')
+            .select('id,bonus_id,status,redemption_code,claimed_at')
+            .eq('user_id', user.id);
+          if (res && res.error) throw res.error;
+          myBonusClaims = {};
+          (res.data || []).forEach(function(row){
+            if (row && row.bonus_id && row.status !== 'expired') myBonusClaims[row.bonus_id] = row;
+          });
+        } catch(e) {
+          console.warn('loadMyBonusClaims error:', e);
+        }
+      }
+
+      async function loadActiveBonuses(){
+        try {
+          var res = await supabaseClient.from('bonuses')
+            .select('id,title,description,button_text,status,starts_at,expires_at,total_limit')
+            .eq('status', 'active');
+          if (res && res.error) throw res.error;
+          myBonuses = {};
+          (res.data || []).forEach(function(row){ if (row && row.id) myBonuses[row.id] = row; });
+        } catch(e) { console.warn('loadActiveBonuses error:', e); }
+      }
+
+      function getBonusIdFromCta(value){
+        var match = String(value || '').trim().match(/^bonus:([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i);
+        return match ? match[1] : null;
+      }
+
+      function ensureBonusDialog(){
+        if (bonusDialogEl) return bonusDialogEl;
+        var overlay = document.createElement('div');
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);';
+        var panel = document.createElement('div');
+        panel.style.cssText = 'width:min(100%,360px);padding:26px 22px 22px;border:1px solid rgba(205,255,74,.28);border-radius:24px;background:#111216;color:#fff;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.5);font-family:Inter,Arial,sans-serif;';
+        var heading = document.createElement('div');
+        heading.textContent = 'Ваш бонус';
+        heading.setAttribute('data-bonus-heading', '');
+        heading.style.cssText = 'font-size:21px;font-weight:800;margin-bottom:9px;';
+        var description = document.createElement('div');
+        description.textContent = 'Покажите этот код сотруднику заведения';
+        description.setAttribute('data-bonus-description', '');
+        description.style.cssText = 'font-size:13px;line-height:1.45;color:rgba(255,255,255,.68);margin-bottom:18px;';
+        var code = document.createElement('div');
+        code.style.cssText = 'padding:16px 10px;border-radius:14px;background:#202226;color:#CDFF4A;font-size:19px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;user-select:all;margin-bottom:14px;';
+        var copy = document.createElement('button');
+        copy.type = 'button'; copy.textContent = 'Скопировать код';
+        copy.style.cssText = 'width:100%;padding:14px;border:0;border-radius:14px;background:#CDFF4A;color:#10120a;font-weight:800;font-size:15px;margin-bottom:9px;';
+        var close = document.createElement('button');
+        close.type = 'button'; close.textContent = 'Закрыть';
+        close.style.cssText = 'width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:transparent;color:#fff;font-weight:700;font-size:14px;';
+        copy.addEventListener('click', async function(){
+          try { await copyToClipboard(code.textContent); copy.textContent = 'Скопировано'; }
+          catch(e){ showToast('Не удалось скопировать код'); }
+        });
+        close.addEventListener('click', function(){ overlay.style.display = 'none'; });
+        overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.style.display = 'none'; });
+        panel.appendChild(heading); panel.appendChild(description); panel.appendChild(code); panel.appendChild(copy); panel.appendChild(close);
+        overlay.appendChild(panel); document.body.appendChild(overlay);
+        overlay.__code = code; overlay.__copy = copy;
+        bonusDialogEl = overlay;
+        return overlay;
+      }
+
+      function showBonusCodeDialog(codeValue, bonusId){
+        var dialog = ensureBonusDialog();
+        var bonus = myBonuses[bonusId] || {};
+        var heading = dialog.querySelector('[data-bonus-heading]');
+        var description = dialog.querySelector('[data-bonus-description]');
+        if (heading) heading.textContent = bonus.title || 'Ваш бонус';
+        if (description) description.textContent = bonus.description || 'Покажите этот код сотруднику заведения';
+        dialog.__code.textContent = String(codeValue || '');
+        dialog.__copy.textContent = 'Скопировать код';
+        dialog.style.display = 'flex';
+      }
+
+      async function claimBonus(bonusId){
+        var user = await authReady;
+        if (!user) throw new Error('Не удалось определить пользователя. Перезапустите приложение.');
+        var result = await supabaseClient.rpc('claim_bonus', { p_bonus_id: bonusId });
+        if (result.error) throw result.error;
+        var payload = result.data;
+        if (Array.isArray(payload)) payload = payload[0];
+        if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch(e){} }
+        if (!payload || payload.success !== true || !payload.redemption_code) {
+          var reason = payload && (payload.error || payload.message);
+          throw new Error(reason || 'Не удалось активировать бонус.');
+        }
+        var claim = {
+          id: payload.claim_id || null,
+          bonus_id: bonusId,
+          status: payload.status || 'claimed',
+          redemption_code: payload.redemption_code
+        };
+        myBonusClaims[bonusId] = claim;
+        return claim;
+      }
+
+      function updateBonusButton(btn, bonusId, reel){
+        var claim = myBonusClaims[bonusId];
+        var bonus = myBonuses[bonusId];
+        var label = claim ? 'Бонус получен' : ((bonus && bonus.button_text) || (reel && reel.cta_label) || 'Получить бонус');
+        btn.dataset.bonusClaimed = claim ? '1' : '0';
+        btn.classList.toggle('subscribed', !!claim);
+        btn.innerHTML = (claim ? goBtnIcon(true) : goBtnIcon(false)) + '<span>' + escapeHtml(label) + '</span>';
+      }
+
       function findReelById(id){
         for (var i = 0; i < allEventReels.length; i++) {
           if (allEventReels[i].id === id) return allEventReels[i];
@@ -625,21 +741,26 @@
 
       function goBtnHtml(reel){
         if (ctaState(reel) === 'hidden') return '';
+        var bonusId = getBonusIdFromCta(reel.cta_url);
+        var bonusClaim = bonusId ? myBonusClaims[bonusId] : null;
         var isSub = !!mySubscribed[reel.id];
-        var cls = isSub ? 'go-btn subscribed' : 'go-btn';
-        var label = goBtnLabel(reel, isSub);
+        var cls = (bonusClaim || isSub) ? 'go-btn subscribed' : 'go-btn';
+        var label = bonusClaim ? 'Бонус получен' : goBtnLabel(reel, isSub);
         return '<button class="' + cls + '" data-go type="button" ' +
           'data-subscribed="' + (isSub ? '1' : '0') + '" ' +
           'data-cta-url="' + escapeAttr(reel.cta_url || '') + '" ' +
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
-          'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
+          'data-place="' + escapeAttr(reel.place || '') + '" ' +
+          'data-bonus-id="' + escapeAttr(bonusId || '') + '">' +
+          goBtnIcon(bonusClaim || isSub) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
       function updateGoBtn(btn, reel, isSub){
         if (!btn || !reel) return;
+        var bonusId = getBonusIdFromCta(reel.cta_url);
+        if (bonusId) { updateBonusButton(btn, bonusId, reel); return; }
         btn.dataset.subscribed = isSub ? '1' : '0';
         if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
         btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
@@ -1211,12 +1332,39 @@
             if (btn.dataset.inflight === '1') return;
 
             var ctaUrl = btn.getAttribute('data-cta-url') || '';
-            var cta = String(ctaUrl).trim().toLowerCase();
+            var bonusId = getBonusIdFromCta(ctaUrl);
             var reelId = btn.getAttribute('data-reel-id') || '';
             var vibeTitle = btn.getAttribute('data-vibe-title') || '';
             var place = btn.getAttribute('data-place') || '';
             var isSub = btn.dataset.subscribed === '1';
 
+            if (bonusId) {
+              var existingClaim = myBonusClaims[bonusId];
+              if (existingClaim && existingClaim.redemption_code) {
+                showBonusCodeDialog(existingClaim.redemption_code, bonusId);
+                return;
+              }
+              btn.dataset.inflight = '1'; btn.disabled = true;
+              try {
+                trackEvent('bonus_claim_click', { slide_id: reelId, bonus_id: bonusId });
+                var claim = await claimBonus(bonusId);
+                updateBonusButton(btn, bonusId, findReelById(reelId) || { cta_label: 'Получить бонус' });
+                showBonusCodeDialog(claim.redemption_code, bonusId);
+                showToast('Бонус активирован');
+                trackEvent('bonus_claim_success', { slide_id: reelId, bonus_id: bonusId });
+              } catch(err) {
+                console.warn('claimBonus error:', err);
+                var msg = String(err && err.message || 'Не удалось активировать бонус');
+                if (/duplicate|unique/i.test(msg)) msg = 'Этот бонус уже был получен. Обновите ленту, чтобы увидеть код.';
+                showToast(msg.length > 100 ? 'Не удалось активировать бонус. Попробуйте позже.' : msg);
+                try { await loadMyBonusClaims(); refreshSubscriptionUI(); } catch(e2){}
+              } finally {
+                btn.dataset.inflight = '0'; btn.disabled = false;
+              }
+              return;
+            }
+
+            var cta = String(ctaUrl).trim().toLowerCase();
             if (cta && cta !== 'none' && !isSub) {
               trackEvent('go_click', { slide_id: reelId, has_url: true });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
@@ -1231,40 +1379,24 @@
             }
 
             btn.dataset.inflight = '1';
-
-            var reel = findReelById(reelId) || {
-              id: reelId,
-              cta_url: ctaUrl,
-              cta_label: null,
-              vibe_title: vibeTitle,
-              place: place
-            };
-
+            var reel = findReelById(reelId) || { id: reelId, cta_url: ctaUrl, cta_label: null, vibe_title: vibeTitle, place: place };
             if (isSub) {
               var okU = await unsubscribeFromReel(reelId);
               btn.dataset.inflight = '0';
               if (okU) {
-                delete mySubscribed[reelId];
-                updateGoBtn(btn, reel, false);
-                showToast(t('go_unsub_ok'));
-                trackEvent('unsubscribe_reel', { slide_id: reelId });
-              } else {
-                showToast(t('go_error'));
-              }
+                delete mySubscribed[reelId]; updateGoBtn(btn, reel, false);
+                showToast(t('go_unsub_ok')); trackEvent('unsubscribe_reel', { slide_id: reelId });
+              } else { showToast(t('go_error')); }
             } else {
               trackEvent('go_click', { slide_id: reelId, has_url: false });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
               var okS = await subscribeToReel(reelId, vibeTitle, place);
               btn.dataset.inflight = '0';
               if (okS) {
-                mySubscribed[reelId] = true;
-                updateGoBtn(btn, reel, true);
-                showToast(t('go_ok_toast'));
-                trackEvent('subscribe_reel', { slide_id: reelId });
+                mySubscribed[reelId] = true; updateGoBtn(btn, reel, true);
+                showToast(t('go_ok_toast')); trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
-              } else {
-                showToast(t('go_error'));
-              }
+              } else { showToast(t('go_error')); }
             }
           });
         });
@@ -1452,7 +1584,7 @@
                 onboarding = null;
               }
 
-              try { await loadMySubscriptions(); } catch(e){}
+              try { await Promise.all([loadMySubscriptions(), loadMyBonusClaims(), loadActiveBonuses()]); } catch(e){}
               renderSingleReel(reel);
               loaded = true;
               return;
@@ -1468,7 +1600,7 @@
 
           if (onboardingDismissed) bootFeed();
 
-          loadMySubscriptions().then(function(){
+          Promise.all([loadMySubscriptions(), loadMyBonusClaims(), loadActiveBonuses()]).then(function(){
             refreshSubscriptionUI();
           });
         } catch (err) {

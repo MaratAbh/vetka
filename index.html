@@ -7,6 +7,15 @@
 <meta name="color-scheme" content="dark">
 <title>VETKA</title>
 
+<!-- OG / Social preview -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="VETKA — меньше афиши, больше вайба">
+<meta property="og:description" content="Смотри короткие видео событий, погружайся в атмосферу и находи то, что тебе действительно интересно.">
+<meta property="og:url" content="https://t.me/vetkaevent_bot">
+<!-- ЗАМЕНИ на реальную картинку 1200×630 -->
+<meta property="og:image" content="https://rlkjsjgktyltvxnfyski.supabase.co/storage/v1/object/public/og/vetka-og.png">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="preconnect" href="https://telegram.org" crossorigin>
 <link rel="dns-prefetch" href="https://telegram.org">
 <link rel="preconnect" href="https://rlkjsjgktyltvxnfyski.supabase.co" crossorigin>
@@ -33,13 +42,14 @@
   .onboarding.dragging{transition:none;}
   .onboarding.gone{transform:translateY(-100%);opacity:0;pointer-events:none;}
 
-  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:scale(1.2);opacity:0;transition:opacity .5s ease;}
+  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:scale(1.2);opacity:0;transition:opacity .6s ease;}
   .onboarding.ready .onb-bg{opacity:1;}
 
   .onb-col{display:flex;flex-direction:column;gap:6px;will-change:transform;}
   .onb-col .tile{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#1a1a26 0%,#0a0a12 100%);border-radius:10px;overflow:hidden;flex:none;}
   .onb-col .tile::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 30% 30%,rgba(205,255,74,.06),transparent 60%),radial-gradient(50% 40% at 70% 70%,rgba(122,108,255,.08),transparent 60%);pointer-events:none;z-index:1;}
-  .onb-col .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0a0a12;transform:translateZ(0);backface-visibility:hidden;pointer-events:none;}
+  .onb-col .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:transparent;transform:translateZ(0);backface-visibility:hidden;pointer-events:none;opacity:0;transition:opacity .5s ease;}
+  .onb-col .tile video.loaded{opacity:1;}
 
   .onb-col-up{animation:colUp 60s linear infinite;animation-play-state:paused;}
   .onb-col-down{animation:colDown 60s linear infinite;animation-play-state:paused;}
@@ -53,11 +63,16 @@
 
   .onb-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(42px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none;}
 
-  .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease;}
+  @keyframes onbTextIn{
+    from{opacity:0;transform:translateY(16px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .7s ease .1s both;}
   .onb-mark svg{width:100%;height:100%;display:block;}
-  .onb-logo{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(48px,15vw,68px);line-height:.94;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.7);opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease;}
+  .onb-logo{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(48px,15vw,68px);line-height:.94;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.7);animation:onbTextIn .7s ease .2s both;}
   .onb-logo em{font-style:normal;color:#CDFF4A;}
-  .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease;}
+  .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);animation:onbTextIn .7s ease .35s both;}
   .onb-tag em{font-style:normal;color:#CDFF4A;}
   .onb-description{
     margin-top:12px;
@@ -69,24 +84,15 @@
     letter-spacing:-.01em;
     color:rgba(255,255,255,.76);
     text-shadow:0 2px 16px rgba(0,0,0,.8);
-    opacity:0;
-    transform:translateY(16px);
-    transition:opacity .7s ease,transform .7s ease;
+    animation:onbTextIn .7s ease .45s both;
   }
   .onb-description p{margin:0;}
   .onb-description p + p{margin-top:8px;}
-  .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease;}
+  .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:onbTextIn .7s ease .5s both;}
   .onb-hint i{display:block;width:1.5px;height:34px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));animation:onbHint 2s ease-in-out infinite;}
   @keyframes onbHint{0%{transform:translateY(-10px) scaleY(.3);opacity:0;}45%{opacity:1;}100%{transform:translateY(10px) scaleY(1);opacity:0;}}
 
-  .onboarding.ready .onb-mark{opacity:1;transform:none;transition-delay:.1s;}
-  .onboarding.ready .onb-logo{opacity:1;transform:none;transition-delay:.2s;}
-  .onboarding.ready .onb-tag{opacity:1;transform:none;transition-delay:.35s;}
-  .onboarding.ready .onb-description{opacity:1;transform:none;transition-delay:.45s;}
-  .onboarding.ready .onb-hint{opacity:1;transform:none;transition-delay:.5s;}
-
-  .lang-switch{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:16px;z-index:10;display:flex;gap:2px;padding:4px;border-radius:100px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);pointer-events:auto;opacity:0;transition:opacity .5s ease;}
-  .onboarding.ready .lang-switch{opacity:1;transition-delay:.3s;}
+  .lang-switch{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:16px;z-index:10;display:flex;gap:2px;padding:4px;border-radius:100px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);pointer-events:auto;animation:onbTextIn .5s ease .15s both;}
   .lang-switch button{background:transparent;border:0;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;padding:6px 11px;border-radius:100px;cursor:pointer;transition:background .2s ease, color .2s ease, transform .12s ease;}
   .lang-switch button.active{background:#CDFF4A;color:#07070a;}
   .lang-switch button:active{transform:scale(.94);}
@@ -263,23 +269,23 @@
 </head>
 <body>
 
-  <div class="onboarding ready" id="onboarding">
+  <div class="onboarding" id="onboarding">
     <div class="onb-bg" id="onbBg">
       <div class="onb-col onb-col-up">
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
       </div>
       <div class="onb-col onb-col-down">
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
-        <div class="tile"><video muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
       </div>
     </div>
 
@@ -431,6 +437,8 @@
       var SUPABASE_URL = 'https://rlkjsjgktyltvxnfyski.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsa2pzamdrdHlsdHZ4bmZ5c2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzOTc4NzQsImV4cCI6MjEwNTk3Mzg3NH0.nMcWA6Bo5GtUHDLIqLKqmR0Qa8b39hfKUSSeiVlIgCk';
 
+      var CTA_NONE = 'none';
+
       async function api(path, query, timeoutMs){
         var ctrl = new AbortController();
         var timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, timeoutMs || 12000);
@@ -527,9 +535,6 @@
 
       var allEventReels = [];
       var mySubscribed = {};
-      var myBonusClaims = {};
-      var myBonuses = {};
-      var bonusDialogEl = null;
 
       var slides = [];
       var videoUrls = [];
@@ -544,10 +549,12 @@
       var onboardingDismissed = false;
       var feedBooted = false;
       var onboardingClosing = false;
+      var cachedUser = null;
 
       var SESSION_ID = (crypto.randomUUID ? crypto.randomUUID() : 'sid-' + Date.now());
       var toastTimer;
       var flushTimer = null;
+      var PENDING_KEY = 'vetka_pending_events';
 
       function showToast(text){
         if (!toast) return;
@@ -579,7 +586,7 @@
       }
       async function loadReelById(id){
         try {
-          var rows = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&limit=1');
+          var rows = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
         } catch(e){ console.warn('loadReelById error:', e); }
         return null;
@@ -594,122 +601,18 @@
               if (r && r.reel_id) mySubscribed[r.reel_id] = true;
             });
           }
+          var tgId = readTgId();
+          if (tgId) {
+            var res2 = await supabaseClient.from('subscriptions').select('reel_id').eq('tg_id', tgId);
+            if (res2 && res2.data) {
+              res2.data.forEach(function(r){
+                if (r && r.reel_id) mySubscribed[r.reel_id] = true;
+              });
+            }
+          }
         } catch(e) {
           console.warn('loadMySubscriptions error:', e);
         }
-      }
-
-      async function loadMyBonusClaims(){
-        try {
-          var user = await authReady;
-          if (!user) return;
-          var res = await supabaseClient.from('bonus_claims')
-            .select('id,bonus_id,status,redemption_code,claimed_at')
-            .eq('user_id', user.id);
-          if (res && res.error) throw res.error;
-          myBonusClaims = {};
-          (res.data || []).forEach(function(row){
-            if (row && row.bonus_id && row.status !== 'expired') myBonusClaims[row.bonus_id] = row;
-          });
-        } catch(e) {
-          console.warn('loadMyBonusClaims error:', e);
-        }
-      }
-
-      async function loadActiveBonuses(){
-        try {
-          var res = await supabaseClient.from('bonuses')
-            .select('id,title,description,button_text,status,starts_at,expires_at,total_limit')
-            .eq('status', 'active');
-          if (res && res.error) throw res.error;
-          myBonuses = {};
-          (res.data || []).forEach(function(row){ if (row && row.id) myBonuses[row.id] = row; });
-        } catch(e) { console.warn('loadActiveBonuses error:', e); }
-      }
-
-      function getBonusIdFromCta(value){
-        var match = String(value || '').trim().match(/^bonus:([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i);
-        return match ? match[1] : null;
-      }
-
-      function ensureBonusDialog(){
-        if (bonusDialogEl) return bonusDialogEl;
-        var overlay = document.createElement('div');
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);';
-        var panel = document.createElement('div');
-        panel.style.cssText = 'width:min(100%,360px);padding:26px 22px 22px;border:1px solid rgba(205,255,74,.28);border-radius:24px;background:#111216;color:#fff;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.5);font-family:Inter,Arial,sans-serif;';
-        var heading = document.createElement('div');
-        heading.textContent = 'Ваш бонус';
-        heading.setAttribute('data-bonus-heading', '');
-        heading.style.cssText = 'font-size:21px;font-weight:800;margin-bottom:9px;';
-        var description = document.createElement('div');
-        description.textContent = 'Покажите этот код сотруднику заведения';
-        description.setAttribute('data-bonus-description', '');
-        description.style.cssText = 'font-size:13px;line-height:1.45;color:rgba(255,255,255,.68);margin-bottom:18px;';
-        var code = document.createElement('div');
-        code.style.cssText = 'padding:16px 10px;border-radius:14px;background:#202226;color:#CDFF4A;font-size:19px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;user-select:all;margin-bottom:14px;';
-        var copy = document.createElement('button');
-        copy.type = 'button'; copy.textContent = 'Скопировать код';
-        copy.style.cssText = 'width:100%;padding:14px;border:0;border-radius:14px;background:#CDFF4A;color:#10120a;font-weight:800;font-size:15px;margin-bottom:9px;';
-        var close = document.createElement('button');
-        close.type = 'button'; close.textContent = 'Закрыть';
-        close.style.cssText = 'width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:transparent;color:#fff;font-weight:700;font-size:14px;';
-        copy.addEventListener('click', async function(){
-          try { await copyToClipboard(code.textContent); copy.textContent = 'Скопировано'; }
-          catch(e){ showToast('Не удалось скопировать код'); }
-        });
-        close.addEventListener('click', function(){ overlay.style.display = 'none'; });
-        overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.style.display = 'none'; });
-        panel.appendChild(heading); panel.appendChild(description); panel.appendChild(code); panel.appendChild(copy); panel.appendChild(close);
-        overlay.appendChild(panel); document.body.appendChild(overlay);
-        overlay.__code = code; overlay.__copy = copy;
-        bonusDialogEl = overlay;
-        return overlay;
-      }
-
-      function showBonusCodeDialog(codeValue, bonusId){
-        var dialog = ensureBonusDialog();
-        var bonus = myBonuses[bonusId] || {};
-        var heading = dialog.querySelector('[data-bonus-heading]');
-        var description = dialog.querySelector('[data-bonus-description]');
-        if (heading) heading.textContent = bonus.title || 'Ваш бонус';
-        if (description) description.textContent = bonus.description || 'Покажите этот код сотруднику заведения';
-        dialog.__code.textContent = String(codeValue || '');
-        dialog.__copy.textContent = 'Скопировать код';
-        dialog.style.display = 'flex';
-      }
-
-      async function claimBonus(bonusId){
-        var user = await authReady;
-        if (!user) throw new Error('Не удалось определить пользователя. Перезапустите приложение.');
-        var result = await supabaseClient.rpc('claim_bonus', { p_bonus_id: bonusId });
-        if (result.error) throw result.error;
-        var payload = result.data;
-        if (Array.isArray(payload)) payload = payload[0];
-        if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch(e){} }
-        if (!payload || payload.success !== true || !payload.redemption_code) {
-          var reason = payload && (payload.error || payload.message);
-          throw new Error(reason || 'Не удалось активировать бонус.');
-        }
-        var claim = {
-          id: payload.claim_id || null,
-          bonus_id: bonusId,
-          status: payload.status || 'claimed',
-          redemption_code: payload.redemption_code
-        };
-        myBonusClaims[bonusId] = claim;
-        return claim;
-      }
-
-      function updateBonusButton(btn, bonusId, reel){
-        var claim = myBonusClaims[bonusId];
-        var bonus = myBonuses[bonusId];
-        var label = claim ? 'Бонус получен' : ((bonus && bonus.button_text) || (reel && reel.cta_label) || 'Получить бонус');
-        btn.dataset.bonusClaimed = claim ? '1' : '0';
-        btn.classList.toggle('subscribed', !!claim);
-        btn.innerHTML = (claim ? goBtnIcon(true) : goBtnIcon(false)) + '<span>' + escapeHtml(label) + '</span>';
       }
 
       function findReelById(id){
@@ -721,7 +624,7 @@
 
       function ctaState(reel){
         var cta = String(reel.cta_url == null ? '' : reel.cta_url).trim();
-        if (cta.toLowerCase() === 'none') return 'hidden';
+        if (cta.toLowerCase() === CTA_NONE) return 'hidden';
         if (cta) return 'buy';
         return 'follow';
       }
@@ -741,26 +644,21 @@
 
       function goBtnHtml(reel){
         if (ctaState(reel) === 'hidden') return '';
-        var bonusId = getBonusIdFromCta(reel.cta_url);
-        var bonusClaim = bonusId ? myBonusClaims[bonusId] : null;
         var isSub = !!mySubscribed[reel.id];
-        var cls = (bonusClaim || isSub) ? 'go-btn subscribed' : 'go-btn';
-        var label = bonusClaim ? 'Бонус получен' : goBtnLabel(reel, isSub);
+        var cls = isSub ? 'go-btn subscribed' : 'go-btn';
+        var label = goBtnLabel(reel, isSub);
         return '<button class="' + cls + '" data-go type="button" ' +
           'data-subscribed="' + (isSub ? '1' : '0') + '" ' +
           'data-cta-url="' + escapeAttr(reel.cta_url || '') + '" ' +
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
-          'data-place="' + escapeAttr(reel.place || '') + '" ' +
-          'data-bonus-id="' + escapeAttr(bonusId || '') + '">' +
-          goBtnIcon(bonusClaim || isSub) + '<span>' + escapeHtml(label) + '</span>' +
+          'data-place="' + escapeAttr(reel.place || '') + '">' +
+          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
       function updateGoBtn(btn, reel, isSub){
         if (!btn || !reel) return;
-        var bonusId = getBonusIdFromCta(reel.cta_url);
-        if (bonusId) { updateBonusButton(btn, bonusId, reel); return; }
         btn.dataset.subscribed = isSub ? '1' : '0';
         if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
         btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
@@ -842,9 +740,8 @@
         slides.forEach(function(s, i){
           var v = s.querySelector('video');
           videoUrls[i] = v ? (v.dataset.src || null) : null;
-          if (v && v.parentNode) {
-            try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); v.parentNode.removeChild(v); } catch(e){}
-          }
+          // Видео оставляем в DOM — src установится лениво в rebuildVideoFor
+          if (v) { try { v.muted = true; } catch(e){} }
         });
 
         bindHandlers();
@@ -892,39 +789,59 @@
         var c = slides[idx].querySelector('.video');
         return c ? c.querySelector('video') : null;
       }
+
       function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
         var url = videoUrls[idx]; if (!url) return null;
         var container = slides[idx].querySelector('.video'); if (!container) return null;
-        var old = container.querySelector('video');
-        if (old) {
-          if (prime && old.readyState < 2 && old.networkState !== 2) {
-            try { var op = old.play(); if (op && op.then) op.then(function(){ try { old.pause(); old.currentTime = 0; } catch(e){} }).catch(function(){}); } catch(e){}
-          }
-          return old;
+
+        var v = container.querySelector('video');
+        if (!v) {
+          v = document.createElement('video');
+          v.setAttribute('playsinline','');
+          v.setAttribute('webkit-playsinline','');
+          v.setAttribute('loop','');
+          v.muted = true;
+          container.appendChild(v);
         }
-        var v = document.createElement('video');
-        v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('loop',''); v.setAttribute('preload','auto');
-        v.muted = true; v.src = url; v.dataset.src = url; container.appendChild(v);
-        if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else if (prime) {
-          try {
-            var pp = v.play();
-            if (pp && pp.then) pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
-            else { try { v.pause(); v.currentTime = 0; } catch(e){} }
-          } catch(e){}
+
+        // Ставим src только если его ещё нет
+        if (!v.getAttribute('src')) {
+          v.setAttribute('preload', 'auto');
+          v.dataset.src = url;
+          v.src = url;
+        }
+
+        if (autoplay) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+        } else if (prime) {
+          if (v.readyState < 2) {
+            try {
+              var pp = v.play();
+              if (pp && pp.then) {
+                pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
+              } else {
+                try { v.pause(); v.currentTime = 0; } catch(e){}
+              }
+            } catch(e){}
+          }
         }
         return v;
       }
+
       function setActiveSlide(idx){
         if (!slides.length) return;
         for (var i = 0; i < slides.length; i++) {
-          var v0 = getVideo(i); if (!v0) continue;
+          if (i === idx) continue;
+          var v0 = getVideo(i);
+          if (!v0) continue;
           try { v0.muted = true; } catch(e){}
-          if (i !== idx) { try { v0.pause(); } catch(e){} try { v0.currentTime = 0; } catch(e){} }
+          try { v0.pause(); } catch(e){}
+          try { v0.currentTime = 0; } catch(e){}
         }
-        var cur = getVideo(idx);
-        if (!cur) { rebuildVideoFor(idx, false, false); cur = getVideo(idx); }
+
+        var cur = rebuildVideoFor(idx, false, false) || getVideo(idx);
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
@@ -933,11 +850,22 @@
           if (p && p.then) p.then(unmute).catch(function(){});
           else requestAnimationFrame(unmute);
         }
-        for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
+
+        for (var k = 1; k <= WINDOW_FWD; k++) {
+          var ni = idx + k;
+          if (ni < slides.length) rebuildVideoFor(ni, false, true);
+        }
+      }
+
+      function getViewportHeight(){
+        if (window.visualViewport && window.visualViewport.height > 100) {
+          return window.visualViewport.height;
+        }
+        return window.innerHeight;
       }
 
       function layoutReels(){
-        var vh = window.innerHeight;
+        var vh = getViewportHeight();
         if (!vh || vh < 100) return;
         feed.style.height = vh + 'px';
         var all = feed.querySelectorAll('.slide');
@@ -976,6 +904,113 @@
           if (onboarding && onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
           onboarding = null;
         }, 600);
+      }
+
+      // ===== ОНБОРДИНГ =====
+      var onbFirstLeft = false;
+      var onbFirstRight = false;
+      var onbMosaicShown = false;
+
+      function onbShowMosaic(){
+        if (onbMosaicShown) return;
+        if (!onboarding || onboardingClosing) return;
+        onbMosaicShown = true;
+        console.log('[VETKA] mosaic ready');
+        onboarding.classList.add('ready');
+      }
+
+      function onbMarkSlot(slot, reason){
+        console.log('[VETKA] slot fired:', slot, reason);
+        if (slot === 'left') onbFirstLeft = true;
+        if (slot === 'right') onbFirstRight = true;
+        if (onbFirstLeft && onbFirstRight) onbShowMosaic();
+      }
+
+      function onbLoadFirstTile(v, slot){
+        if (!v) { onbMarkSlot(slot, 'no-video'); return; }
+        var url = v.dataset.src;
+        if (!url) { onbMarkSlot(slot, 'no-url'); return; }
+
+        console.log('[VETKA] loading first tile:', slot, url);
+
+        v.muted = true;
+        v.volume = 0;
+        v.setAttribute('muted','');
+        v.setAttribute('playsinline','');
+        v.setAttribute('webkit-playsinline','');
+        v.setAttribute('preload','auto');
+        v.setAttribute('loop','');
+
+        v.addEventListener('playing', function(){
+          onbMarkSlot(slot, 'playing');
+        }, { once: true });
+
+        v.addEventListener('loadeddata', function(){
+          console.log('[VETKA] loadeddata:', slot);
+          v.classList.add('loaded');
+          var p = v.play();
+          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] play after loadeddata failed:', slot, e.name); });
+        }, { once: true });
+
+        v.addEventListener('error', function(){
+          console.log('[VETKA] video error:', slot, v.error && v.error.code, v.error && v.error.message);
+          onbMarkSlot(slot, 'error');
+        }, { once: true });
+
+        v.src = url;
+        try { v.load(); } catch(e){}
+        try {
+          var p = v.play();
+          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] initial play failed:', slot, e.name); });
+        } catch(e){}
+      }
+
+      function onbLoadBackgroundTile(v){
+        if (!v || v.dataset.bgStarted) return;
+        var url = v.dataset.src;
+        if (!url) return;
+        v.dataset.bgStarted = '1';
+
+        v.muted = true;
+        v.volume = 0;
+        v.setAttribute('muted','');
+        v.setAttribute('playsinline','');
+        v.setAttribute('webkit-playsinline','');
+        v.setAttribute('preload','auto');
+        v.setAttribute('loop','');
+
+        v.addEventListener('loadeddata', function(){
+          v.classList.add('loaded');
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+        }, { once: true });
+        v.addEventListener('error', function(){
+          console.log('[VETKA] bg video error:', v.error && v.error.code);
+        }, { once: true });
+
+        v.src = url;
+        try { v.load(); } catch(e){}
+        var p = v.play();
+        if (p && p.catch) p.catch(function(){});
+      }
+
+      function onbStartMosaic(){
+        if (!onboarding) return;
+        var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
+        console.log('[VETKA] onbStartMosaic, videos:', onbVids.length);
+        if (onbVids.length < 12) return;
+
+        onbLoadFirstTile(onbVids[0], 'left');
+        onbLoadFirstTile(onbVids[9], 'right');
+
+        setTimeout(onbShowMosaic, 5000);
+
+        var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
+        rest.forEach(function(i, idx){
+          setTimeout(function(){
+            if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
+          }, 400 + idx * 200);
+        });
       }
 
       if (onboarding) {
@@ -1024,132 +1059,28 @@
           dismissOnboarding();
         });
 
-        var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
-        // Load the first visible tiles in both columns first, then fill the rest.
-        var loadOrder = [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11];
-        var onbReadyShown = false;
-        var onbReadyCount = 0;
-        var onbRequired = onbVids.length;
-        var onbMaxWaitTimer = null;
-        var onbLoadedCount = 0;
-        var onbSecondaryStarted = false;
-
-        function showOnboardingReady(){
-          if (onbReadyShown) return;
-          onbReadyShown = true;
-          if (onboarding) onboarding.classList.add('ready');
-          if (onbMaxWaitTimer) { clearTimeout(onbMaxWaitTimer); onbMaxWaitTimer = null; }
-        }
-
-        function watchVideoReady(v){
-          if (!v || v.__onbWatched) return;
-          v.__onbWatched = true;
-          var fire = function(){
-            if (v.__onbFired) return;
-            v.__onbFired = true;
-            onbReadyCount++;
-            if (onbReadyCount >= onbRequired) showOnboardingReady();
-          };
-          if (v.readyState >= 2) { fire(); return; }
-          v.addEventListener('loadeddata', fire, { once: true });
-          v.addEventListener('error', fire, { once: true });
-        }
-
-        // The onboarding is visible immediately; this is only a fallback for older markup.
-        onbMaxWaitTimer = setTimeout(showOnboardingReady, 1200);
-
-        function addVideoPreconnect(url){
-          try {
-            var origin = new URL(url, window.location.href).origin;
-            if (!origin || document.querySelector('link[data-onb-preconnect="' + origin + '"]')) return;
-            var link = document.createElement('link');
-            link.rel = 'preconnect';
-            link.href = origin;
-            link.crossOrigin = 'anonymous';
-            link.setAttribute('data-onb-preconnect', origin);
-            document.head.appendChild(link);
-          } catch(e){}
-        }
-
-        function startOnbVideo(index, priority){
-          var v = onbVids[index];
-          if (!v || v.dataset.started) return;
-          var url = v.dataset.src;
-          if (!url) return;
-          v.dataset.started = '1';
-          v.muted = true;
-          v.setAttribute('muted','');
-          v.setAttribute('playsinline','');
-          v.setAttribute('webkit-playsinline','');
-          v.setAttribute('autoplay','');
-          v.setAttribute('preload','auto');
-          if (priority) {
-            try { v.setAttribute('fetchpriority', 'high'); } catch(e){}
-          }
-          watchVideoReady(v);
-          v.addEventListener('loadeddata', function(){
-            var p = v.play();
-            if (p && p.catch) p.catch(function(){});
-          }, { once: true });
-          v.src = url;
-          try { v.load(); } catch(e){}
-          var p = v.play();
-          if (p && p.catch) p.catch(function(){});
-          onbLoadedCount++;
-        }
-
-        function loadOnbBatch(){
-          if (!onboarding) return;
-          // First six tiles are started together so both columns become animated quickly.
-          for (var i = 0; i < 6; i++) {
-            var firstIndex = loadOrder[i];
-            if (firstIndex !== undefined) {
-              addVideoPreconnect(onbVids[firstIndex] && onbVids[firstIndex].dataset.src || '');
-              startOnbVideo(firstIndex, i < 4);
-            }
-          }
-          // Start the remaining tiles as soon as the first frames begin arriving,
-          // with a short safety timeout so slow connections do not stall the sequence.
-          var secondaryStarted = false;
-          function startSecondary(){
-            if (secondaryStarted || !onboarding) return;
-            secondaryStarted = true;
-            for (var j = 6; j < loadOrder.length; j++) {
-              var nextIndex = loadOrder[j];
-              startOnbVideo(nextIndex, false);
-            }
-          }
-          var firstVideos = loadOrder.slice(0, 2).map(function(i){ return onbVids[i]; }).filter(Boolean);
-          var readyCount = 0;
-          firstVideos.forEach(function(v){
-            if (v.readyState >= 2) { readyCount++; return; }
-            v.addEventListener('loadeddata', function(){
-              readyCount++;
-              if (readyCount >= firstVideos.length) startSecondary();
-            }, { once: true });
-          });
-          if (readyCount >= firstVideos.length) startSecondary();
-          setTimeout(startSecondary, 250);
-        }
-
         (function loadOnbFromSupabase(attempt){
           attempt = attempt || 1;
-          api('reels', 'select=video_url&is_active=eq.true&order=sort_order.asc&limit=12')
+          api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
             .then(function(rows){
               if (!onboarding) return;
               try {
                 var seen = {}, urls = [];
                 if (rows && rows.length) {
                   for (var i = 0; i < rows.length; i++) {
-                    var u = rows[i] && rows[i].video_url;
+                    var r = rows[i];
+                    var u = (r && (r.preview_url || r.video_url));
                     if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
                   }
                 }
+                console.log('[VETKA] onboarding URLs:', urls.length);
                 if (!urls.length) {
                   if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
+                  setTimeout(onbShowMosaic, 500);
                   return;
                 }
 
+                var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
                 var n = urls.length, left = [], right = [];
                 if (n >= 6) {
                   left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
@@ -1176,21 +1107,16 @@
                     onbVids[j].dataset.src = left[j];
                     onbVids[j + 6].dataset.src = right[j];
                   }
-                  loadOnbBatch();
+                  onbStartMosaic();
                 }
-              } catch(err){}
+              } catch(err){ console.warn('[VETKA] onboarding parse error', err); }
             })
-            .catch(function(){
+            .catch(function(err){
+              console.warn('[VETKA] onboarding load error', err);
               if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
+              setTimeout(onbShowMosaic, 500);
             });
         })();
-
-        var kickAll = function(){
-          if (!onboarding) return;
-          onboarding.querySelectorAll('video').forEach(function(v){ if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } });
-        };
-        onboarding.addEventListener('touchstart', kickAll, {once:true, passive:true});
-        onboarding.addEventListener('click', kickAll, {once:true});
 
         var langBtns = document.querySelectorAll('[data-lang]');
         for (var li = 0; li < langBtns.length; li++) {
@@ -1308,7 +1234,15 @@
           var user = await authReady; if (!user) return false;
           if (!reelId) return false;
 
-          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?user_id=eq.' + encodeURIComponent(user.id) + '&reel_id=eq.' + encodeURIComponent(reelId), {
+          var tgId = readTgId();
+          var filter = 'reel_id=eq.' + encodeURIComponent(reelId);
+          if (tgId) {
+            filter += '&tg_id=eq.' + encodeURIComponent(tgId);
+          } else {
+            filter += '&user_id=eq.' + encodeURIComponent(user.id);
+          }
+
+          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?' + filter, {
             method: 'DELETE',
             headers: {
               'apikey': SUPABASE_ANON_KEY,
@@ -1332,40 +1266,13 @@
             if (btn.dataset.inflight === '1') return;
 
             var ctaUrl = btn.getAttribute('data-cta-url') || '';
-            var bonusId = getBonusIdFromCta(ctaUrl);
+            var cta = String(ctaUrl).trim().toLowerCase();
             var reelId = btn.getAttribute('data-reel-id') || '';
             var vibeTitle = btn.getAttribute('data-vibe-title') || '';
             var place = btn.getAttribute('data-place') || '';
             var isSub = btn.dataset.subscribed === '1';
 
-            if (bonusId) {
-              var existingClaim = myBonusClaims[bonusId];
-              if (existingClaim && existingClaim.redemption_code) {
-                showBonusCodeDialog(existingClaim.redemption_code, bonusId);
-                return;
-              }
-              btn.dataset.inflight = '1'; btn.disabled = true;
-              try {
-                trackEvent('bonus_claim_click', { slide_id: reelId, bonus_id: bonusId });
-                var claim = await claimBonus(bonusId);
-                updateBonusButton(btn, bonusId, findReelById(reelId) || { cta_label: 'Получить бонус' });
-                showBonusCodeDialog(claim.redemption_code, bonusId);
-                showToast('Бонус активирован');
-                trackEvent('bonus_claim_success', { slide_id: reelId, bonus_id: bonusId });
-              } catch(err) {
-                console.warn('claimBonus error:', err);
-                var msg = String(err && err.message || 'Не удалось активировать бонус');
-                if (/duplicate|unique/i.test(msg)) msg = 'Этот бонус уже был получен. Обновите ленту, чтобы увидеть код.';
-                showToast(msg.length > 100 ? 'Не удалось активировать бонус. Попробуйте позже.' : msg);
-                try { await loadMyBonusClaims(); refreshSubscriptionUI(); } catch(e2){}
-              } finally {
-                btn.dataset.inflight = '0'; btn.disabled = false;
-              }
-              return;
-            }
-
-            var cta = String(ctaUrl).trim().toLowerCase();
-            if (cta && cta !== 'none' && !isSub) {
+            if (cta && cta !== CTA_NONE && !isSub) {
               trackEvent('go_click', { slide_id: reelId, has_url: true });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
               try {
@@ -1379,24 +1286,40 @@
             }
 
             btn.dataset.inflight = '1';
-            var reel = findReelById(reelId) || { id: reelId, cta_url: ctaUrl, cta_label: null, vibe_title: vibeTitle, place: place };
+
+            var reel = findReelById(reelId) || {
+              id: reelId,
+              cta_url: ctaUrl,
+              cta_label: null,
+              vibe_title: vibeTitle,
+              place: place
+            };
+
             if (isSub) {
               var okU = await unsubscribeFromReel(reelId);
               btn.dataset.inflight = '0';
               if (okU) {
-                delete mySubscribed[reelId]; updateGoBtn(btn, reel, false);
-                showToast(t('go_unsub_ok')); trackEvent('unsubscribe_reel', { slide_id: reelId });
-              } else { showToast(t('go_error')); }
+                delete mySubscribed[reelId];
+                updateGoBtn(btn, reel, false);
+                showToast(t('go_unsub_ok'));
+                trackEvent('unsubscribe_reel', { slide_id: reelId });
+              } else {
+                showToast(t('go_error'));
+              }
             } else {
               trackEvent('go_click', { slide_id: reelId, has_url: false });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
               var okS = await subscribeToReel(reelId, vibeTitle, place);
               btn.dataset.inflight = '0';
               if (okS) {
-                mySubscribed[reelId] = true; updateGoBtn(btn, reel, true);
-                showToast(t('go_ok_toast')); trackEvent('subscribe_reel', { slide_id: reelId });
+                mySubscribed[reelId] = true;
+                updateGoBtn(btn, reel, true);
+                showToast(t('go_ok_toast'));
+                trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
-              } else { showToast(t('go_error')); }
+              } else {
+                showToast(t('go_error'));
+              }
             }
           });
         });
@@ -1505,6 +1428,24 @@
         catch(e){ return null; }
       })();
 
+      // Сохранение / восстановление неотправленных событий
+      function savePendingEvents(){
+        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pendingEvents)); } catch(e){}
+      }
+      function restorePendingEvents(){
+        try {
+          var saved = sessionStorage.getItem(PENDING_KEY);
+          if (saved) {
+            var arr = JSON.parse(saved);
+            if (Array.isArray(arr) && arr.length) pendingEvents = arr.concat(pendingEvents);
+            sessionStorage.removeItem(PENDING_KEY);
+          }
+        } catch(e){}
+      }
+      function clearPendingEventsStorage(){
+        try { sessionStorage.removeItem(PENDING_KEY); } catch(e){}
+      }
+
       function startTgIdWatch(){
         if (tgIdWatchStarted) return;
         tgIdWatchStarted = true;
@@ -1521,20 +1462,48 @@
         if (flushing) return;
         if (pendingEvents.length === 0) return;
         flushing = true;
-        var batch = pendingEvents.slice(); pendingEvents = [];
+        var batch = pendingEvents.slice();
         try {
           var user = await authReady; if (!user) { flushing = false; return; }
           var tgId = readTgId(); var anonId = getAnonId();
           var rows = batch.map(function(e){ return { user_id: user.id, tg_id: tgId, anon_id: anonId, event_type: e.type, event_data: e.data, session_id: SESSION_ID }; });
-          await supabaseClient.from('events').insert(rows);
+          var res = await supabaseClient.from('events').insert(rows);
+          if (!res || !res.error) {
+            pendingEvents = pendingEvents.filter(function(e){ return batch.indexOf(e) === -1; });
+            if (pendingEvents.length === 0) clearPendingEventsStorage();
+            else savePendingEvents();
+          }
         } catch(e){}
         flushing = false;
-        if (pendingEvents.length > 0) flushEvents();
+        if (pendingEvents.length > 0) setTimeout(flushEvents, 2000);
+      }
+
+      // Синхронный fire-and-forget на pagehide
+      function flushEventsKeepalive(){
+        if (pendingEvents.length === 0) return;
+        if (!cachedUser) return;
+        try {
+          var tgId = readTgId(); var anonId = getAnonId();
+          var batch = pendingEvents.slice();
+          var rows = batch.map(function(e){ return { user_id: cachedUser.id, tg_id: tgId, anon_id: anonId, event_type: e.type, event_data: e.data, session_id: SESSION_ID }; });
+          fetch(SUPABASE_URL + '/rest/v1/events', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(rows),
+            keepalive: true
+          }).catch(function(){});
+        } catch(e){}
       }
 
       function scheduleFlush(){ if (flushTimer) return; flushTimer = setTimeout(function(){ flushTimer = null; flushEvents(); }, 1500); }
       function trackEvent(type, data){
         pendingEvents.push({ type: type, data: data || {} });
+        savePendingEvents();
         if (readTgId()) scheduleFlush();
         else if (window.Telegram && window.Telegram.WebApp) startTgIdWatch();
         else scheduleFlush();
@@ -1554,12 +1523,21 @@
         if (document.hidden) { flushDwell(currentIndex); flushEvents(); }
         else { slideEnteredAt = Date.now(); }
       });
-      window.addEventListener('pagehide', function(){ flushDwell(currentIndex); flushEvents(); });
+      window.addEventListener('pagehide', function(){
+        flushDwell(currentIndex);
+        flushEventsKeepalive();
+      });
       window.addEventListener('resize', layoutReels);
+      if (window.visualViewport) {
+        try { window.visualViewport.addEventListener('resize', layoutReels); } catch(e){}
+      }
 
       retryBtn.addEventListener('click', function(){ location.reload(); });
 
+      restorePendingEvents();
+
       authReady.then(function(u){
+        cachedUser = u;
         if (!u) return;
         trackEvent('visit', { referrer: document.referrer || null, ua: navigator.userAgent });
       });
@@ -1584,7 +1562,7 @@
                 onboarding = null;
               }
 
-              try { await Promise.all([loadMySubscriptions(), loadMyBonusClaims(), loadActiveBonuses()]); } catch(e){}
+              try { await loadMySubscriptions(); } catch(e){}
               renderSingleReel(reel);
               loaded = true;
               return;
@@ -1600,7 +1578,7 @@
 
           if (onboardingDismissed) bootFeed();
 
-          Promise.all([loadMySubscriptions(), loadMyBonusClaims(), loadActiveBonuses()]).then(function(){
+          loadMySubscriptions().then(function(){
             refreshSubscriptionUI();
           });
         } catch (err) {

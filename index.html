@@ -147,6 +147,7 @@
   .empty-state .retry-btn{margin-top:22px;padding:12px 28px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(205,255,74,.35);transition:transform .12s ease;}
   .empty-state .retry-btn:active{transform:scale(.96);}
 
+  /* BONUS MODAL */
   .bonus-modal{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease, visibility 0s linear .25s;}
   .bonus-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease, visibility 0s linear 0s;}
   .bonus-card{width:100%;max-width:380px;background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);border:1px solid rgba(205,255,74,.25);border-radius:24px;padding:32px 22px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.32,.72,.24,1);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;}
@@ -833,149 +834,57 @@
       }
       setInterval(refreshLiveLabels, 60000);
 
-      // ===== VIDEO ENGINE =====
-      // Не запускаем будущие ролики через play() для предварительной загрузки.
-      // Это снижает конкуренцию за видеодекодер на мобильных устройствах.
-
-      var WINDOW_FWD = 1;
-      var activeVideoToken = 0;
-
+      // ===== ВИДЕО (рабочая версия, WINDOW_FWD=2) =====
+      var WINDOW_FWD = 2;
       function getVideo(idx){
         if (idx < 0 || idx >= slides.length) return null;
         var c = slides[idx].querySelector('.video');
         return c ? c.querySelector('video') : null;
       }
-
-      function ensureVideo(idx, preload){
+      function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
-
-        var url = videoUrls[idx];
-        if (!url) return null;
-
-        var container = slides[idx].querySelector('.video');
-        if (!container) return null;
-
+        var url = videoUrls[idx]; if (!url) return null;
+        var container = slides[idx].querySelector('.video'); if (!container) return null;
         var v = container.querySelector('video');
-
         if (!v) {
           v = document.createElement('video');
-          v.setAttribute('playsinline', '');
-          v.setAttribute('webkit-playsinline', '');
-          v.setAttribute('loop', '');
-          v.setAttribute('muted', '');
-          v.muted = true;
+          v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+          v.setAttribute('loop',''); v.muted = true;
           container.appendChild(v);
         }
-
-        if (v.dataset.src !== url || !v.getAttribute('src')) {
+        if (!v.getAttribute('src')) {
+          v.setAttribute('preload', 'auto');
           v.dataset.src = url;
-          v.preload = preload ? 'auto' : 'metadata';
           v.src = url;
-
-          // Один запуск загрузки на один URL.
-          try { v.load(); } catch(e){}
         }
-
+        if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        else if (prime && v.readyState < 2) {
+          try {
+            var pp = v.play();
+            if (pp && pp.then) pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
+            else { try { v.pause(); v.currentTime = 0; } catch(e){} }
+          } catch(e){}
+        }
         return v;
       }
-
-      function preloadNextVideos(idx){
-        for (var i = 1; i <= WINDOW_FWD; i++) {
-          var next = idx + i;
-          if (next >= slides.length) continue;
-
-          var v = ensureVideo(next, true);
-          if (!v) continue;
-
-          // Важно: никаких play()/pause() для предварительной загрузки.
-          v.muted = true;
-        }
-      }
-
       function setActiveSlide(idx){
-        if (!slides.length || idx < 0 || idx >= slides.length) return;
-
-        var token = ++activeVideoToken;
-
-        // Останавливаем все неактивные видео.
+        if (!slides.length) return;
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) continue;
-
-          var other = getVideo(i);
-          if (!other) continue;
-
-          try {
-            other.pause();
-            other.muted = true;
-          } catch(e){}
+          var v0 = getVideo(i); if (!v0) continue;
+          try { v0.muted = true; } catch(e){}
+          try { v0.pause(); } catch(e){}
+          try { v0.currentTime = 0; } catch(e){}
         }
-
-        var cur = ensureVideo(idx, true);
-        if (!cur) return;
-
-        cur.muted = true;
-        cur.loop = true;
-        cur.playsInline = true;
-
-        // Сбрасываем позицию только после готовности метаданных.
-        function startCurrentVideo(){
-          if (token !== activeVideoToken) return;
-          if (idx !== currentIndex) return;
-
-          try {
-            if (cur.readyState >= 1) {
-              cur.currentTime = 0;
-            }
-          } catch(e){}
-
-          var p;
-
-          try {
-            p = cur.play();
-          } catch(e) {
-            console.warn('Video playback error:', idx, e);
-            return;
-          }
-
-          if (p && typeof p.then === 'function') {
-            p.then(function(){
-              if (token !== activeVideoToken || idx !== currentIndex) {
-                try { cur.pause(); } catch(e){}
-                return;
-              }
-
-              if (soundEnabled) {
-                try {
-                  cur.muted = false;
-                  cur.volume = 1;
-                } catch(e){}
-              }
-            }).catch(function(err){
-              console.warn('Video play rejected:', idx, err);
-            });
-          }
+        var cur = rebuildVideoFor(idx, false, false) || getVideo(idx);
+        if (cur) {
+          cur.muted = true;
+          try { cur.currentTime = 0; } catch(e){}
+          var p = cur.play();
+          var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
+          if (p && p.then) p.then(unmute).catch(function(){}); else requestAnimationFrame(unmute);
         }
-
-        if (cur.readyState >= 1) {
-          startCurrentVideo();
-        } else {
-          cur.addEventListener('loadedmetadata', startCurrentVideo, {
-            once: true
-          });
-
-          cur.addEventListener('error', function(){
-            if (token === activeVideoToken) {
-              console.warn(
-                'Video failed to load:',
-                idx,
-                cur.currentSrc || cur.src,
-                cur.error
-              );
-            }
-          }, { once: true });
-        }
-
-        preloadNextVideos(idx);
+        for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
       }
 
       function getViewportHeight(){
@@ -1005,7 +914,6 @@
           try { onbVids[i].muted = true; } catch(e){}
           try { onbVids[i].pause(); } catch(e){}
           try { onbVids[i].removeAttribute('src'); onbVids[i].load(); } catch(e){}
-          try { onbVids[i].dataset.src = ''; onbVids[i].dataset.bgStarted = '1'; } catch(e){}
         }
         onboardingDismissed = true;
         layoutReels();
@@ -1030,90 +938,48 @@
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
 
+      // ===== Онбординг: правка из последней сессии (2 тайла, мозаика сразу) =====
       function onbPlayWithRetry(v){
         if (!v || onboardingClosing) return;
-
-        // Не запускаем повторную загрузку, если видео уже загружается.
         if (v.dataset.playRequested === '1') return;
         v.dataset.playRequested = '1';
-
         var p;
-        try {
-          p = v.play();
-        } catch(e) {
-          return;
-        }
-
+        try { p = v.play(); } catch(e) { return; }
         if (p && p.catch) {
-          p.catch(function(err){
-            // Видео остаётся видимым как фон, даже если autoplay запрещён.
-            console.warn('Onboarding autoplay blocked:', err);
-          });
+          p.catch(function(err){ console.warn('Onboarding autoplay blocked:', err); });
         }
       }
-
       function onbLoadFirstTile(v, slot){
-        if (!v || onboardingClosing) {
-          onbMarkSlot(slot);
-          return;
-        }
-
+        if (!v || onboardingClosing) { onbMarkSlot(slot); return; }
         var url = v.dataset.src;
-        if (!url) {
-          onbMarkSlot(slot);
-          return;
-        }
-
-        v.muted = true;
-        v.volume = 0;
-        v.preload = 'auto';
-        v.loop = true;
-        v.playsInline = true;
-
+        if (!url) { onbMarkSlot(slot); return; }
+        v.muted = true; v.volume = 0;
+        v.preload = 'auto'; v.loop = true; v.playsInline = true;
         v.setAttribute('muted', '');
         v.setAttribute('playsinline', '');
         v.setAttribute('webkit-playsinline', '');
-
         v.addEventListener('loadeddata', function(){
           if (onboardingClosing) return;
-
           v.classList.add('loaded');
           onbMarkSlot(slot);
           onbPlayWithRetry(v);
         }, { once:true });
-
         v.addEventListener('error', function(){
           console.warn('Onboarding video error:', v.currentSrc || url);
           onbMarkSlot(slot);
         }, { once:true });
-
         v.src = url;
-
         try { v.load(); } catch(e){}
       }
-
       function onbLoadBackgroundTile(v){
-        // Остальные плитки намеренно не загружаем:
-        // они остаются декоративным фоном.
+        // Остальные плитки намеренно не загружаем — декоративный фон.
         return;
       }
-
       function onbStartMosaic(){
         if (!onboarding || onboardingClosing) return;
-
-        var videos = Array.prototype.slice.call(
-          onboarding.querySelectorAll('video')
-        );
-
-        if (videos.length < 10) {
-          onbShowMosaic();
-          return;
-        }
-
-        // Показываем интерфейс сразу, не ждём загрузки видео.
+        var videos = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
+        if (videos.length < 10) { onbShowMosaic(); return; }
         onbShowMosaic();
-
-        // Загружаем только два видео — по одному на колонку.
         onbLoadFirstTile(videos[0], 'left');
         onbLoadFirstTile(videos[9], 'right');
       }
@@ -1404,51 +1270,23 @@
       function bindHandlers(){ bindSoundBtns(); bindShareBtns(); bindGoBtns(); }
 
       var currentIO = null;
-
       function initIO(){
         if (currentIO) currentIO.disconnect();
         if (!feed) return;
-
-        currentIO = new IntersectionObserver(function(){
-          var bestIdx = -1;
-          var bestRatio = 0;
-
-          for (var i = 0; i < slides.length; i++) {
-            var slide = slides[i];
-            var rect = slide.getBoundingClientRect();
-            var vh = feed.clientHeight || window.innerHeight;
-
-            var visible = Math.max(
-              0,
-              Math.min(rect.bottom, vh) - Math.max(rect.top, 0)
-            );
-
-            var ratio = visible / vh;
-
-            if (ratio > bestRatio) {
-              bestRatio = ratio;
-              bestIdx = i;
+        currentIO = new IntersectionObserver(function(entries){
+          var best = null, bestRatio = 0;
+          entries.forEach(function(e){ if (e.isIntersecting && e.intersectionRatio > bestRatio) { bestRatio = e.intersectionRatio; best = e.target; } });
+          if (best && bestRatio > 0.55) {
+            var idx = slides.indexOf(best);
+            if (idx !== -1 && idx !== currentIndex) {
+              flushDwell(currentIndex);
+              currentIndex = idx;
+              slideEnteredAt = Date.now();
+              setActiveSlide(idx);
             }
           }
-
-          if (bestIdx !== -1 && bestRatio > 0.55 &&
-              bestIdx !== currentIndex) {
-
-            flushDwell(currentIndex);
-
-            currentIndex = bestIdx;
-            slideEnteredAt = Date.now();
-
-            setActiveSlide(bestIdx);
-          }
-        }, {
-          root: feed,
-          threshold: [0.1, 0.55, 0.9]
-        });
-
-        slides.forEach(function(slide){
-          currentIO.observe(slide);
-        });
+        }, { root: feed, threshold: [0.1, 0.55, 0.9] });
+        slides.forEach(function(s){ currentIO.observe(s); });
       }
 
       var slideIO = null;
@@ -1627,7 +1465,6 @@
                 try {
                   onboarding.querySelectorAll('video').forEach(function(v){
                     try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
-                    try { v.dataset.src = ''; v.dataset.bgStarted = '1'; } catch(e){}
                   });
                 } catch(e){}
                 if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);

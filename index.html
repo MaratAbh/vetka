@@ -496,15 +496,39 @@
         return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       }
 
+      // ===== LOAD (с fallback, если embed bonuses(...) не работает) =====
       async function loadAllEvents(){
-        return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        try {
+          return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        } catch(e) {
+          console.warn('loadAllEvents embed failed, fallback to plain:', e);
+          return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        }
       }
       async function loadReelById(id){
         try {
           var rows = await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
-        } catch(e){ console.warn('loadReelById error:', e); }
+        } catch(e) {
+          console.warn('loadReelById embed failed, fallback to plain:', e);
+          try {
+            var rows2 = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
+            if (rows2 && rows2.length) return rows2[0];
+          } catch(e2) {
+            console.warn('loadReelById fallback error:', e2);
+          }
+        }
         return null;
+      }
+
+      // Отдельная загрузка бонусов для онбординга — не завязана на embed
+      async function loadOnboardingReels(){
+        try {
+          return await api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12');
+        } catch(e) {
+          console.warn('loadOnboardingReels error:', e);
+          return [];
+        }
       }
 
       async function loadMySubscriptions(){
@@ -1003,9 +1027,10 @@
           dismissOnboarding();
         });
 
+        // Онбординг грузим через безопасный loadOnboardingReels (без embed)
         (function loadOnbFromSupabase(attempt){
           attempt = attempt || 1;
-          api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
+          loadOnboardingReels()
             .then(function(rows){
               if (!onboarding) return;
               try {

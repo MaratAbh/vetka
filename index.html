@@ -537,6 +537,32 @@
         return null;
       }
 
+      // ===== CLIENT FLOW =====
+      function parseStartParam(){
+        var sp = getStartParam();
+        if (!sp) return { type: null, value: null };
+        if (sp.indexOf('c_') === 0) return { type: 'client', value: sp.substring(2) };
+        if (sp.indexOf('r_') === 0) return { type: 'reel', value: sp.substring(2) };
+        return { type: 'reel', value: sp };
+      }
+
+      async function loadClientBySlug(slug){
+        try {
+          var rows = await api('clients', 'select=id,slug,name&slug=eq.' + encodeURIComponent(slug) + '&is_active=eq.true&limit=1');
+          if (rows && rows.length) return rows[0];
+        } catch(e) { console.warn('loadClientBySlug error:', e); }
+        return null;
+      }
+
+      async function loadEventsByClient(clientId){
+        try {
+          return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&client_id=eq.' + encodeURIComponent(clientId) + '&order=sort_order.asc&limit=100');
+        } catch(e) {
+          console.warn('loadEventsByClient embed failed, fallback to plain:', e);
+          return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&client_id=eq.' + encodeURIComponent(clientId) + '&order=sort_order.asc&limit=100');
+        }
+      }
+
       async function loadMySubscriptions(){
         try {
           var user = await authReady; if (!user) return;
@@ -1430,12 +1456,12 @@
         feed.classList.add('visible');
         layoutReels();
 
-        var startParam = getStartParam();
+        var parsed = parseStartParam();
 
         var startIdx = 0;
-        if (startParam) {
+        if (parsed.type === 'reel' && parsed.value) {
           for (var i = 0; i < slides.length; i++) {
-            if (slides[i].dataset.id === startParam) { startIdx = i; break; }
+            if (slides[i].dataset.id === parsed.value) { startIdx = i; break; }
           }
         }
 
@@ -1548,9 +1574,40 @@
       async function initApp(retryCount){
         retryCount = retryCount || 0;
         try {
-          var deepId = getStartParam();
-          if (deepId) {
-            var reel = await loadReelById(deepId);
+          var parsed = parseStartParam();
+
+          // ===== Клиентский поток: только рилсы этого клиента, без онбординга =====
+          if (parsed.type === 'client') {
+            var client = await loadClientBySlug(parsed.value);
+            if (client) {
+              onboardingDismissed = true;
+              onboardingClosing = true;
+
+              if (onboarding) {
+                try {
+                  onboarding.querySelectorAll('video').forEach(function(v){
+                    try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
+                  });
+                } catch(e){}
+                if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
+                onboarding = null;
+              }
+
+              var cEvents = await loadEventsByClient(client.id);
+              if (!cEvents) cEvents = [];
+              allEventReels = cEvents;
+              renderList(cEvents);
+              loaded = true;
+              bootFeed();
+              loadMyActivations().then(function(){ refreshSubscriptionUI(); });
+              return;
+            }
+            // клиент не найден — падаем в общий поток
+          }
+
+          // ===== Диплинк на конкретный рилс =====
+          if (parsed.type === 'reel' && parsed.value) {
+            var reel = await loadReelById(parsed.value);
             if (reel) {
               onboardingDismissed = true;
               onboardingClosing = true;
@@ -1572,6 +1629,7 @@
             }
           }
 
+          // ===== Общий поток =====
           var events = await loadAllEvents();
           if (!events) events = [];
           allEventReels = events;

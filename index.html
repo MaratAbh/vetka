@@ -61,10 +61,7 @@
 
   .onb-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(42px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none;}
 
-  @keyframes onbTextIn{
-    from{opacity:0;transform:translateY(16px);}
-    to{opacity:1;transform:translateY(0);}
-  }
+  @keyframes onbTextIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 
   .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .7s ease .1s both;}
   .onb-mark svg{width:100%;height:100%;display:block;}
@@ -72,18 +69,7 @@
   .onb-logo em{font-style:normal;color:#CDFF4A;}
   .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);animation:onbTextIn .7s ease .35s both;}
   .onb-tag em{font-style:normal;color:#CDFF4A;}
-  .onb-description{
-    margin-top:12px;
-    max-width:340px;
-    font-family:'Inter',sans-serif;
-    font-size:14px;
-    font-weight:400;
-    line-height:1.55;
-    letter-spacing:-.01em;
-    color:rgba(255,255,255,.76);
-    text-shadow:0 2px 16px rgba(0,0,0,.8);
-    animation:onbTextIn .7s ease .45s both;
-  }
+  .onb-description{margin-top:12px;max-width:340px;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;line-height:1.55;letter-spacing:-.01em;color:rgba(255,255,255,.76);text-shadow:0 2px 16px rgba(0,0,0,.8);animation:onbTextIn .7s ease .45s both;}
   .onb-description p{margin:0;}
   .onb-description p + p{margin-top:8px;}
   .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:onbTextIn .7s ease .5s both;}
@@ -127,129 +113,26 @@
   .place{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.7);align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .place svg{width:12px;height:12px;flex:none;color:#CDFF4A;filter:drop-shadow(0 0 4px rgba(205,255,74,.3));}
 
-  .organizer-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    padding:3px 9px;
-    border-radius:100px;
-    background:rgba(0,0,0,.45);
-    border:1px solid rgba(255,255,255,.12);
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
-    font-family:'Inter',sans-serif;
-    font-size:10.5px;
-    font-weight:600;
-    color:rgba(255,255,255,.7);
-    align-self:flex-start;
-    max-width:100%;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .organizer-badge svg{
-    width:11px;
-    height:11px;
-    flex:none;
-    color:#CDFF4A;
-  }
+  .organizer-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.7);align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .organizer-badge svg{width:11px;height:11px;flex:none;color:#CDFF4A;}
 
-  .go-btn {
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 10px 22px;
-    border-radius: 100px;
-    background: #CDFF4A;
-    color: #07070a;
-    font-family: 'Inter', sans-serif;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    align-self: center;
-    margin-top: 8px;
-    transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;
-    -webkit-tap-highlight-color: transparent;
-    border: 0;
-    text-decoration: none;
-    box-shadow: 0 4px 20px rgba(205,255,74,.35);
-    min-width: 0;
-  }
-  .go-btn:active { transform: scale(.96); }
-  .go-btn[disabled] { cursor: default; transform: none; }
-  .go-btn[data-inflight="1"] { opacity: .7; }
-  .go-btn.subscribed {
-    background: rgba(205,255,74,.14);
-    color: #CDFF4A;
-    border: 1px solid rgba(205,255,74,.55);
-    box-shadow: none;
-    opacity: 1;
-  }
-  .go-btn svg { width: 14px; height: 14px; flex: none; }
+  .go-btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 22px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;align-self:center;margin-top:8px;transition:transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;-webkit-tap-highlight-color:transparent;border:0;text-decoration:none;box-shadow:0 4px 20px rgba(205,255,74,.35);min-width:0;}
+  .go-btn:active{transform:scale(.96);}
+  .go-btn[disabled]{cursor:default;transform:none;}
+  .go-btn[data-inflight="1"]{opacity:.7;}
+  .go-btn.subscribed{background:rgba(205,255,74,.14);color:#CDFF4A;border:1px solid rgba(205,255,74,.55);box-shadow:none;opacity:1;}
+  .go-btn svg{width:14px;height:14px;flex:none;}
 
-  .actions-row {
-    position: absolute;
-    right: 14px;
-    bottom: 150px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-    pointer-events: none;
-    z-index: 10;
-  }
+  .actions-row{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:none;z-index:10;}
 
-  .share-btn {
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    color: inherit;
-  }
-  .share-btn:disabled { opacity: .65; cursor: default; }
+  .share-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:0;color:inherit;}
+  .share-btn:disabled{opacity:.65;cursor:default;}
 
-  .ico-ph {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(205,255,74,.14);
-    border: 1px solid rgba(205,255,74,.4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #CDFF4A;
-    transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
-  }
+  .ico-ph{width:34px;height:34px;border-radius:50%;background:rgba(205,255,74,.14);border:1px solid rgba(205,255,74,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#CDFF4A;transition:transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;}
+  .share-btn:active .ico-ph{transform:scale(.9);background:rgba(205,255,74,.9);color:#07070a;border-color:rgba(205,255,74,.9);}
+  .ico-ph svg{width:17px;height:17px;display:block;}
 
-  .share-btn:active .ico-ph {
-    transform: scale(.9);
-    background: rgba(205,255,74,.9);
-    color: #07070a;
-    border-color: rgba(205,255,74,.9);
-  }
-
-  .ico-ph svg { width: 17px; height: 17px; display: block; }
-
-  .lbl {
-    font-family: 'Inter', sans-serif;
-    font-size: 8.5px;
-    font-weight: 500;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.55);
-    text-align: center;
-    text-shadow: 0 1px 3px rgba(0,0,0,.6);
-  }
+  .lbl{font-family:'Inter',sans-serif;font-size:8.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6);}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%, 20px);z-index:800;padding:12px 20px;border-radius:100px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;box-shadow:0 0 24px rgba(205,255,74,.2);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);}
   .toast::before{content:'';width:6px;height:6px;border-radius:50%;background:#CDFF4A;box-shadow:0 0 8px rgba(205,255,74,.9);flex:none;}
@@ -264,116 +147,30 @@
   .empty-state .retry-btn{margin-top:22px;padding:12px 28px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(205,255,74,.35);transition:transform .12s ease;}
   .empty-state .retry-btn:active{transform:scale(.96);}
 
-  /* ===== BONUS MODAL ===== */
-  .bonus-modal{
-    position:fixed;inset:0;z-index:700;
-    display:flex;align-items:center;justify-content:center;
-    padding:20px;
-    background:rgba(0,0,0,.72);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    opacity:0;visibility:hidden;pointer-events:none;
-    transition:opacity .25s ease, visibility 0s linear .25s;
-  }
-  .bonus-modal.show{
-    opacity:1;visibility:visible;pointer-events:auto;
-    transition:opacity .25s ease, visibility 0s linear 0s;
-  }
-  .bonus-card{
-    width:100%;max-width:380px;
-    background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);
-    border:1px solid rgba(205,255,74,.25);
-    border-radius:24px;
-    padding:32px 22px 22px;
-    position:relative;
-    box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);
-    transform:translateY(20px) scale(.95);
-    transition:transform .3s cubic-bezier(.32,.72,.24,1);
-    max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);
-    overflow-y:auto;
-  }
+  /* BONUS MODAL */
+  .bonus-modal{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease, visibility 0s linear .25s;}
+  .bonus-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease, visibility 0s linear 0s;}
+  .bonus-card{width:100%;max-width:380px;background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);border:1px solid rgba(205,255,74,.25);border-radius:24px;padding:32px 22px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.32,.72,.24,1);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;}
   .bonus-modal.show .bonus-card{transform:translateY(0) scale(1);}
-  .bonus-close{
-    position:absolute;top:12px;right:12px;
-    width:32px;height:32px;
-    background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.1);
-    border-radius:50%;
-    color:rgba(255,255,255,.6);
-    cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
-    transition:background .2s, color .2s, transform .12s;
-  }
+  .bonus-close{position:absolute;top:12px;right:12px;width:32px;height:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50%;color:rgba(255,255,255,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .2s, color .2s, transform .12s;}
   .bonus-close:active{background:rgba(255,255,255,.14);color:#fff;transform:scale(.92);}
   .bonus-close svg{width:16px;height:16px;}
-  .bonus-icon{
-    width:56px;height:56px;border-radius:50%;
-    background:rgba(205,255,74,.14);
-    border:1px solid rgba(205,255,74,.4);
-    display:flex;align-items:center;justify-content:center;
-    color:#CDFF4A;margin:4px auto 16px;
-    box-shadow:0 0 24px rgba(205,255,74,.15);
-  }
+  .bonus-icon{width:56px;height:56px;border-radius:50%;background:rgba(205,255,74,.14);border:1px solid rgba(205,255,74,.4);display:flex;align-items:center;justify-content:center;color:#CDFF4A;margin:4px auto 16px;box-shadow:0 0 24px rgba(205,255,74,.15);}
   .bonus-icon svg{width:28px;height:28px;}
-  .bonus-title{
-    font-family:'Unbounded',sans-serif;font-weight:500;
-    font-size:21px;line-height:1.2;text-align:center;color:#fff;
-    margin-bottom:8px;letter-spacing:-.02em;
-  }
-  .bonus-desc{
-    font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.65);
-    text-align:center;margin-bottom:18px;
-  }
-  .bonus-code-wrap{
-    background:rgba(205,255,74,.07);
-    border:1px solid rgba(205,255,74,.35);
-    border-radius:16px;
-    padding:18px 16px 16px;
-    margin-bottom:14px;text-align:center;
-    position:relative;
-  }
-  .bonus-code-label{
-    font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
-    color:rgba(205,255,74,.75);margin-bottom:10px;
-  }
-  .bonus-code{
-    font-family:'Unbounded',ui-monospace,monospace;font-weight:600;
-    font-size:22px;letter-spacing:.06em;color:#CDFF4A;
-    text-shadow:0 0 20px rgba(205,255,74,.35);
-    user-select:all;-webkit-user-select:all;
-    word-break:break-all;
-  }
-  .bonus-copy{
-    margin-top:14px;display:inline-flex;align-items:center;gap:6px;
-    padding:8px 16px;border-radius:100px;
-    background:rgba(205,255,74,.14);
-    color:#CDFF4A;
-    font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;
-    cursor:pointer;border:0;
-    transition:transform .12s ease, background .2s;
-    -webkit-tap-highlight-color:transparent;
-  }
+  .bonus-title{font-family:'Unbounded',sans-serif;font-weight:500;font-size:21px;line-height:1.2;text-align:center;color:#fff;margin-bottom:8px;letter-spacing:-.02em;}
+  .bonus-desc{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.65);text-align:center;margin-bottom:18px;}
+  .bonus-code-wrap{background:rgba(205,255,74,.07);border:1px solid rgba(205,255,74,.35);border-radius:16px;padding:18px 16px 16px;margin-bottom:14px;text-align:center;position:relative;}
+  .bonus-code-label{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(205,255,74,.75);margin-bottom:10px;}
+  .bonus-code{font-family:'Unbounded',ui-monospace,monospace;font-weight:600;font-size:22px;letter-spacing:.06em;color:#CDFF4A;text-shadow:0 0 20px rgba(205,255,74,.35);user-select:all;-webkit-user-select:all;word-break:break-all;}
+  .bonus-copy{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:100px;background:rgba(205,255,74,.14);color:#CDFF4A;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;border:0;transition:transform .12s ease, background .2s;-webkit-tap-highlight-color:transparent;}
   .bonus-copy:active{transform:scale(.95);background:rgba(205,255,74,.24);}
   .bonus-copy svg{width:12px;height:12px;}
-  .bonus-terms{
-    font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.45);
-    text-align:center;padding-top:14px;
-    border-top:1px solid rgba(255,255,255,.08);
-  }
-  .bonus-loading{
-    display:flex;flex-direction:column;align-items:center;gap:14px;
-    padding:24px 0 20px;
-  }
-  .bonus-spinner{
-    width:32px;height:32px;
-    border:2px solid rgba(205,255,74,.18);
-    border-top-color:#CDFF4A;border-radius:50%;
-    animation:spin .8s linear infinite;
-  }
+  .bonus-terms{font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.45);text-align:center;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);}
+  .bonus-loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 20px;}
+  .bonus-spinner{width:32px;height:32px;border:2px solid rgba(205,255,74,.18);border-top-color:#CDFF4A;border-radius:50%;animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .bonus-loading-text{font-size:13px;color:rgba(255,255,255,.6);text-align:center;}
-  .bonus-error{
-    text-align:center;color:#ff7676;font-size:13.5px;
-    padding:24px 8px 20px;line-height:1.5;
-  }
+  .bonus-error{text-align:center;color:#ff7676;font-size:13.5px;padding:24px 8px 20px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -440,9 +237,8 @@
 
   <div class="toast" id="toast">Ссылка скопирована</div>
 
-  <!-- BONUS MODAL -->
   <div class="bonus-modal" id="bonusModal" aria-hidden="true">
-    <div class="bonus-card" role="dialog" aria-modal="true" aria-labelledby="bonusTitle">
+    <div class="bonus-card" role="dialog" aria-modal="true">
       <button class="bonus-close" id="bonusClose" type="button" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
       </button>
@@ -477,10 +273,7 @@
         }
         if (!tryInit()) {
           var n = 0;
-          var iv = setInterval(function(){
-            n++;
-            if (tryInit() || n > 40) clearInterval(iv);
-          }, 100);
+          var iv = setInterval(function(){ n++; if (tryInit() || n > 40) clearInterval(iv); }, 100);
         }
       })();
 
@@ -489,67 +282,51 @@
           onboard_tag:'Меньше афиши. <em>Больше вайба.</em>',
           onboard_description:'<p>Смотри короткие видео событий, погружайся в атмосферу и находи то, что тебе действительно интересно.</p>',
           onboard_hint:'Листай вверх',
-          go_btn:'Следить за анонсом',
-          go_buy:'Купить билет',
-          go_subscribed:'Ты в списке',
+          go_btn:'Следить за анонсом', go_buy:'Купить билет', go_subscribed:'Ты в списке',
           go_error:'Не получилось, попробуй ещё',
           go_ok_toast:'Готово! Пришлём в боте 🔔',
           go_unsub_ok:'Подписка отменена',
-          share_label:'Поделиться',
-          share_text:'Пойдём вместе?',
+          share_label:'Поделиться', share_text:'Пойдём вместе?',
           min_ago:'мин назад', hour_ago:'ч назад', yesterday:'вчера', day_ago:'дн назад', just_now:'только что',
-          bonus_btn:'Забрать бонус',
-          bonus_activated_btn:'Бонус получен',
+          bonus_btn:'Забрать бонус', bonus_activated_btn:'Бонус получен',
           bonus_default_title:'Твой бонус',
           bonus_activating:'Активируем бонус…',
           bonus_error:'Не удалось активировать бонус. Попробуй ещё.',
+          bonus_limit_reached:'Все бонусы уже разобрали 😔',
           bonus_code_label:'Код для предъявления',
-          bonus_copy_code:'Скопировать',
-          bonus_copied:'Код скопирован'
+          bonus_copy_code:'Скопировать', bonus_copied:'Код скопирован'
         },
         en: {
           onboard_tag:'Less listings. <em>More vibe.</em>',
           onboard_description:'<p>Watch short videos of events, immerse yourself in the atmosphere, and discover what genuinely interests you.</p>',
           onboard_hint:'Swipe up',
-          go_btn:'Follow announcement',
-          go_buy:'Buy ticket',
-          go_subscribed:'You\'re in',
-          go_error:'Try again',
-          go_ok_toast:'Done! We\'ll ping you in the bot 🔔',
-          go_unsub_ok:'Unsubscribed',
-          share_label:'Share',
-          share_text:'Let\'s go together?',
+          go_btn:'Follow announcement', go_buy:'Buy ticket', go_subscribed:'You\'re in',
+          go_error:'Try again', go_ok_toast:'Done! We\'ll ping you in the bot 🔔', go_unsub_ok:'Unsubscribed',
+          share_label:'Share', share_text:'Let\'s go together?',
           min_ago:'min ago', hour_ago:'h ago', yesterday:'yesterday', day_ago:'d ago', just_now:'just now',
-          bonus_btn:'Get bonus',
-          bonus_activated_btn:'Bonus received',
+          bonus_btn:'Get bonus', bonus_activated_btn:'Bonus received',
           bonus_default_title:'Your bonus',
           bonus_activating:'Activating bonus…',
           bonus_error:'Could not activate. Try again.',
+          bonus_limit_reached:'All bonuses claimed 😔',
           bonus_code_label:'Show this code',
-          bonus_copy_code:'Copy',
-          bonus_copied:'Code copied'
+          bonus_copy_code:'Copy', bonus_copied:'Code copied'
         },
         es: {
           onboard_tag:'Menos agenda. <em>Más ambiente.</em>',
           onboard_description:'<p>Mira vídeos cortos de eventos, sumérgete en el ambiente y descubre lo que realmente te interesa.</p>',
           onboard_hint:'Desliza hacia arriba',
-          go_btn:'Seguir anuncio',
-          go_buy:'Comprar entrada',
-          go_subscribed:'Estás dentro',
-          go_error:'Inténtalo otra vez',
-          go_ok_toast:'¡Listo! Te avisamos en el bot 🔔',
-          go_unsub_ok:'Suscripción cancelada',
-          share_label:'Compartir',
-          share_text:'¿Vamos juntos?',
+          go_btn:'Seguir anuncio', go_buy:'Comprar entrada', go_subscribed:'Estás dentro',
+          go_error:'Inténtalo otra vez', go_ok_toast:'¡Listo! Te avisamos en el bot 🔔', go_unsub_ok:'Suscripción cancelada',
+          share_label:'Compartir', share_text:'¿Vamos juntos?',
           min_ago:'min', hour_ago:'h', yesterday:'ayer', day_ago:'d', just_now:'ahora',
-          bonus_btn:'Obtener bono',
-          bonus_activated_btn:'Bono recibido',
+          bonus_btn:'Obtener bono', bonus_activated_btn:'Bono recibido',
           bonus_default_title:'Tu bono',
           bonus_activating:'Activando bono…',
           bonus_error:'No se pudo activar. Inténtalo otra vez.',
+          bonus_limit_reached:'Todos los bonos se agotaron 😔',
           bonus_code_label:'Muestra este código',
-          bonus_copy_code:'Copiar',
-          bonus_copied:'Código copiado'
+          bonus_copy_code:'Copiar', bonus_copied:'Código copiado'
         }
       };
 
@@ -579,7 +356,6 @@
 
       var SUPABASE_URL = 'https://rlkjsjgktyltvxnfyski.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsa2pzamdrdHlsdHZ4bmZ5c2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzOTc4NzQsImV4cCI6MjEwNTk3Mzg3NH0.nMcWA6Bo5GtUHDLIqLKqmR0Qa8b39hfKUSSeiVlIgCk';
-
       var CTA_NONE = 'none';
 
       async function api(path, query, timeoutMs){
@@ -594,9 +370,7 @@
           });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return await r.json();
-        } finally {
-          clearTimeout(timer);
-        }
+        } finally { clearTimeout(timer); }
       }
 
       var audioUnlocked = false;
@@ -609,9 +383,7 @@
             var ctx = new AC();
             var buf = ctx.createBuffer(1, 1, 22050);
             var src = ctx.createBufferSource();
-            src.buffer = buf;
-            src.connect(ctx.destination);
-            src.start(0);
+            src.buffer = buf; src.connect(ctx.destination); src.start(0);
             if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
           }
         } catch(e){}
@@ -619,8 +391,7 @@
           var a = new Audio();
           a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
           a.volume = 0;
-          var pp = a.play();
-          if (pp && pp.catch) pp.catch(function(){});
+          var pp = a.play(); if (pp && pp.catch) pp.catch(function(){});
         } catch(e){}
       }
       document.addEventListener('touchstart', unlockAudio, {once:true, passive:true});
@@ -726,11 +497,11 @@
       }
 
       async function loadAllEvents(){
-        return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
       }
       async function loadReelById(id){
         try {
-          var rows = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
+          var rows = await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
         } catch(e){ console.warn('loadReelById error:', e); }
         return null;
@@ -740,34 +511,13 @@
         try {
           var user = await authReady; if (!user) return;
           var res = await supabaseClient.from('subscriptions').select('reel_id').eq('user_id', user.id);
-          if (res && res.data) {
-            res.data.forEach(function(r){
-              if (r && r.reel_id) mySubscribed[r.reel_id] = true;
-            });
-          }
+          if (res && res.data) res.data.forEach(function(r){ if (r && r.reel_id) mySubscribed[r.reel_id] = true; });
           var tgId = readTgId();
           if (tgId) {
             var res2 = await supabaseClient.from('subscriptions').select('reel_id').eq('tg_id', tgId);
-            if (res2 && res2.data) {
-              res2.data.forEach(function(r){
-                if (r && r.reel_id) mySubscribed[r.reel_id] = true;
-              });
-            }
+            if (res2 && res2.data) res2.data.forEach(function(r){ if (r && r.reel_id) mySubscribed[r.reel_id] = true; });
           }
-        } catch(e) {
-          console.warn('loadMySubscriptions error:', e);
-        }
-      }
-
-      // ===== BONUS =====
-      function generateBonusCode(){
-        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        var code = '';
-        var bytes = new Uint8Array(8);
-        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
-        else for (var i=0;i<8;i++) bytes[i] = Math.floor(Math.random()*256);
-        for (var i=0;i<8;i++) code += chars[bytes[i] % chars.length];
-        return 'VK-' + code.slice(0,4) + '-' + code.slice(4);
+        } catch(e) { console.warn('loadMySubscriptions error:', e); }
       }
 
       async function loadMyBonusActivations(){
@@ -776,29 +526,23 @@
           var res = await supabaseClient.from('bonus_activations')
             .select('bonus_id, redemption_code, activated_at')
             .eq('user_id', user.id);
-          if (res && res.data) {
-            res.data.forEach(function(r){
-              if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
-                myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
-              }
-            });
-          }
+          if (res && res.data) res.data.forEach(function(r){
+            if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
+              myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
+            }
+          });
           var tgId = readTgId();
           if (tgId) {
             var res2 = await supabaseClient.from('bonus_activations')
               .select('bonus_id, redemption_code, activated_at')
               .eq('tg_id', tgId);
-            if (res2 && res2.data) {
-              res2.data.forEach(function(r){
-                if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
-                  myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
-                }
-              });
-            }
+            if (res2 && res2.data) res2.data.forEach(function(r){
+              if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
+                myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
+              }
+            });
           }
-        } catch(e) {
-          console.warn('loadMyBonusActivations error:', e);
-        }
+        } catch(e) { console.warn('loadMyBonusActivations error:', e); }
       }
 
       async function loadMyActivations(){
@@ -806,73 +550,30 @@
         await loadMyBonusActivations();
       }
 
-      async function fetchBonus(bonusId){
-        if (!bonusId) return null;
-        try {
-          var rows = await api('bonuses', 'select=*&id=eq.' + encodeURIComponent(bonusId) + '&limit=1');
-          if (rows && rows.length) return rows[0];
-        } catch(e){ console.warn('fetchBonus error:', e); }
-        return null;
-      }
-
       async function activateBonus(reelId, bonusId){
         try {
           var user = await authReady; if (!user) return { error: 'no_auth' };
           if (!bonusId) return { error: 'no_bonus' };
           var tgId = readTgId();
-          var code = generateBonusCode();
 
-          var r = await fetch(SUPABASE_URL + '/rest/v1/bonus_activations', {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'return=representation'
-            },
-            body: JSON.stringify([{
-              user_id: user.id,
-              tg_id: tgId,
-              bonus_id: bonusId,
-              reel_id: reelId || null,
-              redemption_code: code
-            }])
+          var r = await supabaseClient.rpc('activate_bonus', {
+            p_bonus_id: bonusId,
+            p_reel_id: reelId || null,
+            p_tg_id: tgId
           });
 
-          if (r.ok) {
-            return { code: code };
-          }
+          if (r.error) { console.warn('activate_bonus rpc error:', r.error); return { error: 'rpc_error' }; }
 
-          if (r.status === 409) {
-            if (tgId) {
-              try {
-                var exTg = await fetch(SUPABASE_URL + '/rest/v1/bonus_activations?tg_id=eq.' + encodeURIComponent(tgId) + '&bonus_id=eq.' + encodeURIComponent(bonusId) + '&select=*&limit=1', {
-                  headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
-                });
-                if (exTg.ok) {
-                  var rowsTg = await exTg.json();
-                  if (rowsTg && rowsTg.length) return { code: rowsTg[0].redemption_code, already: true };
-                }
-              } catch(e){}
-            }
-            try {
-              var ex = await fetch(SUPABASE_URL + '/rest/v1/bonus_activations?user_id=eq.' + encodeURIComponent(user.id) + '&bonus_id=eq.' + encodeURIComponent(bonusId) + '&select=*&limit=1', {
-                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
-              });
-              if (ex.ok) {
-                var rows = await ex.json();
-                if (rows && rows.length) return { code: rows[0].redemption_code, already: true };
-              }
-            } catch(e){}
-          }
-          return { error: 'failed', status: r.status };
-        } catch(e) {
-          console.warn('activateBonus error:', e);
-          return { error: 'exception' };
-        }
+          var row = r.data && r.data[0];
+          if (!row) return { error: 'empty' };
+          if (row.limit_reached) return { error: 'limit_reached' };
+          if (row.error_code) return { error: row.error_code };
+          if (row.redemption_code) return { code: row.redemption_code, already: !!row.already };
+          return { error: 'no_code' };
+        } catch(e) { console.warn('activateBonus error:', e); return { error: 'exception' }; }
       }
 
-      // ===== BONUS MODAL =====
+      // BONUS MODAL
       var bonusModal = document.getElementById('bonusModal');
       var bonusContent = document.getElementById('bonusContent');
       var bonusClose = document.getElementById('bonusClose');
@@ -884,57 +585,39 @@
         setTimeout(function(){ if (!bonusModal.classList.contains('show')) bonusContent.innerHTML = ''; }, 300);
       }
       if (bonusClose) bonusClose.addEventListener('click', closeBonusModal);
-      if (bonusModal) bonusModal.addEventListener('click', function(e){
-        if (e.target === bonusModal) closeBonusModal();
-      });
+      if (bonusModal) bonusModal.addEventListener('click', function(e){ if (e.target === bonusModal) closeBonusModal(); });
 
       var bonusGiftIcon = '<div class="bonus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>';
 
       function showBonusLoading(){
         bonusContent.innerHTML = bonusGiftIcon +
-          '<div class="bonus-loading">' +
-            '<div class="bonus-spinner"></div>' +
-            '<div class="bonus-loading-text">' + escapeHtml(t('bonus_activating')) + '</div>' +
-          '</div>';
+          '<div class="bonus-loading"><div class="bonus-spinner"></div>' +
+          '<div class="bonus-loading-text">' + escapeHtml(t('bonus_activating')) + '</div></div>';
       }
-
       function showBonusError(msg){
-        bonusContent.innerHTML = bonusGiftIcon +
-          '<div class="bonus-error">' + escapeHtml(msg || t('bonus_error')) + '</div>';
+        bonusContent.innerHTML = bonusGiftIcon + '<div class="bonus-error">' + escapeHtml(msg || t('bonus_error')) + '</div>';
       }
-
-      function showBonusResult(bonus, code, already){
+      function showBonusResult(bonus, code){
         var title = (bonus && bonus.title) || t('bonus_default_title');
         var desc = (bonus && bonus.description) || '';
         var terms = (bonus && bonus.terms) || '';
-
-        var html = bonusGiftIcon +
-          '<div class="bonus-title" id="bonusTitle">' + escapeHtml(title) + '</div>';
+        var html = bonusGiftIcon + '<div class="bonus-title">' + escapeHtml(title) + '</div>';
         if (desc) html += '<div class="bonus-desc">' + escapeHtml(desc) + '</div>';
-
-        html +=
-          '<div class="bonus-code-wrap">' +
-            '<div class="bonus-code-label">' + escapeHtml(t('bonus_code_label')) + '</div>' +
-            '<div class="bonus-code" id="bonusCodeText">' + escapeHtml(code) + '</div>' +
-            '<button class="bonus-copy" id="bonusCopyBtn" type="button">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
-              '<span>' + escapeHtml(t('bonus_copy_code')) + '</span>' +
-            '</button>' +
-          '</div>';
-
+        html += '<div class="bonus-code-wrap">' +
+          '<div class="bonus-code-label">' + escapeHtml(t('bonus_code_label')) + '</div>' +
+          '<div class="bonus-code" id="bonusCodeText">' + escapeHtml(code) + '</div>' +
+          '<button class="bonus-copy" id="bonusCopyBtn" type="button">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+          '<span>' + escapeHtml(t('bonus_copy_code')) + '</span></button></div>';
         if (terms) html += '<div class="bonus-terms">' + escapeHtml(terms) + '</div>';
-
         bonusContent.innerHTML = html;
-
         var copyBtn = document.getElementById('bonusCopyBtn');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', function(){
-            copyToClipboard(code).then(function(){ showToast(t('bonus_copied')); }).catch(function(){});
-          });
-        }
+        if (copyBtn) copyBtn.addEventListener('click', function(){
+          copyToClipboard(code).then(function(){ showToast(t('bonus_copied')); }).catch(function(){});
+        });
       }
 
-      function updateBonusBtnState(bonusId, activated){
+      function updateBonusBtnState(bonusId){
         slides.forEach(function(slide){
           var reel = findReelById(slide.dataset.id);
           if (!reel || reel.bonus_id !== bonusId) return;
@@ -950,43 +633,42 @@
 
         var existing = myActivatedBonuses[reel.bonus_id];
         if (existing) {
-          showBonusLoading();
-          var b0 = await fetchBonus(reel.bonus_id);
-          if (!bonusModal.classList.contains('show')) return;
-          showBonusResult(b0, existing.code, true);
+          showBonusResult(reel.bonuses, existing.code);
           return;
         }
 
         showBonusLoading();
-        var bonusP = fetchBonus(reel.bonus_id);
-        var resultP = activateBonus(reel.id, reel.bonus_id);
-        var bonus = await bonusP;
-        var result = await resultP;
+        var result = await activateBonus(reel.id, reel.bonus_id);
+        if (!bonusModal.classList.contains('show')) return;
 
         if (result && result.code) {
           myActivatedBonuses[reel.bonus_id] = { code: result.code };
-          updateBonusBtnState(reel.bonus_id, true);
-          if (bonusModal.classList.contains('show')) {
-            showBonusResult(bonus, result.code, !!result.already);
-          }
+          updateBonusBtnState(reel.bonus_id);
+          showBonusResult(reel.bonuses, result.code);
           trackEvent('bonus_activated', { slide_id: reel.id, bonus_id: reel.bonus_id, already: !!result.already });
           if (window.ym) { try { ym(113067752, 'reachGoal', 'bonus_activated'); } catch(e){} }
+        } else if (result && result.error === 'limit_reached') {
+          showBonusError(t('bonus_limit_reached'));
         } else {
-          if (bonusModal.classList.contains('show')) {
-            showBonusError(t('bonus_error'));
-          }
+          showBonusError(t('bonus_error'));
         }
       }
 
       function findReelById(id){
-        for (var i = 0; i < allEventReels.length; i++) {
-          if (allEventReels[i].id === id) return allEventReels[i];
-        }
+        for (var i = 0; i < allEventReels.length; i++) if (allEventReels[i].id === id) return allEventReels[i];
         return null;
       }
 
       function ctaState(reel){
-        if (reel.bonus_id) return 'bonus';
+        if (reel.bonus_id) {
+          var b = reel.bonuses;
+          if (b) {
+            if (b.status && b.status !== 'active') return 'hidden';
+            if (b.starts_at && new Date(b.starts_at).getTime() > Date.now()) return 'hidden';
+            if (b.expires_at && new Date(b.expires_at).getTime() < Date.now()) return 'hidden';
+          }
+          return 'bonus';
+        }
         var cta = String(reel.cta_url == null ? '' : reel.cta_url).trim();
         if (cta.toLowerCase() === CTA_NONE) return 'hidden';
         if (cta) return 'buy';
@@ -994,12 +676,8 @@
       }
 
       function goBtnIcon(activated, isBonus){
-        if (activated) {
-          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-        }
-        if (isBonus) {
-          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
-        }
+        if (activated) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        if (isBonus) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>';
       }
 
@@ -1008,6 +686,7 @@
         if (state === 'bonus') {
           if (activated) return t('bonus_activated_btn');
           if (reel.cta_label && String(reel.cta_label).trim()) return String(reel.cta_label).trim();
+          if (reel.bonuses && reel.bonuses.button_text) return String(reel.bonuses.button_text).trim();
           return t('bonus_btn');
         }
         if (activated) return t('go_subscribed');
@@ -1029,8 +708,7 @@
           'data-bonus-id="' + escapeAttr(reel.bonus_id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
           'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(activated, isBonus) + '<span>' + escapeHtml(label) + '</span>' +
-        '</button>';
+          goBtnIcon(activated, isBonus) + '<span>' + escapeHtml(label) + '</span></button>';
       }
 
       function updateGoBtn(btn, reel){
@@ -1045,12 +723,9 @@
 
       function refreshSubscriptionUI(){
         slides.forEach(function(slide){
-          var id = slide.dataset.id;
-          if (!id) return;
-          var btn = slide.querySelector('[data-go]');
-          if (!btn) return;
-          var reel = findReelById(id);
-          if (!reel) return;
+          var id = slide.dataset.id; if (!id) return;
+          var btn = slide.querySelector('[data-go]'); if (!btn) return;
+          var reel = findReelById(id); if (!reel) return;
           updateGoBtn(btn, reel);
           btn.disabled = false;
         });
@@ -1061,22 +736,14 @@
         slide.className = 'slide';
         slide.dataset.id = reel.id;
 
-        var badgeClass = 'live-top hidden';
-        var badgeInner = '';
-        var badgeState = getBadgeState(reel.published_at);
-        if (badgeState === 'live') {
+        var badgeClass = 'live-top hidden', badgeInner = '';
+        if (getBadgeState(reel.published_at) === 'live') {
           badgeClass = 'live-top';
           badgeInner = '<span class="dot"></span><span class="live-time">LIVE · ' + timeAgo(reel.published_at) + '</span>';
         }
 
-        var placeHtml = reel.place
-          ? '<div class="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + escapeHtml(reel.place) + '</div>'
-          : '';
-
-        var organizerHtml = reel.organizer
-          ? '<div class="organizer-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.5 11h-15z"/></svg>' + escapeHtml(reel.organizer) + '</div>'
-          : '';
-
+        var placeHtml = reel.place ? '<div class="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + escapeHtml(reel.place) + '</div>' : '';
+        var organizerHtml = reel.organizer ? '<div class="organizer-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.5 11h-15z"/></svg>' + escapeHtml(reel.organizer) + '</div>' : '';
         var actionsHtml =
           '<button class="share-btn" data-share>' +
             '<span class="ico-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg></span>' +
@@ -1091,12 +758,9 @@
           '<div class="bottom">' +
             '<div class="title-row"><div class="title">' + escapeHtml(reel.vibe_title || '') + '</div></div>' +
             '<div class="meta">' + escapeHtml(reel.vibe_subtitle || '') + '</div>' +
-            placeHtml +
-            organizerHtml +
-            goBtnHtml(reel) +
+            placeHtml + organizerHtml + goBtnHtml(reel) +
             '<div class="actions-row">' + actionsHtml + '</div>' +
           '</div>';
-
         return slide;
       }
 
@@ -1104,16 +768,10 @@
         feed.innerHTML = '';
         if (!reels || reels.length === 0) {
           showEmptyState('Пока пусто', 'Скоро тут появятся события. Загляни позже.', false);
-          slides = [];
-          videoUrls = [];
-          return;
+          slides = []; videoUrls = []; return;
         }
         hideEmptyState();
-
-        reels.forEach(function(reel){
-          feed.appendChild(renderSlideShell(reel));
-        });
-
+        reels.forEach(function(reel){ feed.appendChild(renderSlideShell(reel)); });
         slides = Array.prototype.slice.call(feed.querySelectorAll('.slide'));
         videoUrls = [];
         slides.forEach(function(s, i){
@@ -1121,7 +779,6 @@
           videoUrls[i] = v ? (v.dataset.src || null) : null;
           if (v) { try { v.muted = true; } catch(e){} }
         });
-
         bindHandlers();
         refreshSubscriptionUI();
       }
@@ -1146,18 +803,13 @@
 
       function refreshLiveLabels(){
         slides.forEach(function(slide){
-          var live = slide.querySelector('.live-top');
-          if (!live) return;
-          var pub = live.getAttribute('data-published');
-          if (!pub) return;
+          var live = slide.querySelector('.live-top'); if (!live) return;
+          var pub = live.getAttribute('data-published'); if (!pub) return;
           var state = getBadgeState(pub);
           if (state === 'live') {
             live.className = 'live-top';
             live.innerHTML = '<span class="dot"></span><span class="live-time">LIVE · ' + timeAgo(pub) + '</span>';
-          } else {
-            live.className = 'live-top hidden';
-            live.innerHTML = '';
-          }
+          } else { live.className = 'live-top hidden'; live.innerHTML = ''; }
         });
       }
       setInterval(refreshLiveLabels, 60000);
@@ -1168,94 +820,65 @@
         var c = slides[idx].querySelector('.video');
         return c ? c.querySelector('video') : null;
       }
-
       function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
         var url = videoUrls[idx]; if (!url) return null;
         var container = slides[idx].querySelector('.video'); if (!container) return null;
-
         var v = container.querySelector('video');
         if (!v) {
           v = document.createElement('video');
-          v.setAttribute('playsinline','');
-          v.setAttribute('webkit-playsinline','');
-          v.setAttribute('loop','');
-          v.muted = true;
+          v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+          v.setAttribute('loop',''); v.muted = true;
           container.appendChild(v);
         }
-
         if (!v.getAttribute('src')) {
           v.setAttribute('preload', 'auto');
           v.dataset.src = url;
           v.src = url;
         }
-
-        if (autoplay) {
-          var p = v.play();
-          if (p && p.catch) p.catch(function(){});
-        } else if (prime) {
-          if (v.readyState < 2) {
-            try {
-              var pp = v.play();
-              if (pp && pp.then) {
-                pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
-              } else {
-                try { v.pause(); v.currentTime = 0; } catch(e){}
-              }
-            } catch(e){}
-          }
+        if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        else if (prime && v.readyState < 2) {
+          try {
+            var pp = v.play();
+            if (pp && pp.then) pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
+            else { try { v.pause(); v.currentTime = 0; } catch(e){} }
+          } catch(e){}
         }
         return v;
       }
-
       function setActiveSlide(idx){
         if (!slides.length) return;
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) continue;
-          var v0 = getVideo(i);
-          if (!v0) continue;
+          var v0 = getVideo(i); if (!v0) continue;
           try { v0.muted = true; } catch(e){}
           try { v0.pause(); } catch(e){}
           try { v0.currentTime = 0; } catch(e){}
         }
-
         var cur = rebuildVideoFor(idx, false, false) || getVideo(idx);
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
           var p = cur.play();
           var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
-          if (p && p.then) p.then(unmute).catch(function(){});
-          else requestAnimationFrame(unmute);
+          if (p && p.then) p.then(unmute).catch(function(){}); else requestAnimationFrame(unmute);
         }
-
-        for (var k = 1; k <= WINDOW_FWD; k++) {
-          var ni = idx + k;
-          if (ni < slides.length) rebuildVideoFor(ni, false, true);
-        }
+        for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
       }
 
       function getViewportHeight(){
-        if (window.visualViewport && window.visualViewport.height > 100) {
-          return window.visualViewport.height;
-        }
+        if (window.visualViewport && window.visualViewport.height > 100) return window.visualViewport.height;
         return window.innerHeight;
       }
-
       function layoutReels(){
-        var vh = getViewportHeight();
-        if (!vh || vh < 100) return;
+        var vh = getViewportHeight(); if (!vh || vh < 100) return;
         feed.style.height = vh + 'px';
         var all = feed.querySelectorAll('.slide');
         for (var i = 0; i < all.length; i++) all[i].style.height = vh + 'px';
       }
 
       function getStartParam(){
-        try {
-          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
-            return window.Telegram.WebApp.initDataUnsafe.start_param || null;
-          }
-        } catch(e){}
+        try { if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) return window.Telegram.WebApp.initDataUnsafe.start_param || null; } catch(e){}
         return null;
       }
 
@@ -1265,14 +888,12 @@
         onboardingClosing = true;
         onboarding.style.transform = '';
         onboarding.classList.add('gone');
-
         var onbVids = onboarding.querySelectorAll('video');
         for (var i = 0; i < onbVids.length; i++) {
           try { onbVids[i].muted = true; } catch(e){}
           try { onbVids[i].pause(); } catch(e){}
           try { onbVids[i].removeAttribute('src'); onbVids[i].load(); } catch(e){}
         }
-
         onboardingDismissed = true;
         layoutReels();
         slideEnteredAt = Date.now();
@@ -1284,97 +905,64 @@
         }, 600);
       }
 
-      // ===== ОНБОРДИНГ =====
-      var onbFirstLeft = false;
-      var onbFirstRight = false;
-      var onbMosaicShown = false;
-
+      var onbFirstLeft = false, onbFirstRight = false, onbMosaicShown = false;
       function onbShowMosaic(){
-        if (onbMosaicShown) return;
-        if (!onboarding || onboardingClosing) return;
+        if (onbMosaicShown || !onboarding || onboardingClosing) return;
         onbMosaicShown = true;
         onboarding.classList.add('ready');
       }
-
-      function onbMarkSlot(slot, reason){
+      function onbMarkSlot(slot){
         if (slot === 'left') onbFirstLeft = true;
         if (slot === 'right') onbFirstRight = true;
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
-
       function onbLoadFirstTile(v, slot){
-        if (!v) { onbMarkSlot(slot, 'no-video'); return; }
-        var url = v.dataset.src;
-        if (!url) { onbMarkSlot(slot, 'no-url'); return; }
-
-        v.muted = true;
-        v.volume = 0;
-        v.setAttribute('muted','');
-        v.setAttribute('playsinline','');
-        v.setAttribute('webkit-playsinline','');
-        v.setAttribute('preload','auto');
-        v.setAttribute('loop','');
-
-        v.addEventListener('playing', function(){ onbMarkSlot(slot, 'playing'); }, { once: true });
+        if (!v) { onbMarkSlot(slot); return; }
+        var url = v.dataset.src; if (!url) { onbMarkSlot(slot); return; }
+        v.muted = true; v.volume = 0;
+        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+        v.setAttribute('preload','auto'); v.setAttribute('loop','');
+        v.addEventListener('playing', function(){ onbMarkSlot(slot); }, { once: true });
         v.addEventListener('loadeddata', function(){
           v.classList.add('loaded');
-          var p = v.play();
-          if (p && p.catch) p.catch(function(){});
+          var p = v.play(); if (p && p.catch) p.catch(function(){});
         }, { once: true });
-        v.addEventListener('error', function(){ onbMarkSlot(slot, 'error'); }, { once: true });
-
+        v.addEventListener('error', function(){ onbMarkSlot(slot); }, { once: true });
         v.src = url;
         try { v.load(); } catch(e){}
         try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
       }
-
       function onbLoadBackgroundTile(v){
         if (!v || v.dataset.bgStarted) return;
-        var url = v.dataset.src;
-        if (!url) return;
+        var url = v.dataset.src; if (!url) return;
         v.dataset.bgStarted = '1';
-
-        v.muted = true;
-        v.volume = 0;
-        v.setAttribute('muted','');
-        v.setAttribute('playsinline','');
-        v.setAttribute('webkit-playsinline','');
-        v.setAttribute('preload','auto');
-        v.setAttribute('loop','');
-
+        v.muted = true; v.volume = 0;
+        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+        v.setAttribute('preload','auto'); v.setAttribute('loop','');
         v.addEventListener('loadeddata', function(){
           v.classList.add('loaded');
-          var p = v.play();
-          if (p && p.catch) p.catch(function(){});
+          var p = v.play(); if (p && p.catch) p.catch(function(){});
         }, { once: true });
-
         v.src = url;
         try { v.load(); } catch(e){}
-        var p = v.play();
-        if (p && p.catch) p.catch(function(){});
+        var p = v.play(); if (p && p.catch) p.catch(function(){});
       }
-
       function onbStartMosaic(){
         if (!onboarding) return;
         var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
         if (onbVids.length < 12) return;
-
         onbLoadFirstTile(onbVids[0], 'left');
         onbLoadFirstTile(onbVids[9], 'right');
         setTimeout(onbShowMosaic, 5000);
-
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
-          setTimeout(function(){
-            if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
-          }, 400 + idx * 200);
+          setTimeout(function(){ if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]); }, 400 + idx * 200);
         });
       }
 
       if (onboarding) {
         var startY = 0, currentY = 0, dragging = false, moved = false;
         var THRESHOLD = 60;
-
         function onStart(e){
           unlockAudio();
           var pt = e.touches ? e.touches[0] : e;
@@ -1401,7 +989,6 @@
           if (delta < -THRESHOLD) dismissOnboarding();
           else onboarding.style.transform = '';
         }
-
         onboarding.addEventListener('touchstart', onStart, {passive:true});
         onboarding.addEventListener('touchmove', onMove, {passive:false});
         onboarding.addEventListener('touchend', onEnd);
@@ -1409,7 +996,6 @@
         onboarding.addEventListener('mousedown', onStart);
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onEnd);
-
         onboarding.addEventListener('click', function(e){
           unlockAudio();
           if (e.target.closest('.lang-switch')) return;
@@ -1424,41 +1010,36 @@
               if (!onboarding) return;
               try {
                 var seen = {}, urls = [];
-                if (rows && rows.length) {
-                  for (var i = 0; i < rows.length; i++) {
-                    var r = rows[i];
-                    var u = (r && (r.preview_url || r.video_url));
-                    if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
-                  }
+                if (rows && rows.length) for (var i = 0; i < rows.length; i++) {
+                  var r = rows[i];
+                  var u = (r && (r.preview_url || r.video_url));
+                  if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
                 }
                 if (!urls.length) {
                   if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
-                  setTimeout(onbShowMosaic, 500);
-                  return;
+                  setTimeout(onbShowMosaic, 500); return;
                 }
-
                 var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
                 var n = urls.length, left = [], right = [];
                 if (n >= 6) {
-                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  left  = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
                   right = [urls[3], urls[4], urls[5], urls[3], urls[4], urls[5]];
                 } else if (n === 5) {
-                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  left  = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
                   right = [urls[3], urls[4], urls[3], urls[4], urls[3], urls[4]];
                 } else if (n === 4) {
-                  left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
+                  left  = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
                   right = [urls[2], urls[3], urls[2], urls[3], urls[2], urls[3]];
                 } else if (n === 3) {
-                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  left  = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
                   right = [urls[1], urls[2], urls[0], urls[1], urls[2], urls[0]];
                 } else if (n === 2) {
-                  left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
+                  left  = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
                   right = [urls[1], urls[0], urls[1], urls[0], urls[1], urls[0]];
                 } else {
-                  left = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
+                  left  = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
                   right = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
                 }
-
                 if (onbVids.length >= 12) {
                   for (var j = 0; j < 6; j++) {
                     onbVids[j].dataset.src = left[j];
@@ -1466,23 +1047,21 @@
                   }
                   onbStartMosaic();
                 }
-              } catch(err){ console.warn('[VETKA] onboarding parse error', err); }
+              } catch(err){ console.warn('onboarding parse error', err); }
             })
             .catch(function(err){
-              console.warn('[VETKA] onboarding load error', err);
+              console.warn('onboarding load error', err);
               if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
               setTimeout(onbShowMosaic, 500);
             });
         })();
 
         var langBtns = document.querySelectorAll('[data-lang]');
-        for (var li = 0; li < langBtns.length; li++) {
-          (function(b){
-            b.addEventListener('click', function(e){ e.stopPropagation(); applyLang(b.getAttribute('data-lang')); });
-            b.addEventListener('touchstart', function(e){ e.stopPropagation(); }, {passive:true});
-            b.addEventListener('touchend', function(e){ e.stopPropagation(); });
-          })(langBtns[li]);
-        }
+        for (var li = 0; li < langBtns.length; li++) (function(b){
+          b.addEventListener('click', function(e){ e.stopPropagation(); applyLang(b.getAttribute('data-lang')); });
+          b.addEventListener('touchstart', function(e){ e.stopPropagation(); }, {passive:true});
+          b.addEventListener('touchend', function(e){ e.stopPropagation(); });
+        })(langBtns[li]);
       } else {
         onboardingDismissed = true;
         feed.classList.add('visible');
@@ -1504,33 +1083,39 @@
       function updateIcons(){
         soundBtns.forEach(function(btn){
           var svg = btn.querySelector('svg'); if (!svg) return;
-          if (soundEnabled) { btn.classList.add('on'); svg.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 7a7 7 0 0 1 0 10"/>'; }
-          else { btn.classList.remove('on'); svg.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>'; }
+          if (soundEnabled) {
+            btn.classList.add('on');
+            svg.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 7a7 7 0 0 1 0 10"/>';
+          } else {
+            btn.classList.remove('on');
+            svg.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>';
+          }
         });
       }
       function enableSound(){
         if (soundEnabled) return;
         soundEnabled = true; updateIcons();
         var v = getVideo(currentIndex);
-        if (v) { var p = v.play(); var unmute = function(){ try { v.muted = false; v.volume = 1; } catch(e){} }; if (p && p.then) p.then(unmute).catch(function(){}); else unmute(); }
+        if (v) {
+          var p = v.play();
+          var unmute = function(){ try { v.muted = false; v.volume = 1; } catch(e){} };
+          if (p && p.then) p.then(unmute).catch(function(){}); else unmute();
+        }
         trackEvent('sound_on', {});
       }
       function disableSound(){ if (!soundEnabled) return; soundEnabled = false; updateIcons(); var v = getVideo(currentIndex); if (v) { try { v.muted = true; } catch(e){} } }
 
       function bindShareBtns(){
         document.querySelectorAll('[data-share]').forEach(function(btn){
-          if (btn.__bound) return;
-          btn.__bound = true;
+          if (btn.__bound) return; btn.__bound = true;
           btn.addEventListener('click', function(e){
             e.stopPropagation();
             if (window.ym) { try { ym(113067752, 'reachGoal', 'share'); } catch(err){} }
             var slide = btn.closest('.slide');
             var id = slide ? slide.dataset.id : '';
             trackEvent('share', { slide_id: id });
-
             var url = TG_MINIAPP_URL;
             if (id) url += '?startapp=' + encodeURIComponent(id);
-
             if (window.Telegram && window.Telegram.WebApp) {
               try {
                 var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(t('share_text'));
@@ -1538,8 +1123,12 @@
                 return;
               } catch(err){}
             }
-            if (navigator.share) { navigator.share({ title: 'VETKA', text: t('share_text'), url: url }).catch(function(){ copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); }); }); }
-            else { copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); }).catch(function(){ showToast('Не удалось скопировать'); }); }
+            if (navigator.share) {
+              navigator.share({ title: 'VETKA', text: t('share_text'), url: url })
+                .catch(function(){ copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); }); });
+            } else {
+              copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); }).catch(function(){ showToast('Не удалось скопировать'); });
+            }
           });
         });
       }
@@ -1547,11 +1136,8 @@
       async function subscribeToReel(reelId, vibeTitle, place){
         try {
           var user = await authReady; if (!user) return false;
-          var tgUser = readTgUser();
-          var tgId = tgUser ? String(tgUser.id) : null;
-          if (!tgId) return false;
-          if (!reelId) return false;
-
+          var tgUser = readTgUser(); var tgId = tgUser ? String(tgUser.id) : null;
+          if (!tgId || !reelId) return false;
           await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
             method: 'PATCH',
             headers: {
@@ -1562,7 +1148,6 @@
             },
             body: JSON.stringify({ wants_notify: true })
           });
-
           var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
             method: 'POST',
             headers: {
@@ -1571,34 +1156,20 @@
               'Content-Type': 'application/json',
               'Prefer': 'resolution=ignore-duplicates,return=minimal'
             },
-            body: JSON.stringify([{
-              user_id: user.id,
-              tg_id: tgId,
-              reel_id: reelId,
-              vibe_title: vibeTitle || null,
-              place: place || null
-            }])
+            body: JSON.stringify([{ user_id: user.id, tg_id: tgId, reel_id: reelId, vibe_title: vibeTitle || null, place: place || null }])
           });
           return r.ok;
-        } catch(e) {
-          console.warn('subscribeToReel error:', e);
-          return false;
-        }
+        } catch(e) { console.warn('subscribeToReel error:', e); return false; }
       }
 
       async function unsubscribeFromReel(reelId){
         try {
           var user = await authReady; if (!user) return false;
           if (!reelId) return false;
-
           var tgId = readTgId();
           var filter = 'reel_id=eq.' + encodeURIComponent(reelId);
-          if (tgId) {
-            filter += '&tg_id=eq.' + encodeURIComponent(tgId);
-          } else {
-            filter += '&user_id=eq.' + encodeURIComponent(user.id);
-          }
-
+          if (tgId) filter += '&tg_id=eq.' + encodeURIComponent(tgId);
+          else filter += '&user_id=eq.' + encodeURIComponent(user.id);
           var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?' + filter, {
             method: 'DELETE',
             headers: {
@@ -1608,16 +1179,12 @@
             }
           });
           return r.ok;
-        } catch(e) {
-          console.warn('unsubscribeFromReel error:', e);
-          return false;
-        }
+        } catch(e) { console.warn('unsubscribeFromReel error:', e); return false; }
       }
 
       function bindGoBtns(){
         document.querySelectorAll('[data-go]').forEach(function(btn){
-          if (btn.__bound) return;
-          btn.__bound = true;
+          if (btn.__bound) return; btn.__bound = true;
           btn.addEventListener('click', async function(e){
             e.stopPropagation();
             if (btn.dataset.inflight === '1') return;
@@ -1629,37 +1196,24 @@
             var place = btn.getAttribute('data-place') || '';
 
             var reel = findReelById(reelId) || {
-              id: reelId,
-              cta_url: ctaUrl,
-              cta_label: null,
-              vibe_title: vibeTitle,
-              place: place,
-              bonus_id: bonusId || null
+              id: reelId, cta_url: ctaUrl, cta_label: null,
+              vibe_title: vibeTitle, place: place, bonus_id: bonusId || null, bonuses: null
             };
-
             var state = ctaState(reel);
 
-            // BONUS — открываем модалку, там активируем или показываем код
-            if (state === 'bonus') {
-              openBonusModal(reel);
-              return;
-            }
+            if (state === 'bonus') { openBonusModal(reel); return; }
 
-            // BUY — открываем ссылку
             if (state === 'buy') {
               trackEvent('go_click', { slide_id: reelId, has_url: true });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
               try {
                 if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === 'function') {
                   window.Telegram.WebApp.openLink(ctaUrl);
-                } else {
-                  window.open(ctaUrl, '_blank', 'noopener,noreferrer');
-                }
+                } else { window.open(ctaUrl, '_blank', 'noopener,noreferrer'); }
               } catch(e){ location.href = ctaUrl; }
               return;
             }
 
-            // SUBSCRIBE / UNSUBSCRIBE
             var isSub = btn.dataset.subscribed === '1';
             btn.dataset.inflight = '1';
 
@@ -1671,9 +1225,7 @@
                 updateGoBtn(btn, reel);
                 showToast(t('go_unsub_ok'));
                 trackEvent('unsubscribe_reel', { slide_id: reelId });
-              } else {
-                showToast(t('go_error'));
-              }
+              } else { showToast(t('go_error')); }
             } else {
               trackEvent('go_click', { slide_id: reelId, has_url: false });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
@@ -1685,19 +1237,13 @@
                 showToast(t('go_ok_toast'));
                 trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
-              } else {
-                showToast(t('go_error'));
-              }
+              } else { showToast(t('go_error')); }
             }
           });
         });
       }
 
-      function bindHandlers(){
-        bindSoundBtns();
-        bindShareBtns();
-        bindGoBtns();
-      }
+      function bindHandlers(){ bindSoundBtns(); bindShareBtns(); bindGoBtns(); }
 
       var currentIO = null;
       function initIO(){
@@ -1734,32 +1280,22 @@
       }
 
       function bootFeed(){
-        if (feedBooted) return;
-        if (!slides.length) return;
+        if (feedBooted || !slides.length) return;
         feedBooted = true;
         feed.classList.add('visible');
         layoutReels();
-
         var startParam = getStartParam();
         var startIdx = 0;
         if (startParam) {
-          for (var i = 0; i < slides.length; i++) {
-            if (slides[i].dataset.id === startParam) { startIdx = i; break; }
-          }
+          for (var i = 0; i < slides.length; i++) if (slides[i].dataset.id === startParam) { startIdx = i; break; }
         }
-
         currentIndex = startIdx;
         slideEnteredAt = Date.now();
         initIO();
         initSlideViewsIO();
         setActiveSlide(startIdx);
         refreshSubscriptionUI();
-
-        if (startIdx > 0) {
-          setTimeout(function(){
-            try { if (feed) feed.scrollTop = startIdx * feed.clientHeight; } catch(e){}
-          }, 250);
-        }
+        if (startIdx > 0) setTimeout(function(){ try { if (feed) feed.scrollTop = startIdx * feed.clientHeight; } catch(e){} }, 250);
       }
 
       function copyToClipboard(text){
@@ -1795,9 +1331,7 @@
         catch(e){ return null; }
       })();
 
-      function savePendingEvents(){
-        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pendingEvents)); } catch(e){}
-      }
+      function savePendingEvents(){ try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pendingEvents)); } catch(e){} }
       function restorePendingEvents(){
         try {
           var saved = sessionStorage.getItem(PENDING_KEY);
@@ -1808,9 +1342,7 @@
           }
         } catch(e){}
       }
-      function clearPendingEventsStorage(){
-        try { sessionStorage.removeItem(PENDING_KEY); } catch(e){}
-      }
+      function clearPendingEventsStorage(){ try { sessionStorage.removeItem(PENDING_KEY); } catch(e){} }
 
       function startTgIdWatch(){
         if (tgIdWatchStarted) return;
@@ -1825,8 +1357,7 @@
       }
 
       async function flushEvents(){
-        if (flushing) return;
-        if (pendingEvents.length === 0) return;
+        if (flushing || pendingEvents.length === 0) return;
         flushing = true;
         var batch = pendingEvents.slice();
         try {
@@ -1836,8 +1367,7 @@
           var res = await supabaseClient.from('events').insert(rows);
           if (!res || !res.error) {
             pendingEvents = pendingEvents.filter(function(e){ return batch.indexOf(e) === -1; });
-            if (pendingEvents.length === 0) clearPendingEventsStorage();
-            else savePendingEvents();
+            if (pendingEvents.length === 0) clearPendingEventsStorage(); else savePendingEvents();
           }
         } catch(e){}
         flushing = false;
@@ -1845,8 +1375,7 @@
       }
 
       function flushEventsKeepalive(){
-        if (pendingEvents.length === 0) return;
-        if (!cachedUser) return;
+        if (pendingEvents.length === 0 || !cachedUser) return;
         try {
           var tgId = readTgId(); var anonId = getAnonId();
           var batch = pendingEvents.slice();
@@ -1875,8 +1404,7 @@
       }
 
       function flushDwell(idx){
-        if (idx < 0 || idx >= slides.length) return;
-        if (!slideEnteredAt) return;
+        if (idx < 0 || idx >= slides.length || !slideEnteredAt) return;
         var dur = Date.now() - slideEnteredAt;
         slideEnteredAt = 0;
         if (dur < 500 || dur > 30 * 60 * 1000) return;
@@ -1888,17 +1416,11 @@
         if (document.hidden) { flushDwell(currentIndex); flushEvents(); }
         else { slideEnteredAt = Date.now(); }
       });
-      window.addEventListener('pagehide', function(){
-        flushDwell(currentIndex);
-        flushEventsKeepalive();
-      });
+      window.addEventListener('pagehide', function(){ flushDwell(currentIndex); flushEventsKeepalive(); });
       window.addEventListener('resize', layoutReels);
-      if (window.visualViewport) {
-        try { window.visualViewport.addEventListener('resize', layoutReels); } catch(e){}
-      }
+      if (window.visualViewport) { try { window.visualViewport.addEventListener('resize', layoutReels); } catch(e){} }
 
       retryBtn.addEventListener('click', function(){ location.reload(); });
-
       restorePendingEvents();
 
       authReady.then(function(u){
@@ -1914,9 +1436,7 @@
           if (deepId) {
             var reel = await loadReelById(deepId);
             if (reel) {
-              onboardingDismissed = true;
-              onboardingClosing = true;
-
+              onboardingDismissed = true; onboardingClosing = true;
               if (onboarding) {
                 try {
                   onboarding.querySelectorAll('video').forEach(function(v){
@@ -1926,37 +1446,26 @@
                 if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
                 onboarding = null;
               }
-
               try { await loadMyActivations(); } catch(e){}
               renderSingleReel(reel);
               loaded = true;
               return;
             }
           }
-
           var events = await loadAllEvents();
           if (!events) events = [];
           allEventReels = events;
-
           renderList(events);
           loaded = true;
-
           if (onboardingDismissed) bootFeed();
-
-          loadMyActivations().then(function(){
-            refreshSubscriptionUI();
-          });
+          loadMyActivations().then(function(){ refreshSubscriptionUI(); });
         } catch (err) {
           console.warn('initApp error:', err);
-          if (retryCount < 3) {
-            setTimeout(function(){ initApp(retryCount + 1); }, 1500 * (retryCount + 1));
-          } else {
-            showEmptyState('Не удалось загрузить', 'Проверьте соединение и попробуйте снова.', true);
-          }
+          if (retryCount < 3) setTimeout(function(){ initApp(retryCount + 1); }, 1500 * (retryCount + 1));
+          else showEmptyState('Не удалось загрузить', 'Проверьте соединение и попробуйте снова.', true);
         }
       }
       initApp(0);
-
     })();
   </script>
 

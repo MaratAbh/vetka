@@ -850,7 +850,6 @@
           if (i >= lo && i <= hi) continue;
           var v = getVideo(i);
           if (!v) continue;
-          try { v.muted = true; } catch(e){}
           if (v.getAttribute('src')) {
             try { v.pause(); } catch(e){}
             try { v.removeAttribute('src'); } catch(e){}
@@ -914,13 +913,8 @@
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
 
-          // Слушаем "playing" — реальное начало воспроизведения
-          var playStarted = false;
-          var onPlaying = function(){ playStarted = true; };
-          cur.addEventListener('playing', onPlaying, { once: true });
-
           var unmute = function(){
-            if (currentIndex !== myIdx) return; // не размьючивать ушедший слайд
+            if (currentIndex !== myIdx) return;
             if (!soundEnabled) return;
             try { cur.muted = false; cur.volume = 1; } catch(e){}
           };
@@ -929,16 +923,15 @@
           if (p && p.then) p.then(unmute).catch(function(){});
           else requestAnimationFrame(unmute);
 
-          // Через 1000мс: если playing не было — перезагрузить только этот слайд
+          // Если через 700мс видео всё ещё на 0 — значит декодер отпущен (stale). Перезагрузить только этот слайд.
           setTimeout(function(){
             if (currentIndex !== myIdx) return;
-            cur.removeEventListener('playing', onPlaying);
-            if (playStarted) return;
-            console.warn('[VETKA] slide', idx, 'playing timeout (rs=' + cur.readyState + ', paused=' + cur.paused + ')');
+            if (cur.currentTime > 0.1) return; // играет — ок
+            console.warn('[VETKA] slide', idx, 'stuck at t=0 (rs=' + cur.readyState + ', paused=' + cur.paused + ') → reload');
             try { cur.load(); } catch(e){}
             var p2 = cur.play();
             if (p2 && p2.then) p2.then(unmute).catch(function(){});
-          }, 1000);
+          }, 700);
         }
 
         for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }

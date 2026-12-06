@@ -177,20 +177,20 @@
   <div class="onboarding" id="onboarding">
     <div class="onb-bg" id="onbBg">
       <div class="onb-col onb-col-up">
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
       </div>
       <div class="onb-col onb-col-down">
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="auto" data-src=""></video></div>
       </div>
     </div>
 
@@ -743,7 +743,7 @@
           '</button>';
 
         slide.innerHTML =
-          '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline webkit-playsinline preload="none" muted></video></div>' +
+          '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline webkit-playsinline preload="auto" muted></video></div>' +
           '<div class="veil"></div>' +
           '<div class="' + badgeClass + '" data-published="' + escapeAttr(reel.published_at) + '">' + badgeInner + '</div>' +
           '<div class="sound-btn" data-sound-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg></div>' +
@@ -845,25 +845,25 @@
         var v = container.querySelector('video');
         if (!v) {
           v = document.createElement('video');
-          // Атрибуты ДО src — критично для iOS
           v.setAttribute('playsinline','');
           v.setAttribute('webkit-playsinline','');
           v.setAttribute('loop','');
-          v.setAttribute('preload','auto');
           v.muted = true;
           v.defaultMuted = true;
           container.appendChild(v);
         }
+        // ВАЖНО: preload=auto ДО src — иначе браузер игнорирует загрузку
+        v.setAttribute('preload', 'auto');
+        v.muted = true;
 
         var hasSrc = !!v.getAttribute('src');
         var wasPrimed = v.dataset.primed === '1';
         var primedAt = Number(v.dataset.primedAt) || 0;
-        var stale = !prime && wasPrimed && (Date.now() - primedAt > STALE_MS) && v.readyState < 2;
+        var stale = !autoplay && wasPrimed && (Date.now() - primedAt > STALE_MS) && v.readyState < 2;
         var needFresh = !hasSrc || stale;
 
         if (needFresh) {
-          if (hasSrc && stale) {
-            console.warn('[VETKA] refreshing stale video on slide', idx, '(primed ' + (Date.now() - primedAt) + 'ms ago, rs=' + v.readyState + ')');
+          if (hasSrc) {
             try { v.pause(); } catch(e){}
             try { v.removeAttribute('src'); } catch(e){}
             try { v.load(); } catch(e){}
@@ -874,37 +874,37 @@
           v.addEventListener('error', function(){
             console.warn('[VETKA] video error on slide', idx, v.error && v.error.code, v.error && v.error.message, url);
           }, { once: true });
+        } else if (!autoplay && v.readyState < 2) {
+          // prime, src уже есть, но не грузится — форсируем
+          try { v.load(); } catch(e){}
         }
 
-        v.dataset.primed = prime ? '1' : '0';
+        v.dataset.primed = autoplay ? '0' : '1';
         v.dataset.primedAt = String(Date.now());
 
         if (autoplay) {
-          var doPlay = function(){
-            try {
-              var p = v.play();
-              if (p && p.then) {
-                p.then(function(){
-                  if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
-                }).catch(function(err){
-                  console.warn('[VETKA] play() rejected slide', idx, err && err.name, err && err.message);
-                  setTimeout(function(){
-                    try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch(e){}
-                  }, 350);
-                });
-              } else {
+          // play() вызывается СРАЗУ — он сам триггерит загрузку
+          try {
+            var p = v.play();
+            if (p && p.then) {
+              p.then(function(){
                 if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
-              }
-            } catch(e){ console.warn('[VETKA] play() threw slide', idx, e); }
-          };
-          if (v.readyState >= 2) doPlay();
-          else {
-            var onCanPlay = function(){ v.removeEventListener('canplay', onCanPlay); doPlay(); };
-            v.addEventListener('canplay', onCanPlay, { once: true });
-            setTimeout(function(){ v.removeEventListener('canplay', onCanPlay); doPlay(); }, 1200);
-          }
+              }).catch(function(err){
+                console.warn('[VETKA] play() rejected slide', idx, err && err.name, err && err.message);
+                setTimeout(function(){
+                  try {
+                    var p2 = v.play();
+                    if (p2 && p2.then) p2.then(function(){
+                      if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
+                    }).catch(function(){});
+                  } catch(e){}
+                }, 350);
+              });
+            } else {
+              if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
+            }
+          } catch(e){ console.warn('[VETKA] play() threw slide', idx, e); }
         }
-        // Prime: только preload="auto" + load() — без play/pause, чтобы не убить декодер
         return v;
       }
 
@@ -1481,7 +1481,6 @@
           flushEvents();
         } else {
           slideEnteredAt = Date.now();
-          // iOS/Android могли поставить текущее видео на паузу — аккуратно перезапускаем
           if (slides.length && currentIndex >= 0 && currentIndex < slides.length) {
             var v = getVideo(currentIndex);
             if (!v || v.paused || v.readyState < 2) {

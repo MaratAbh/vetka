@@ -850,6 +850,7 @@
           if (i >= lo && i <= hi) continue;
           var v = getVideo(i);
           if (!v) continue;
+          try { v.muted = true; } catch(e){}
           if (v.getAttribute('src')) {
             try { v.pause(); } catch(e){}
             try { v.removeAttribute('src'); } catch(e){}
@@ -882,8 +883,7 @@
           }, 5000);
           v.addEventListener('loadeddata', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
           v.addEventListener('error', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
-        } else if (!autoplay && v.readyState < 2 && !v.error && v.getAttribute('src')) {
-          // Stale prime: src есть, но загрузка не пошла — форсируем
+        } else if (!autoplay && v.readyState < 2 && !v.error) {
           try { v.load(); } catch(e){}
         }
         if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
@@ -899,6 +899,7 @@
 
       function setActiveSlide(idx){
         if (!slides.length) return;
+        var myIdx = idx;
 
         unloadVideosOutsideWindow(idx);
 
@@ -909,62 +910,46 @@
           try { v0.pause(); } catch(e){}
           try { v0.currentTime = 0; } catch(e){}
         }
+
         var cur = rebuildVideoFor(idx, false, false) || getVideo(idx);
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
 
-          // playNow с retry на случай застывшего декодера (после долгой задержки на слайде)
           var attempt = 0;
-          var playNow = function(){
+          var tryPlay = function(){
+            if (currentIndex !== myIdx) return;
             var p;
-            try { p = cur.play(); } catch(e) { p = null; }
-            var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
+            try { p = cur.play(); } catch(e){ p = null; }
 
-            var forceReload = function(){
-              try { cur.pause(); } catch(e){}
-              try { cur.removeAttribute('src'); cur.load(); } catch(e){}
-              if (videoUrls[idx]) {
-                cur.dataset.src = videoUrls[idx];
-                cur.src = videoUrls[idx];
-                try { cur.load(); } catch(e){}
-              }
+            var unmute = function(){
+              if (currentIndex !== myIdx) return;
+              if (!soundEnabled) return;
+              try { cur.muted = false; cur.volume = 1; } catch(e){}
             };
 
             if (p && p.then) {
               p.then(function(){
                 unmute();
-                // Проверка через 600мс — реально ли идёт воспроизведение
                 setTimeout(function(){
-                  if (cur.paused && attempt < 2) {
+                  if (currentIndex !== myIdx) return;
+                  if (cur.paused && attempt < 1) {
                     attempt++;
-                    console.warn('[VETKA] slide', idx, 'stuck, forcing reload, attempt', attempt);
-                    forceReload();
-                    setTimeout(playNow, 300);
+                    tryPlay();
                   }
-                }, 600);
-              }).catch(function(err){
-                console.warn('[VETKA] play() rejected on slide', idx, err && err.name);
-                if (attempt < 2) {
+                }, 500);
+              }).catch(function(){
+                if (currentIndex !== myIdx) return;
+                if (attempt < 1) {
                   attempt++;
-                  setTimeout(function(){
-                    forceReload();
-                    playNow();
-                  }, 300);
+                  setTimeout(tryPlay, 300);
                 }
               });
             } else {
               requestAnimationFrame(unmute);
-              setTimeout(function(){
-                if (cur.paused && attempt < 2) {
-                  attempt++;
-                  forceReload();
-                  setTimeout(playNow, 300);
-                }
-              }, 600);
             }
           };
-          playNow();
+          tryPlay();
         }
 
         for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }

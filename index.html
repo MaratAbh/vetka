@@ -177,20 +177,20 @@
   <div class="onboarding" id="onboarding">
     <div class="onb-bg" id="onbBg">
       <div class="onb-col onb-col-up">
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
       </div>
       <div class="onb-col onb-col-down">
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
-        <div class="tile"><video muted playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
+        <div class="tile"><video muted playsinline webkit-playsinline preload="none" data-src=""></video></div>
       </div>
     </div>
 
@@ -512,19 +512,13 @@
           try {
             var rows2 = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&is_active=eq.true&limit=1');
             if (rows2 && rows2.length) return rows2[0];
-          } catch(e2) {
-            console.warn('loadReelById fallback error:', e2);
-          }
+          } catch(e2) { console.warn('loadReelById fallback error:', e2); }
         }
         return null;
       }
       async function loadOnboardingReels(){
-        try {
-          return await api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12');
-        } catch(e) {
-          console.warn('loadOnboardingReels error:', e);
-          return [];
-        }
+        try { return await api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12'); }
+        catch(e) { console.warn('loadOnboardingReels error:', e); return []; }
       }
 
       async function loadMySubscriptions(){
@@ -543,47 +537,29 @@
       async function loadMyBonusActivations(){
         try {
           var user = await authReady; if (!user) return;
-          var res = await supabaseClient.from('bonus_activations')
-            .select('bonus_id, redemption_code, activated_at')
-            .eq('user_id', user.id);
+          var res = await supabaseClient.from('bonus_activations').select('bonus_id, redemption_code, activated_at').eq('user_id', user.id);
           if (res && res.data) res.data.forEach(function(r){
-            if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
-              myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
-            }
+            if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
           });
           var tgId = readTgId();
           if (tgId) {
-            var res2 = await supabaseClient.from('bonus_activations')
-              .select('bonus_id, redemption_code, activated_at')
-              .eq('tg_id', tgId);
+            var res2 = await supabaseClient.from('bonus_activations').select('bonus_id, redemption_code, activated_at').eq('tg_id', tgId);
             if (res2 && res2.data) res2.data.forEach(function(r){
-              if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
-                myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
-              }
+              if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
             });
           }
         } catch(e) { console.warn('loadMyBonusActivations error:', e); }
       }
 
-      async function loadMyActivations(){
-        await loadMySubscriptions();
-        await loadMyBonusActivations();
-      }
+      async function loadMyActivations(){ await loadMySubscriptions(); await loadMyBonusActivations(); }
 
       async function activateBonus(reelId, bonusId){
         try {
           var user = await authReady; if (!user) return { error: 'no_auth' };
           if (!bonusId) return { error: 'no_bonus' };
           var tgId = readTgId();
-
-          var r = await supabaseClient.rpc('activate_bonus', {
-            p_bonus_id: bonusId,
-            p_reel_id: reelId || null,
-            p_tg_id: tgId
-          });
-
+          var r = await supabaseClient.rpc('activate_bonus', { p_bonus_id: bonusId, p_reel_id: reelId || null, p_tg_id: tgId });
           if (r.error) { console.warn('activate_bonus rpc error:', r.error); return { error: 'rpc_error' }; }
-
           var row = r.data && r.data[0];
           if (!row) return { error: 'empty' };
           if (row.limit_reached) return { error: 'limit_reached' };
@@ -651,10 +627,7 @@
         bonusModal.setAttribute('aria-hidden', 'false');
 
         var existing = myActivatedBonuses[reel.bonus_id];
-        if (existing) {
-          showBonusResult(reel.bonuses, existing.code);
-          return;
-        }
+        if (existing) { showBonusResult(reel.bonuses, existing.code); return; }
 
         showBonusLoading();
         var result = await activateBonus(reel.id, reel.bonus_id);
@@ -770,7 +743,7 @@
           '</button>';
 
         slide.innerHTML =
-          '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline preload="none" muted></video></div>' +
+          '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline webkit-playsinline preload="none" muted></video></div>' +
           '<div class="veil"></div>' +
           '<div class="' + badgeClass + '" data-published="' + escapeAttr(reel.published_at) + '">' + badgeInner + '</div>' +
           '<div class="sound-btn" data-sound-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg></div>' +
@@ -836,6 +809,7 @@
       // ===== ВИДЕО =====
       var WINDOW_FWD = 2;
       var WINDOW_BACK = 2;
+      var STALE_MS = 2000;
 
       function getVideo(idx){
         if (idx < 0 || idx >= slides.length) return null;
@@ -843,7 +817,6 @@
         return c ? c.querySelector('video') : null;
       }
 
-      // Освобождает буфер iOS Safari: чистит src у видео вне окна ±2
       function unloadVideosOutsideWindow(idx){
         var lo = Math.max(0, idx - WINDOW_BACK);
         var hi = Math.min(slides.length - 1, idx + WINDOW_FWD);
@@ -856,68 +829,97 @@
             try { v.removeAttribute('src'); } catch(e){}
             try { v.load(); } catch(e){}
           }
+          v.dataset.primed = '0';
+          v.dataset.primedAt = '0';
         }
       }
 
       function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
-        var url = videoUrls[idx]; if (!url) return null;
+        var url = videoUrls[idx];
+        if (!url || url === 'null' || url === 'undefined') {
+          console.warn('[VETKA] slide', idx, 'has no video_url');
+          return null;
+        }
         var container = slides[idx].querySelector('.video'); if (!container) return null;
         var v = container.querySelector('video');
         if (!v) {
           v = document.createElement('video');
+          // Атрибуты ДО src — критично для iOS
           v.setAttribute('playsinline','');
           v.setAttribute('webkit-playsinline','');
           v.setAttribute('loop','');
           v.setAttribute('preload','auto');
           v.muted = true;
+          v.defaultMuted = true;
           container.appendChild(v);
         }
-        if (!v.getAttribute('src')) {
+
+        var hasSrc = !!v.getAttribute('src');
+        var wasPrimed = v.dataset.primed === '1';
+        var primedAt = Number(v.dataset.primedAt) || 0;
+        var stale = !prime && wasPrimed && (Date.now() - primedAt > STALE_MS) && v.readyState < 2;
+        var needFresh = !hasSrc || stale;
+
+        if (needFresh) {
+          if (hasSrc && stale) {
+            console.warn('[VETKA] refreshing stale video on slide', idx, '(primed ' + (Date.now() - primedAt) + 'ms ago, rs=' + v.readyState + ')');
+            try { v.pause(); } catch(e){}
+            try { v.removeAttribute('src'); } catch(e){}
+            try { v.load(); } catch(e){}
+          }
           v.dataset.src = url;
           v.src = url;
           try { v.load(); } catch(e){}
-          // Recovery: если за 5с не загрузилось — ещё раз load
-          if (v.__recoveryTimer) clearTimeout(v.__recoveryTimer);
-          v.__recoveryTimer = setTimeout(function(){
-            if (v.readyState < 2 && !v.error) { try { v.load(); } catch(e){} }
-          }, 5000);
-          v.addEventListener('loadeddata', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
-          v.addEventListener('error', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
+          v.addEventListener('error', function(){
+            console.warn('[VETKA] video error on slide', idx, v.error && v.error.code, v.error && v.error.message, url);
+          }, { once: true });
         }
-        if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else if (prime && v.readyState < 2) {
-          try {
-            var pp = v.play();
-            if (pp && pp.then) pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
-            else { try { v.pause(); v.currentTime = 0; } catch(e){} }
-          } catch(e){}
+
+        v.dataset.primed = prime ? '1' : '0';
+        v.dataset.primedAt = String(Date.now());
+
+        if (autoplay) {
+          var doPlay = function(){
+            try {
+              var p = v.play();
+              if (p && p.then) {
+                p.then(function(){
+                  if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
+                }).catch(function(err){
+                  console.warn('[VETKA] play() rejected slide', idx, err && err.name, err && err.message);
+                  setTimeout(function(){
+                    try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch(e){}
+                  }, 350);
+                });
+              } else {
+                if (soundEnabled) { try { v.muted = false; v.volume = 1; } catch(e){} }
+              }
+            } catch(e){ console.warn('[VETKA] play() threw slide', idx, e); }
+          };
+          if (v.readyState >= 2) doPlay();
+          else {
+            var onCanPlay = function(){ v.removeEventListener('canplay', onCanPlay); doPlay(); };
+            v.addEventListener('canplay', onCanPlay, { once: true });
+            setTimeout(function(){ v.removeEventListener('canplay', onCanPlay); doPlay(); }, 1200);
+          }
         }
+        // Prime: только preload="auto" + load() — без play/pause, чтобы не убить декодер
         return v;
       }
 
       function setActiveSlide(idx){
         if (!slides.length) return;
-
-        // Первым делом выгружаем всё лишнее, чтобы iOS Safari не задыхался
         unloadVideosOutsideWindow(idx);
-
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) continue;
           var v0 = getVideo(i); if (!v0) continue;
           try { v0.muted = true; } catch(e){}
           try { v0.pause(); } catch(e){}
-          try { v0.currentTime = 0; } catch(e){}
         }
-        var cur = rebuildVideoFor(idx, false, false) || getVideo(idx);
-        if (cur) {
-          cur.muted = true;
-          try { cur.currentTime = 0; } catch(e){}
-          var p = cur.play();
-          var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
-          if (p && p.then) p.then(unmute).catch(function(){}); else requestAnimationFrame(unmute);
-        }
+        rebuildVideoFor(idx, true, false);
         for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
+        for (var k2 = 1; k2 <= WINDOW_BACK; k2++) { var pi = idx - k2; if (pi >= 0) rebuildVideoFor(pi, false, true); }
       }
 
       function getViewportHeight(){
@@ -942,7 +944,6 @@
         onboardingClosing = true;
         onboarding.style.transform = '';
         onboarding.classList.add('gone');
-        // Жёстко убиваем все загрузки онбординга, чтобы освободить буфер Safari
         var onbVids = onboarding.querySelectorAll('video');
         for (var i = 0; i < onbVids.length; i++) {
           try { onbVids[i].muted = true; } catch(e){}
@@ -990,14 +991,14 @@
       }
       function onbLoadBackgroundTile(v){
         if (!v || v.dataset.bgStarted) return;
-        if (onboardingClosing) return; // КРИТИЧНО: отменяем, если онбординг уже закрывается
+        if (onboardingClosing) return;
         var url = v.dataset.src; if (!url) return;
         v.dataset.bgStarted = '1';
         v.muted = true; v.volume = 0;
         v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
         v.setAttribute('preload','auto'); v.setAttribute('loop','');
         v.addEventListener('loadeddata', function(){
-          if (onboardingClosing) return; // Пока грузилось — онбординг закрыли
+          if (onboardingClosing) return;
           v.classList.add('loaded');
           var p = v.play(); if (p && p.catch) p.catch(function(){});
         }, { once: true });
@@ -1016,7 +1017,7 @@
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
           setTimeout(function(){
-            if (onboardingClosing) return; // не грузим, если уже закрыли
+            if (onboardingClosing) return;
             if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
           }, 400 + idx * 200);
         });
@@ -1475,8 +1476,19 @@
       }
 
       document.addEventListener('visibilitychange', function(){
-        if (document.hidden) { flushDwell(currentIndex); flushEvents(); }
-        else { slideEnteredAt = Date.now(); }
+        if (document.hidden) {
+          flushDwell(currentIndex);
+          flushEvents();
+        } else {
+          slideEnteredAt = Date.now();
+          // iOS/Android могли поставить текущее видео на паузу — аккуратно перезапускаем
+          if (slides.length && currentIndex >= 0 && currentIndex < slides.length) {
+            var v = getVideo(currentIndex);
+            if (!v || v.paused || v.readyState < 2) {
+              setTimeout(function(){ if (!document.hidden) setActiveSlide(currentIndex); }, 60);
+            }
+          }
+        }
       });
       window.addEventListener('pagehide', function(){ flushDwell(currentIndex); flushEventsKeepalive(); });
       window.addEventListener('resize', layoutReels);

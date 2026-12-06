@@ -883,8 +883,6 @@
           }, 5000);
           v.addEventListener('loadeddata', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
           v.addEventListener('error', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
-        } else if (!autoplay && v.readyState < 2 && !v.error) {
-          try { v.load(); } catch(e){}
         }
         if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
         else if (prime && v.readyState < 2) {
@@ -916,40 +914,31 @@
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
 
-          var attempt = 0;
-          var tryPlay = function(){
-            if (currentIndex !== myIdx) return;
-            var p;
-            try { p = cur.play(); } catch(e){ p = null; }
+          // Слушаем "playing" — реальное начало воспроизведения
+          var playStarted = false;
+          var onPlaying = function(){ playStarted = true; };
+          cur.addEventListener('playing', onPlaying, { once: true });
 
-            var unmute = function(){
-              if (currentIndex !== myIdx) return;
-              if (!soundEnabled) return;
-              try { cur.muted = false; cur.volume = 1; } catch(e){}
-            };
-
-            if (p && p.then) {
-              p.then(function(){
-                unmute();
-                setTimeout(function(){
-                  if (currentIndex !== myIdx) return;
-                  if (cur.paused && attempt < 1) {
-                    attempt++;
-                    tryPlay();
-                  }
-                }, 500);
-              }).catch(function(){
-                if (currentIndex !== myIdx) return;
-                if (attempt < 1) {
-                  attempt++;
-                  setTimeout(tryPlay, 300);
-                }
-              });
-            } else {
-              requestAnimationFrame(unmute);
-            }
+          var unmute = function(){
+            if (currentIndex !== myIdx) return; // не размьючивать ушедший слайд
+            if (!soundEnabled) return;
+            try { cur.muted = false; cur.volume = 1; } catch(e){}
           };
-          tryPlay();
+
+          var p = cur.play();
+          if (p && p.then) p.then(unmute).catch(function(){});
+          else requestAnimationFrame(unmute);
+
+          // Через 1000мс: если playing не было — перезагрузить только этот слайд
+          setTimeout(function(){
+            if (currentIndex !== myIdx) return;
+            cur.removeEventListener('playing', onPlaying);
+            if (playStarted) return;
+            console.warn('[VETKA] slide', idx, 'playing timeout (rs=' + cur.readyState + ', paused=' + cur.paused + ')');
+            try { cur.load(); } catch(e){}
+            var p2 = cur.play();
+            if (p2 && p2.then) p2.then(unmute).catch(function(){});
+          }, 1000);
         }
 
         for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }

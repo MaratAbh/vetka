@@ -54,11 +54,7 @@
 
   .onb-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(42px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none;}
 
-  /* Текст виден сразу через анимацию на загрузке — не ждёт .ready */
-  @keyframes onbTextIn{
-    from{opacity:0;transform:translateY(16px);}
-    to{opacity:1;transform:translateY(0);}
-  }
+  @keyframes onbTextIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 
   .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .7s ease .1s both;}
   .onb-mark svg{width:100%;height:100%;display:block;}
@@ -66,18 +62,7 @@
   .onb-logo em{font-style:normal;color:#CDFF4A;}
   .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);animation:onbTextIn .7s ease .35s both;}
   .onb-tag em{font-style:normal;color:#CDFF4A;}
-  .onb-description{
-    margin-top:12px;
-    max-width:340px;
-    font-family:'Inter',sans-serif;
-    font-size:14px;
-    font-weight:400;
-    line-height:1.55;
-    letter-spacing:-.01em;
-    color:rgba(255,255,255,.76);
-    text-shadow:0 2px 16px rgba(0,0,0,.8);
-    animation:onbTextIn .7s ease .45s both;
-  }
+  .onb-description{margin-top:12px;max-width:340px;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;line-height:1.55;letter-spacing:-.01em;color:rgba(255,255,255,.76);text-shadow:0 2px 16px rgba(0,0,0,.8);animation:onbTextIn .7s ease .45s both;}
   .onb-description p{margin:0;}
   .onb-description p + p{margin-top:8px;}
   .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:onbTextIn .7s ease .5s both;}
@@ -121,131 +106,28 @@
   .place{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.7);align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .place svg{width:12px;height:12px;flex:none;color:#CDFF4A;filter:drop-shadow(0 0 4px rgba(205,255,74,.3));}
 
-  .organizer-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    padding:3px 9px;
-    border-radius:100px;
-    background:rgba(0,0,0,.45);
-    border:1px solid rgba(255,255,255,.12);
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
-    font-family:'Inter',sans-serif;
-    font-size:10.5px;
-    font-weight:600;
-    color:rgba(255,255,255,.7);
-    align-self:flex-start;
-    max-width:100%;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .organizer-badge svg{
-    width:11px;
-    height:11px;
-    flex:none;
-    color:#CDFF4A;
-  }
+  .organizer-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.7);align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .organizer-badge svg{width:11px;height:11px;flex:none;color:#CDFF4A;}
 
-  .go-btn {
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 10px 22px;
-    border-radius: 100px;
-    background: #CDFF4A;
-    color: #07070a;
-    font-family: 'Inter', sans-serif;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    align-self: center;
-    margin-top: 8px;
-    transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;
-    -webkit-tap-highlight-color: transparent;
-    border: 0;
-    text-decoration: none;
-    box-shadow: 0 4px 20px rgba(205,255,74,.35);
-    min-width: 0;
-  }
-  .go-btn:active { transform: scale(.96); }
-  .go-btn[disabled] { cursor: default; transform: none; }
-  .go-btn[data-inflight="1"] { opacity: .7; }
-  .go-btn.subscribed {
-    background: rgba(205,255,74,.14);
-    color: #CDFF4A;
-    border: 1px solid rgba(205,255,74,.55);
-    box-shadow: none;
-    opacity: 1;
-  }
-  .go-btn svg { width: 14px; height: 14px; flex: none; }
+  .go-btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 22px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;align-self:center;margin-top:8px;transition:transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;-webkit-tap-highlight-color:transparent;border:0;text-decoration:none;box-shadow:0 4px 20px rgba(205,255,74,.35);min-width:0;}
+  .go-btn:active{transform:scale(.96);}
+  .go-btn[disabled]{cursor:default;transform:none;}
+  .go-btn[data-inflight="1"]{opacity:.7;}
+  .go-btn.subscribed{background:rgba(205,255,74,.14);color:#CDFF4A;border:1px solid rgba(205,255,74,.55);box-shadow:none;opacity:1;}
+  .go-btn svg{width:14px;height:14px;flex:none;}
 
-  .actions-row {
-    position: absolute;
-    right: 14px;
-    bottom: 150px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-    pointer-events: none;
-    z-index: 10;
-  }
+  .actions-row{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:none;z-index:10;}
 
-  .share-btn {
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    color: inherit;
-  }
-  .share-btn:disabled { opacity: .65; cursor: default; }
+  .share-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:0;color:inherit;}
+  .share-btn:disabled{opacity:.65;cursor:default;}
 
-  .ico-ph {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(205,255,74,.14);
-    border: 1px solid rgba(205,255,74,.4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #CDFF4A;
-    transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;
-  }
+  .ico-ph{width:34px;height:34px;border-radius:50%;background:rgba(205,255,74,.14);border:1px solid rgba(205,255,74,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#CDFF4A;transition:transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;}
+  .share-btn:active .ico-ph{transform:scale(.9);background:rgba(205,255,74,.9);color:#07070a;border-color:rgba(205,255,74,.9);}
+  .ico-ph svg{width:17px;height:17px;display:block;}
 
-  .share-btn:active .ico-ph {
-    transform: scale(.9);
-    background: rgba(205,255,74,.9);
-    color: #07070a;
-    border-color: rgba(205,255,74,.9);
-  }
+  .lbl{font-family:'Inter',sans-serif;font-size:8.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6);}
 
-  .ico-ph svg { width: 17px; height: 17px; display: block; }
-
-  .lbl {
-    font-family: 'Inter', sans-serif;
-    font-size: 8.5px;
-    font-weight: 500;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.55);
-    text-align: center;
-    text-shadow: 0 1px 3px rgba(0,0,0,.6);
-  }
-
-  .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%, 20px);z-index:200;padding:12px 20px;border-radius:100px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;box-shadow:0 0 24px rgba(205,255,74,.2);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);}
+  .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%, 20px);z-index:800;padding:12px 20px;border-radius:100px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;box-shadow:0 0 24px rgba(205,255,74,.2);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);}
   .toast::before{content:'';width:6px;height:6px;border-radius:50%;background:#CDFF4A;box-shadow:0 0 8px rgba(205,255,74,.9);flex:none;}
   .toast.show{opacity:1;transform:translate(-50%, 0);}
 
@@ -257,6 +139,31 @@
   .empty-state .es-text{font-size:13px;line-height:1.5;color:rgba(255,255,255,.45);max-width:28ch;}
   .empty-state .retry-btn{margin-top:22px;padding:12px 28px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(205,255,74,.35);transition:transform .12s ease;}
   .empty-state .retry-btn:active{transform:scale(.96);}
+
+  /* ===== BONUS MODAL ===== */
+  .bonus-modal{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease, visibility 0s linear .25s;}
+  .bonus-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease, visibility 0s linear 0s;}
+  .bonus-card{width:100%;max-width:380px;background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);border:1px solid rgba(205,255,74,.25);border-radius:24px;padding:32px 22px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.32,.72,.24,1);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;}
+  .bonus-modal.show .bonus-card{transform:translateY(0) scale(1);}
+  .bonus-close{position:absolute;top:12px;right:12px;width:32px;height:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50%;color:rgba(255,255,255,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .2s, color .2s, transform .12s;}
+  .bonus-close:active{background:rgba(255,255,255,.14);color:#fff;transform:scale(.92);}
+  .bonus-close svg{width:16px;height:16px;}
+  .bonus-icon{width:56px;height:56px;border-radius:50%;background:rgba(205,255,74,.14);border:1px solid rgba(205,255,74,.4);display:flex;align-items:center;justify-content:center;color:#CDFF4A;margin:4px auto 16px;box-shadow:0 0 24px rgba(205,255,74,.15);}
+  .bonus-icon svg{width:28px;height:28px;}
+  .bonus-title{font-family:'Unbounded',sans-serif;font-weight:500;font-size:21px;line-height:1.2;text-align:center;color:#fff;margin-bottom:8px;letter-spacing:-.02em;}
+  .bonus-desc{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.65);text-align:center;margin-bottom:18px;}
+  .bonus-code-wrap{background:rgba(205,255,74,.07);border:1px solid rgba(205,255,74,.35);border-radius:16px;padding:18px 16px 16px;margin-bottom:14px;text-align:center;position:relative;}
+  .bonus-code-label{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(205,255,74,.75);margin-bottom:10px;}
+  .bonus-code{font-family:'Unbounded',ui-monospace,monospace;font-weight:600;font-size:22px;letter-spacing:.06em;color:#CDFF4A;text-shadow:0 0 20px rgba(205,255,74,.35);user-select:all;-webkit-user-select:all;word-break:break-all;}
+  .bonus-copy{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:100px;background:rgba(205,255,74,.14);color:#CDFF4A;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;border:0;transition:transform .12s ease, background .2s;-webkit-tap-highlight-color:transparent;}
+  .bonus-copy:active{transform:scale(.95);background:rgba(205,255,74,.24);}
+  .bonus-copy svg{width:12px;height:12px;}
+  .bonus-terms{font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.45);text-align:center;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);}
+  .bonus-loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 20px;}
+  .bonus-spinner{width:32px;height:32px;border:2px solid rgba(205,255,74,.18);border-top-color:#CDFF4A;border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .bonus-loading-text{font-size:13px;color:rgba(255,255,255,.6);text-align:center;}
+  .bonus-error{text-align:center;color:#ff7676;font-size:13.5px;padding:24px 8px 20px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -323,6 +230,15 @@
 
   <div class="toast" id="toast">Ссылка скопирована</div>
 
+  <div class="bonus-modal" id="bonusModal" aria-hidden="true">
+    <div class="bonus-card" role="dialog" aria-modal="true">
+      <button class="bonus-close" id="bonusClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+      </button>
+      <div id="bonusContent"></div>
+    </div>
+  </div>
+
   <script type="text/javascript">
      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
      m[i].l=1*new Date();
@@ -370,7 +286,16 @@
           go_unsub_ok:'Подписка отменена',
           share_label:'Поделиться',
           share_text:'Пойдём вместе?',
-          min_ago:'мин назад', hour_ago:'ч назад', yesterday:'вчера', day_ago:'дн назад', just_now:'только что'
+          min_ago:'мин назад', hour_ago:'ч назад', yesterday:'вчера', day_ago:'дн назад', just_now:'только что',
+          bonus_btn:'Забрать бонус',
+          bonus_activated_btn:'Бонус получен',
+          bonus_default_title:'Твой бонус',
+          bonus_activating:'Активируем бонус…',
+          bonus_error:'Не удалось активировать бонус. Попробуй ещё.',
+          bonus_limit_reached:'Все бонусы уже разобрали 😔',
+          bonus_code_label:'Код для предъявления',
+          bonus_copy_code:'Скопировать',
+          bonus_copied:'Код скопирован'
         },
         en: {
           onboard_tag:'Less listings. <em>More vibe.</em>',
@@ -384,7 +309,16 @@
           go_unsub_ok:'Unsubscribed',
           share_label:'Share',
           share_text:'Let\'s go together?',
-          min_ago:'min ago', hour_ago:'h ago', yesterday:'yesterday', day_ago:'d ago', just_now:'just now'
+          min_ago:'min ago', hour_ago:'h ago', yesterday:'yesterday', day_ago:'d ago', just_now:'just now',
+          bonus_btn:'Get bonus',
+          bonus_activated_btn:'Bonus received',
+          bonus_default_title:'Your bonus',
+          bonus_activating:'Activating bonus…',
+          bonus_error:'Could not activate. Try again.',
+          bonus_limit_reached:'All bonuses claimed 😔',
+          bonus_code_label:'Show this code',
+          bonus_copy_code:'Copy',
+          bonus_copied:'Code copied'
         },
         es: {
           onboard_tag:'Menos agenda. <em>Más ambiente.</em>',
@@ -398,7 +332,16 @@
           go_unsub_ok:'Suscripción cancelada',
           share_label:'Compartir',
           share_text:'¿Vamos juntos?',
-          min_ago:'min', hour_ago:'h', yesterday:'ayer', day_ago:'d', just_now:'ahora'
+          min_ago:'min', hour_ago:'h', yesterday:'ayer', day_ago:'d', just_now:'ahora',
+          bonus_btn:'Obtener bono',
+          bonus_activated_btn:'Bono recibido',
+          bonus_default_title:'Tu bono',
+          bonus_activating:'Activando bono…',
+          bonus_error:'No se pudo activar. Inténtalo otra vez.',
+          bonus_limit_reached:'Todos los bonos se agotaron 😔',
+          bonus_code_label:'Muestra este código',
+          bonus_copy_code:'Copiar',
+          bonus_copied:'Código copiado'
         }
       };
 
@@ -428,6 +371,7 @@
 
       var SUPABASE_URL = 'https://rlkjsjgktyltvxnfyski.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsa2pzamdrdHlsdHZ4bmZ5c2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzOTc4NzQsImV4cCI6MjEwNTk3Mzg3NH0.nMcWA6Bo5GtUHDLIqLKqmR0Qa8b39hfKUSSeiVlIgCk';
+      var CTA_NONE = 'none';
 
       async function api(path, query, timeoutMs){
         var ctrl = new AbortController();
@@ -525,6 +469,7 @@
 
       var allEventReels = [];
       var mySubscribed = {};
+      var myActivatedBonuses = {};
 
       var slides = [];
       var videoUrls = [];
@@ -569,14 +514,26 @@
         return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       }
 
+      // ===== LOAD (с embed bonuses + fallback) =====
       async function loadAllEvents(){
-        return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        try {
+          return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        } catch(e) {
+          console.warn('loadAllEvents embed failed, fallback to plain:', e);
+          return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+        }
       }
       async function loadReelById(id){
         try {
-          var rows = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&limit=1');
+          var rows = await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&id=eq.' + encodeURIComponent(id) + '&limit=1');
           if (rows && rows.length) return rows[0];
-        } catch(e){ console.warn('loadReelById error:', e); }
+        } catch(e){
+          console.warn('loadReelById embed failed, fallback to plain:', e);
+          try {
+            var rows2 = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&limit=1');
+            if (rows2 && rows2.length) return rows2[0];
+          } catch(e2){ console.warn('loadReelById fallback error:', e2); }
+        }
         return null;
       }
 
@@ -594,6 +551,36 @@
         }
       }
 
+      async function loadMyBonusActivations(){
+        try {
+          var user = await authReady; if (!user) return;
+          var res = await supabaseClient.from('bonus_activations')
+            .select('bonus_id, redemption_code, activated_at')
+            .eq('user_id', user.id);
+          if (res && res.data) res.data.forEach(function(r){
+            if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
+              myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
+            }
+          });
+          var tgId = readTgId();
+          if (tgId) {
+            var res2 = await supabaseClient.from('bonus_activations')
+              .select('bonus_id, redemption_code, activated_at')
+              .eq('tg_id', tgId);
+            if (res2 && res2.data) res2.data.forEach(function(r){
+              if (r && r.bonus_id && !myActivatedBonuses[r.bonus_id]) {
+                myActivatedBonuses[r.bonus_id] = { code: r.redemption_code, activated_at: r.activated_at };
+              }
+            });
+          }
+        } catch(e) { console.warn('loadMyBonusActivations error:', e); }
+      }
+
+      async function loadMyActivations(){
+        await loadMySubscriptions();
+        await loadMyBonusActivations();
+      }
+
       function findReelById(id){
         for (var i = 0; i < allEventReels.length; i++) {
           if (allEventReels[i].id === id) return allEventReels[i];
@@ -602,45 +589,70 @@
       }
 
       function ctaState(reel){
+        if (reel.bonus_id) {
+          var b = reel.bonuses;
+          if (b) {
+            if (b.status && b.status !== 'active') return 'hidden';
+            if (b.starts_at && new Date(b.starts_at).getTime() > Date.now()) return 'hidden';
+            if (b.expires_at && new Date(b.expires_at).getTime() < Date.now()) return 'hidden';
+          }
+          return 'bonus';
+        }
         var cta = String(reel.cta_url == null ? '' : reel.cta_url).trim();
-        if (cta.toLowerCase() === 'none') return 'hidden';
+        if (cta.toLowerCase() === CTA_NONE) return 'hidden';
         if (cta) return 'buy';
         return 'follow';
       }
 
-      function goBtnIcon(isSub){
-        if (isSub) {
+      function goBtnIcon(activated, isBonus){
+        if (activated) {
           return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        }
+        if (isBonus) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
         }
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>';
       }
 
-      function goBtnLabel(reel, isSub){
-        if (isSub) return t('go_subscribed');
+      function goBtnLabel(reel, activated){
+        var state = ctaState(reel);
+        if (state === 'bonus') {
+          if (activated) return t('bonus_activated_btn');
+          if (reel.cta_label && String(reel.cta_label).trim()) return String(reel.cta_label).trim();
+          if (reel.bonuses && reel.bonuses.button_text) return String(reel.bonuses.button_text).trim();
+          return t('bonus_btn');
+        }
+        if (activated) return t('go_subscribed');
         if (reel.cta_label && String(reel.cta_label).trim()) return String(reel.cta_label).trim();
-        return ctaState(reel) === 'buy' ? t('go_buy') : t('go_btn');
+        return state === 'buy' ? t('go_buy') : t('go_btn');
       }
 
       function goBtnHtml(reel){
-        if (ctaState(reel) === 'hidden') return '';
-        var isSub = !!mySubscribed[reel.id];
-        var cls = isSub ? 'go-btn subscribed' : 'go-btn';
-        var label = goBtnLabel(reel, isSub);
+        var state = ctaState(reel);
+        if (state === 'hidden') return '';
+        var isBonus = state === 'bonus';
+        var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
+        var cls = activated ? 'go-btn subscribed' : 'go-btn';
+        var label = goBtnLabel(reel, activated);
         return '<button class="' + cls + '" data-go type="button" ' +
-          'data-subscribed="' + (isSub ? '1' : '0') + '" ' +
+          'data-subscribed="' + (activated ? '1' : '0') + '" ' +
           'data-cta-url="' + escapeAttr(reel.cta_url || '') + '" ' +
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
+          'data-bonus-id="' + escapeAttr(reel.bonus_id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
           'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
+          goBtnIcon(activated, isBonus) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
-      function updateGoBtn(btn, reel, isSub){
+      function updateGoBtn(btn, reel){
         if (!btn || !reel) return;
-        btn.dataset.subscribed = isSub ? '1' : '0';
-        if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
-        btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
+        var state = ctaState(reel);
+        var isBonus = state === 'bonus';
+        var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
+        btn.dataset.subscribed = activated ? '1' : '0';
+        if (activated) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
+        btn.innerHTML = goBtnIcon(activated, isBonus) + '<span>' + escapeHtml(goBtnLabel(reel, activated)) + '</span>';
       }
 
       function refreshSubscriptionUI(){
@@ -651,9 +663,114 @@
           if (!btn) return;
           var reel = findReelById(id);
           if (!reel) return;
-          updateGoBtn(btn, reel, !!mySubscribed[id]);
+          updateGoBtn(btn, reel);
           btn.disabled = false;
         });
+      }
+
+      // ===== BONUS API =====
+      async function activateBonus(reelId, bonusId){
+        try {
+          var user = await authReady; if (!user) return { error: 'no_auth' };
+          if (!bonusId) return { error: 'no_bonus' };
+          var tgId = readTgId();
+
+          var r = await supabaseClient.rpc('activate_bonus', {
+            p_bonus_id: bonusId,
+            p_reel_id: reelId || null,
+            p_tg_id: tgId
+          });
+
+          if (r.error) { console.warn('activate_bonus rpc error:', r.error); return { error: 'rpc_error' }; }
+
+          var row = r.data && r.data[0];
+          if (!row) return { error: 'empty' };
+          if (row.limit_reached) return { error: 'limit_reached' };
+          if (row.error_code) return { error: row.error_code };
+          if (row.redemption_code) return { code: row.redemption_code, already: !!row.already };
+          return { error: 'no_code' };
+        } catch(e) { console.warn('activateBonus error:', e); return { error: 'exception' }; }
+      }
+
+      // ===== BONUS MODAL =====
+      var bonusModal = document.getElementById('bonusModal');
+      var bonusContent = document.getElementById('bonusContent');
+      var bonusClose = document.getElementById('bonusClose');
+
+      function closeBonusModal(){
+        if (!bonusModal) return;
+        bonusModal.classList.remove('show');
+        bonusModal.setAttribute('aria-hidden', 'true');
+        setTimeout(function(){ if (!bonusModal.classList.contains('show')) bonusContent.innerHTML = ''; }, 300);
+      }
+      if (bonusClose) bonusClose.addEventListener('click', closeBonusModal);
+      if (bonusModal) bonusModal.addEventListener('click', function(e){ if (e.target === bonusModal) closeBonusModal(); });
+
+      var bonusGiftIcon = '<div class="bonus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>';
+
+      function showBonusLoading(){
+        bonusContent.innerHTML = bonusGiftIcon +
+          '<div class="bonus-loading"><div class="bonus-spinner"></div>' +
+          '<div class="bonus-loading-text">' + escapeHtml(t('bonus_activating')) + '</div></div>';
+      }
+      function showBonusError(msg){
+        bonusContent.innerHTML = bonusGiftIcon + '<div class="bonus-error">' + escapeHtml(msg || t('bonus_error')) + '</div>';
+      }
+      function showBonusResult(bonus, code){
+        var title = (bonus && bonus.title) || t('bonus_default_title');
+        var desc = (bonus && bonus.description) || '';
+        var terms = (bonus && bonus.terms) || '';
+        var html = bonusGiftIcon + '<div class="bonus-title">' + escapeHtml(title) + '</div>';
+        if (desc) html += '<div class="bonus-desc">' + escapeHtml(desc) + '</div>';
+        html += '<div class="bonus-code-wrap">' +
+          '<div class="bonus-code-label">' + escapeHtml(t('bonus_code_label')) + '</div>' +
+          '<div class="bonus-code" id="bonusCodeText">' + escapeHtml(code) + '</div>' +
+          '<button class="bonus-copy" id="bonusCopyBtn" type="button">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+          '<span>' + escapeHtml(t('bonus_copy_code')) + '</span></button></div>';
+        if (terms) html += '<div class="bonus-terms">' + escapeHtml(terms) + '</div>';
+        bonusContent.innerHTML = html;
+        var copyBtn = document.getElementById('bonusCopyBtn');
+        if (copyBtn) copyBtn.addEventListener('click', function(){
+          copyToClipboard(code).then(function(){ showToast(t('bonus_copied')); }).catch(function(){});
+        });
+      }
+
+      function updateBonusBtnState(bonusId){
+        slides.forEach(function(slide){
+          var reel = findReelById(slide.dataset.id);
+          if (!reel || reel.bonus_id !== bonusId) return;
+          var btn = slide.querySelector('[data-go]');
+          if (btn) updateGoBtn(btn, reel);
+        });
+      }
+
+      async function openBonusModal(reel){
+        if (!reel || !reel.bonus_id) return;
+        bonusModal.classList.add('show');
+        bonusModal.setAttribute('aria-hidden', 'false');
+
+        var existing = myActivatedBonuses[reel.bonus_id];
+        if (existing) {
+          showBonusResult(reel.bonuses, existing.code);
+          return;
+        }
+
+        showBonusLoading();
+        var result = await activateBonus(reel.id, reel.bonus_id);
+        if (!bonusModal.classList.contains('show')) return;
+
+        if (result && result.code) {
+          myActivatedBonuses[reel.bonus_id] = { code: result.code };
+          updateBonusBtnState(reel.bonus_id);
+          showBonusResult(reel.bonuses, result.code);
+          trackEvent('bonus_activated', { slide_id: reel.id, bonus_id: reel.bonus_id, already: !!result.already });
+          if (window.ym) { try { ym(113067752, 'reachGoal', 'bonus_activated'); } catch(e){} }
+        } else if (result && result.error === 'limit_reached') {
+          showBonusError(t('bonus_limit_reached'));
+        } else {
+          showBonusError(t('bonus_error'));
+        }
       }
 
       function renderSlideShell(reel){
@@ -864,23 +981,19 @@
         if (onbMosaicShown) return;
         if (!onboarding || onboardingClosing) return;
         onbMosaicShown = true;
-        console.log('[VETKA] mosaic ready');
         onboarding.classList.add('ready');
       }
 
-      function onbMarkSlot(slot, reason){
-        console.log('[VETKA] slot fired:', slot, reason);
+      function onbMarkSlot(slot){
         if (slot === 'left') onbFirstLeft = true;
         if (slot === 'right') onbFirstRight = true;
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
 
       function onbLoadFirstTile(v, slot){
-        if (!v) { onbMarkSlot(slot, 'no-video'); return; }
+        if (!v) { onbMarkSlot(slot); return; }
         var url = v.dataset.src;
-        if (!url) { onbMarkSlot(slot, 'no-url'); return; }
-
-        console.log('[VETKA] loading first tile:', slot, url);
+        if (!url) { onbMarkSlot(slot); return; }
 
         v.muted = true;
         v.volume = 0;
@@ -891,26 +1004,24 @@
         v.setAttribute('loop','');
 
         v.addEventListener('playing', function(){
-          onbMarkSlot(slot, 'playing');
+          onbMarkSlot(slot);
         }, { once: true });
 
         v.addEventListener('loadeddata', function(){
-          console.log('[VETKA] loadeddata:', slot);
           v.classList.add('loaded');
           var p = v.play();
-          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] play after loadeddata failed:', slot, e.name); });
+          if (p && p.catch) p.catch(function(){});
         }, { once: true });
 
         v.addEventListener('error', function(){
-          console.log('[VETKA] video error:', slot, v.error && v.error.code, v.error && v.error.message);
-          onbMarkSlot(slot, 'error');
+          onbMarkSlot(slot);
         }, { once: true });
 
         v.src = url;
         try { v.load(); } catch(e){}
         try {
           var p = v.play();
-          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] initial play failed:', slot, e.name); });
+          if (p && p.catch) p.catch(function(){});
         } catch(e){}
       }
 
@@ -933,9 +1044,6 @@
           var p = v.play();
           if (p && p.catch) p.catch(function(){});
         }, { once: true });
-        v.addEventListener('error', function(){
-          console.log('[VETKA] bg video error:', v.error && v.error.code);
-        }, { once: true });
 
         v.src = url;
         try { v.load(); } catch(e){}
@@ -946,19 +1054,13 @@
       function onbStartMosaic(){
         if (!onboarding) return;
         var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
-        console.log('[VETKA] onbStartMosaic, videos:', onbVids.length);
         if (onbVids.length < 12) return;
 
-        // Первые два — по одному в каждой колонке:
-        // UP колонка при translateY(0) показывает tile 0 (верхний)
-        // DOWN колонка при translateY(-50%) показывает tile 9 (4-й в DOWN, нижняя половина)
         onbLoadFirstTile(onbVids[0], 'left');
         onbLoadFirstTile(onbVids[9], 'right');
 
-        // Fallback: если через 5с мозаика ещё не показана — показываем (gradient tiles)
         setTimeout(onbShowMosaic, 5000);
 
-        // Остальные грузим в фоне по визуальному приоритету
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
           setTimeout(function(){
@@ -1013,7 +1115,6 @@
           dismissOnboarding();
         });
 
-        // Запрашиваем ссылки сразу. select=* — безопасно с любой схемой Supabase
         (function loadOnbFromSupabase(attempt){
           attempt = attempt || 1;
           api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
@@ -1028,7 +1129,6 @@
                     if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
                   }
                 }
-                console.log('[VETKA] onboarding URLs:', urls.length);
                 if (!urls.length) {
                   if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
                   setTimeout(onbShowMosaic, 500);
@@ -1064,10 +1164,10 @@
                   }
                   onbStartMosaic();
                 }
-              } catch(err){ console.warn('[VETKA] onboarding parse error', err); }
+              } catch(err){ console.warn('onboarding parse error', err); }
             })
             .catch(function(err){
-              console.warn('[VETKA] onboarding load error', err);
+              console.warn('onboarding load error', err);
               if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
               setTimeout(onbShowMosaic, 500);
             });
@@ -1212,14 +1312,31 @@
             e.stopPropagation();
             if (btn.dataset.inflight === '1') return;
 
-            var ctaUrl = btn.getAttribute('data-cta-url') || '';
-            var cta = String(ctaUrl).trim().toLowerCase();
             var reelId = btn.getAttribute('data-reel-id') || '';
+            var bonusId = btn.getAttribute('data-bonus-id') || '';
+            var ctaUrl = btn.getAttribute('data-cta-url') || '';
             var vibeTitle = btn.getAttribute('data-vibe-title') || '';
             var place = btn.getAttribute('data-place') || '';
-            var isSub = btn.dataset.subscribed === '1';
 
-            if (cta && cta !== 'none' && !isSub) {
+            var reel = findReelById(reelId) || {
+              id: reelId,
+              cta_url: ctaUrl,
+              cta_label: null,
+              vibe_title: vibeTitle,
+              place: place,
+              bonus_id: bonusId || null,
+              bonuses: null
+            };
+            var state = ctaState(reel);
+
+            // BONUS — открываем модалку
+            if (state === 'bonus') {
+              openBonusModal(reel);
+              return;
+            }
+
+            // BUY — открываем ссылку
+            if (state === 'buy') {
               trackEvent('go_click', { slide_id: reelId, has_url: true });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
               try {
@@ -1232,22 +1349,16 @@
               return;
             }
 
+            // FOLLOW — подписка/отписка
+            var isSub = btn.dataset.subscribed === '1';
             btn.dataset.inflight = '1';
-
-            var reel = findReelById(reelId) || {
-              id: reelId,
-              cta_url: ctaUrl,
-              cta_label: null,
-              vibe_title: vibeTitle,
-              place: place
-            };
 
             if (isSub) {
               var okU = await unsubscribeFromReel(reelId);
               btn.dataset.inflight = '0';
               if (okU) {
                 delete mySubscribed[reelId];
-                updateGoBtn(btn, reel, false);
+                updateGoBtn(btn, reel);
                 showToast(t('go_unsub_ok'));
                 trackEvent('unsubscribe_reel', { slide_id: reelId });
               } else {
@@ -1260,7 +1371,7 @@
               btn.dataset.inflight = '0';
               if (okS) {
                 mySubscribed[reelId] = true;
-                updateGoBtn(btn, reel, true);
+                updateGoBtn(btn, reel);
                 showToast(t('go_ok_toast'));
                 trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
@@ -1454,7 +1565,7 @@
                 onboarding = null;
               }
 
-              try { await loadMySubscriptions(); } catch(e){}
+              try { await loadMyActivations(); } catch(e){}
               renderSingleReel(reel);
               loaded = true;
               return;
@@ -1470,7 +1581,7 @@
 
           if (onboardingDismissed) bootFeed();
 
-          loadMySubscriptions().then(function(){
+          loadMyActivations().then(function(){
             refreshSubscriptionUI();
           });
         } catch (err) {

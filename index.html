@@ -147,7 +147,6 @@
   .empty-state .retry-btn{margin-top:22px;padding:12px 28px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(205,255,74,.35);transition:transform .12s ease;}
   .empty-state .retry-btn:active{transform:scale(.96);}
 
-  /* BONUS MODAL */
   .bonus-modal{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease, visibility 0s linear .25s;}
   .bonus-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease, visibility 0s linear 0s;}
   .bonus-card{width:100%;max-width:380px;background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);border:1px solid rgba(205,255,74,.25);border-radius:24px;padding:32px 22px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.32,.72,.24,1);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;}
@@ -496,7 +495,6 @@
         return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       }
 
-      // ===== LOAD (с fallback, если embed bonuses(...) не работает) =====
       async function loadAllEvents(){
         try {
           return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
@@ -520,8 +518,6 @@
         }
         return null;
       }
-
-      // Отдельная загрузка бонусов для онбординга — не завязана на embed
       async function loadOnboardingReels(){
         try {
           return await api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12');
@@ -597,7 +593,6 @@
         } catch(e) { console.warn('activateBonus error:', e); return { error: 'exception' }; }
       }
 
-      // BONUS MODAL
       var bonusModal = document.getElementById('bonusModal');
       var bonusContent = document.getElementById('bonusContent');
       var bonusClose = document.getElementById('bonusClose');
@@ -838,12 +833,32 @@
       }
       setInterval(refreshLiveLabels, 60000);
 
+      // ===== ВИДЕО =====
       var WINDOW_FWD = 2;
+      var WINDOW_BACK = 2;
+
       function getVideo(idx){
         if (idx < 0 || idx >= slides.length) return null;
         var c = slides[idx].querySelector('.video');
         return c ? c.querySelector('video') : null;
       }
+
+      // Освобождает буфер iOS Safari: чистит src у видео вне окна ±2
+      function unloadVideosOutsideWindow(idx){
+        var lo = Math.max(0, idx - WINDOW_BACK);
+        var hi = Math.min(slides.length - 1, idx + WINDOW_FWD);
+        for (var i = 0; i < slides.length; i++) {
+          if (i >= lo && i <= hi) continue;
+          var v = getVideo(i);
+          if (!v) continue;
+          if (v.getAttribute('src')) {
+            try { v.pause(); } catch(e){}
+            try { v.removeAttribute('src'); } catch(e){}
+            try { v.load(); } catch(e){}
+          }
+        }
+      }
+
       function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
         var url = videoUrls[idx]; if (!url) return null;
@@ -851,14 +866,24 @@
         var v = container.querySelector('video');
         if (!v) {
           v = document.createElement('video');
-          v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
-          v.setAttribute('loop',''); v.muted = true;
+          v.setAttribute('playsinline','');
+          v.setAttribute('webkit-playsinline','');
+          v.setAttribute('loop','');
+          v.setAttribute('preload','auto');
+          v.muted = true;
           container.appendChild(v);
         }
         if (!v.getAttribute('src')) {
-          v.setAttribute('preload', 'auto');
           v.dataset.src = url;
           v.src = url;
+          try { v.load(); } catch(e){}
+          // Recovery: если за 5с не загрузилось — ещё раз load
+          if (v.__recoveryTimer) clearTimeout(v.__recoveryTimer);
+          v.__recoveryTimer = setTimeout(function(){
+            if (v.readyState < 2 && !v.error) { try { v.load(); } catch(e){} }
+          }, 5000);
+          v.addEventListener('loadeddata', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
+          v.addEventListener('error', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
         }
         if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
         else if (prime && v.readyState < 2) {
@@ -870,8 +895,13 @@
         }
         return v;
       }
+
       function setActiveSlide(idx){
         if (!slides.length) return;
+
+        // Первым делом выгружаем всё лишнее, чтобы iOS Safari не задыхался
+        unloadVideosOutsideWindow(idx);
+
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) continue;
           var v0 = getVideo(i); if (!v0) continue;
@@ -912,11 +942,13 @@
         onboardingClosing = true;
         onboarding.style.transform = '';
         onboarding.classList.add('gone');
+        // Жёстко убиваем все загрузки онбординга, чтобы освободить буфер Safari
         var onbVids = onboarding.querySelectorAll('video');
         for (var i = 0; i < onbVids.length; i++) {
           try { onbVids[i].muted = true; } catch(e){}
           try { onbVids[i].pause(); } catch(e){}
           try { onbVids[i].removeAttribute('src'); onbVids[i].load(); } catch(e){}
+          try { onbVids[i].dataset.src = ''; onbVids[i].dataset.bgStarted = '1'; } catch(e){}
         }
         onboardingDismissed = true;
         layoutReels();
@@ -941,7 +973,7 @@
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
       function onbLoadFirstTile(v, slot){
-        if (!v) { onbMarkSlot(slot); return; }
+        if (!v || onboardingClosing) { onbMarkSlot(slot); return; }
         var url = v.dataset.src; if (!url) { onbMarkSlot(slot); return; }
         v.muted = true; v.volume = 0;
         v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
@@ -958,17 +990,20 @@
       }
       function onbLoadBackgroundTile(v){
         if (!v || v.dataset.bgStarted) return;
+        if (onboardingClosing) return; // КРИТИЧНО: отменяем, если онбординг уже закрывается
         var url = v.dataset.src; if (!url) return;
         v.dataset.bgStarted = '1';
         v.muted = true; v.volume = 0;
         v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
         v.setAttribute('preload','auto'); v.setAttribute('loop','');
         v.addEventListener('loadeddata', function(){
+          if (onboardingClosing) return; // Пока грузилось — онбординг закрыли
           v.classList.add('loaded');
           var p = v.play(); if (p && p.catch) p.catch(function(){});
         }, { once: true });
         v.src = url;
         try { v.load(); } catch(e){}
+        if (onboardingClosing) { try { v.removeAttribute('src'); v.load(); } catch(e){} return; }
         var p = v.play(); if (p && p.catch) p.catch(function(){});
       }
       function onbStartMosaic(){
@@ -980,7 +1015,10 @@
         setTimeout(onbShowMosaic, 5000);
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
-          setTimeout(function(){ if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]); }, 400 + idx * 200);
+          setTimeout(function(){
+            if (onboardingClosing) return; // не грузим, если уже закрыли
+            if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
+          }, 400 + idx * 200);
         });
       }
 
@@ -1027,12 +1065,11 @@
           dismissOnboarding();
         });
 
-        // Онбординг грузим через безопасный loadOnboardingReels (без embed)
         (function loadOnbFromSupabase(attempt){
           attempt = attempt || 1;
           loadOnboardingReels()
             .then(function(rows){
-              if (!onboarding) return;
+              if (!onboarding || onboardingClosing) return;
               try {
                 var seen = {}, urls = [];
                 if (rows && rows.length) for (var i = 0; i < rows.length; i++) {
@@ -1466,6 +1503,7 @@
                 try {
                   onboarding.querySelectorAll('video').forEach(function(v){
                     try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
+                    try { v.dataset.src = ''; v.dataset.bgStarted = '1'; } catch(e){}
                   });
                 } catch(e){}
                 if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);

@@ -867,16 +867,12 @@
           container.appendChild(v);
         }
 
-        if (v.dataset.src !== url) {
+        if (v.dataset.src !== url || !v.getAttribute('src')) {
           v.dataset.src = url;
-          v.src = url;
           v.preload = preload ? 'auto' : 'metadata';
-
-          try { v.load(); } catch(e){}
-        } else if (!v.getAttribute('src')) {
           v.src = url;
-          v.preload = preload ? 'auto' : 'metadata';
 
+          // Один запуск загрузки на один URL.
           try { v.load(); } catch(e){}
         }
 
@@ -977,8 +973,6 @@
               );
             }
           }, { once: true });
-
-          try { cur.load(); } catch(e){}
         }
 
         preloadNextVideos(idx);
@@ -1037,67 +1031,91 @@
       }
 
       function onbPlayWithRetry(v){
-        if (onboardingClosing) return;
-        var p = v.play();
-        if (p && p.catch) p.catch(function(){});
-        setTimeout(function(){
-          if (onboardingClosing) return;
-          if (v.currentTime > 0.1) return;
-          if (v.error) return;
-          try { v.load(); } catch(e){}
-          var p2 = v.play();
-          if (p2 && p2.catch) p2.catch(function(){});
-        }, 700);
+        if (!v || onboardingClosing) return;
+
+        // Не запускаем повторную загрузку, если видео уже загружается.
+        if (v.dataset.playRequested === '1') return;
+        v.dataset.playRequested = '1';
+
+        var p;
+        try {
+          p = v.play();
+        } catch(e) {
+          return;
+        }
+
+        if (p && p.catch) {
+          p.catch(function(err){
+            // Видео остаётся видимым как фон, даже если autoplay запрещён.
+            console.warn('Onboarding autoplay blocked:', err);
+          });
+        }
       }
 
       function onbLoadFirstTile(v, slot){
-        if (!v || onboardingClosing) { onbMarkSlot(slot); return; }
-        var url = v.dataset.src; if (!url) { onbMarkSlot(slot); return; }
-        v.muted = true; v.volume = 0;
-        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
-        v.setAttribute('preload','auto'); v.setAttribute('loop','');
-        v.addEventListener('playing', function(){ onbMarkSlot(slot); }, { once: true });
-        v.addEventListener('loadeddata', function(){
-          v.classList.add('loaded');
-          onbPlayWithRetry(v);
-        }, { once: true });
-        v.addEventListener('error', function(){ onbMarkSlot(slot); }, { once: true });
-        v.src = url;
-        try { v.load(); } catch(e){}
-        onbPlayWithRetry(v);
-      }
-      function onbLoadBackgroundTile(v){
-        if (!v || v.dataset.bgStarted) return;
-        if (onboardingClosing) return;
-        var url = v.dataset.src; if (!url) return;
-        v.dataset.bgStarted = '1';
-        v.muted = true; v.volume = 0;
-        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
-        v.setAttribute('preload','auto'); v.setAttribute('loop','');
+        if (!v || onboardingClosing) {
+          onbMarkSlot(slot);
+          return;
+        }
+
+        var url = v.dataset.src;
+        if (!url) {
+          onbMarkSlot(slot);
+          return;
+        }
+
+        v.muted = true;
+        v.volume = 0;
+        v.preload = 'auto';
+        v.loop = true;
+        v.playsInline = true;
+
+        v.setAttribute('muted', '');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('webkit-playsinline', '');
+
         v.addEventListener('loadeddata', function(){
           if (onboardingClosing) return;
+
           v.classList.add('loaded');
+          onbMarkSlot(slot);
           onbPlayWithRetry(v);
-        }, { once: true });
+        }, { once:true });
+
+        v.addEventListener('error', function(){
+          console.warn('Onboarding video error:', v.currentSrc || url);
+          onbMarkSlot(slot);
+        }, { once:true });
+
         v.src = url;
+
         try { v.load(); } catch(e){}
-        if (onboardingClosing) { try { v.removeAttribute('src'); v.load(); } catch(e){} return; }
-        onbPlayWithRetry(v);
       }
+
+      function onbLoadBackgroundTile(v){
+        // Остальные плитки намеренно не загружаем:
+        // они остаются декоративным фоном.
+        return;
+      }
+
       function onbStartMosaic(){
-        if (!onboarding) return;
-        var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
-        if (onbVids.length < 12) return;
-        onbLoadFirstTile(onbVids[0], 'left');
-        onbLoadFirstTile(onbVids[9], 'right');
-        setTimeout(onbShowMosaic, 2000);
-        var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
-        rest.forEach(function(i, idx){
-          setTimeout(function(){
-            if (onboardingClosing) return;
-            if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
-          }, 400 + idx * 200);
-        });
+        if (!onboarding || onboardingClosing) return;
+
+        var videos = Array.prototype.slice.call(
+          onboarding.querySelectorAll('video')
+        );
+
+        if (videos.length < 10) {
+          onbShowMosaic();
+          return;
+        }
+
+        // Показываем интерфейс сразу, не ждём загрузки видео.
+        onbShowMosaic();
+
+        // Загружаем только два видео — по одному на колонку.
+        onbLoadFirstTile(videos[0], 'left');
+        onbLoadFirstTile(videos[9], 'right');
       }
 
       if (onboarding) {

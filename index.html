@@ -923,11 +923,10 @@
           if (p && p.then) p.then(unmute).catch(function(){});
           else requestAnimationFrame(unmute);
 
-          // Если через 700мс видео всё ещё на 0 — значит декодер отпущен (stale). Перезагрузить только этот слайд.
           setTimeout(function(){
             if (currentIndex !== myIdx) return;
-            if (cur.currentTime > 0.1) return; // играет — ок
-            console.warn('[VETKA] slide', idx, 'stuck at t=0 (rs=' + cur.readyState + ', paused=' + cur.paused + ') → reload');
+            if (cur.currentTime > 0.1) return;
+            console.warn('[VETKA] slide', idx, 'stuck at t=0 → reload');
             try { cur.load(); } catch(e){}
             var p2 = cur.play();
             if (p2 && p2.then) p2.then(unmute).catch(function(){});
@@ -988,6 +987,22 @@
         if (slot === 'right') onbFirstRight = true;
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
+
+      // Играем с retry: если через 700мс currentTime<0.1 — перезагрузка
+      function onbPlayWithRetry(v){
+        if (onboardingClosing) return;
+        var p = v.play();
+        if (p && p.catch) p.catch(function(){});
+        setTimeout(function(){
+          if (onboardingClosing) return;
+          if (v.currentTime > 0.1) return;
+          if (v.error) return;
+          try { v.load(); } catch(e){}
+          var p2 = v.play();
+          if (p2 && p2.catch) p2.catch(function(){});
+        }, 700);
+      }
+
       function onbLoadFirstTile(v, slot){
         if (!v || onboardingClosing) { onbMarkSlot(slot); return; }
         var url = v.dataset.src; if (!url) { onbMarkSlot(slot); return; }
@@ -997,12 +1012,12 @@
         v.addEventListener('playing', function(){ onbMarkSlot(slot); }, { once: true });
         v.addEventListener('loadeddata', function(){
           v.classList.add('loaded');
-          var p = v.play(); if (p && p.catch) p.catch(function(){});
+          onbPlayWithRetry(v);
         }, { once: true });
         v.addEventListener('error', function(){ onbMarkSlot(slot); }, { once: true });
         v.src = url;
         try { v.load(); } catch(e){}
-        try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
+        onbPlayWithRetry(v);
       }
       function onbLoadBackgroundTile(v){
         if (!v || v.dataset.bgStarted) return;
@@ -1015,12 +1030,12 @@
         v.addEventListener('loadeddata', function(){
           if (onboardingClosing) return;
           v.classList.add('loaded');
-          var p = v.play(); if (p && p.catch) p.catch(function(){});
+          onbPlayWithRetry(v);
         }, { once: true });
         v.src = url;
         try { v.load(); } catch(e){}
         if (onboardingClosing) { try { v.removeAttribute('src'); v.load(); } catch(e){} return; }
-        var p = v.play(); if (p && p.catch) p.catch(function(){});
+        onbPlayWithRetry(v);
       }
       function onbStartMosaic(){
         if (!onboarding) return;
@@ -1028,7 +1043,8 @@
         if (onbVids.length < 12) return;
         onbLoadFirstTile(onbVids[0], 'left');
         onbLoadFirstTile(onbVids[9], 'right');
-        setTimeout(onbShowMosaic, 5000);
+        // Сокращённый fallback: 2с вместо 5с — градиенты покажем быстрее если видео тормозят
+        setTimeout(onbShowMosaic, 2000);
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
           setTimeout(function(){

@@ -843,7 +843,6 @@
         return c ? c.querySelector('video') : null;
       }
 
-      // Освобождает буфер iOS Safari: чистит src у видео вне окна ±2
       function unloadVideosOutsideWindow(idx){
         var lo = Math.max(0, idx - WINDOW_BACK);
         var hi = Math.min(slides.length - 1, idx + WINDOW_FWD);
@@ -877,13 +876,15 @@
           v.dataset.src = url;
           v.src = url;
           try { v.load(); } catch(e){}
-          // Recovery: если за 5с не загрузилось — ещё раз load
           if (v.__recoveryTimer) clearTimeout(v.__recoveryTimer);
           v.__recoveryTimer = setTimeout(function(){
             if (v.readyState < 2 && !v.error) { try { v.load(); } catch(e){} }
           }, 5000);
           v.addEventListener('loadeddata', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
           v.addEventListener('error', function(){ if (v.__recoveryTimer) { clearTimeout(v.__recoveryTimer); v.__recoveryTimer = null; } }, { once: true });
+        } else if (!autoplay && v.readyState < 2 && !v.error && v.getAttribute('src')) {
+          // Stale prime: src есть, но загрузка не пошла — форсируем
+          try { v.load(); } catch(e){}
         }
         if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
         else if (prime && v.readyState < 2) {
@@ -899,7 +900,6 @@
       function setActiveSlide(idx){
         if (!slides.length) return;
 
-        // Первым делом выгружаем всё лишнее, чтобы iOS Safari не задыхался
         unloadVideosOutsideWindow(idx);
 
         for (var i = 0; i < slides.length; i++) {
@@ -913,10 +913,60 @@
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
-          var p = cur.play();
-          var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
-          if (p && p.then) p.then(unmute).catch(function(){}); else requestAnimationFrame(unmute);
+
+          // playNow с retry на случай застывшего декодера (после долгой задержки на слайде)
+          var attempt = 0;
+          var playNow = function(){
+            var p;
+            try { p = cur.play(); } catch(e) { p = null; }
+            var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
+
+            var forceReload = function(){
+              try { cur.pause(); } catch(e){}
+              try { cur.removeAttribute('src'); cur.load(); } catch(e){}
+              if (videoUrls[idx]) {
+                cur.dataset.src = videoUrls[idx];
+                cur.src = videoUrls[idx];
+                try { cur.load(); } catch(e){}
+              }
+            };
+
+            if (p && p.then) {
+              p.then(function(){
+                unmute();
+                // Проверка через 600мс — реально ли идёт воспроизведение
+                setTimeout(function(){
+                  if (cur.paused && attempt < 2) {
+                    attempt++;
+                    console.warn('[VETKA] slide', idx, 'stuck, forcing reload, attempt', attempt);
+                    forceReload();
+                    setTimeout(playNow, 300);
+                  }
+                }, 600);
+              }).catch(function(err){
+                console.warn('[VETKA] play() rejected on slide', idx, err && err.name);
+                if (attempt < 2) {
+                  attempt++;
+                  setTimeout(function(){
+                    forceReload();
+                    playNow();
+                  }, 300);
+                }
+              });
+            } else {
+              requestAnimationFrame(unmute);
+              setTimeout(function(){
+                if (cur.paused && attempt < 2) {
+                  attempt++;
+                  forceReload();
+                  setTimeout(playNow, 300);
+                }
+              }, 600);
+            }
+          };
+          playNow();
         }
+
         for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
       }
 
@@ -942,7 +992,6 @@
         onboardingClosing = true;
         onboarding.style.transform = '';
         onboarding.classList.add('gone');
-        // Жёстко убиваем все загрузки онбординга, чтобы освободить буфер Safari
         var onbVids = onboarding.querySelectorAll('video');
         for (var i = 0; i < onbVids.length; i++) {
           try { onbVids[i].muted = true; } catch(e){}
@@ -990,14 +1039,14 @@
       }
       function onbLoadBackgroundTile(v){
         if (!v || v.dataset.bgStarted) return;
-        if (onboardingClosing) return; // КРИТИЧНО: отменяем, если онбординг уже закрывается
+        if (onboardingClosing) return;
         var url = v.dataset.src; if (!url) return;
         v.dataset.bgStarted = '1';
         v.muted = true; v.volume = 0;
         v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
         v.setAttribute('preload','auto'); v.setAttribute('loop','');
         v.addEventListener('loadeddata', function(){
-          if (onboardingClosing) return; // Пока грузилось — онбординг закрыли
+          if (onboardingClosing) return;
           v.classList.add('loaded');
           var p = v.play(); if (p && p.catch) p.catch(function(){});
         }, { once: true });
@@ -1016,7 +1065,7 @@
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
           setTimeout(function(){
-            if (onboardingClosing) return; // не грузим, если уже закрыли
+            if (onboardingClosing) return;
             if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
           }, 400 + idx * 200);
         });

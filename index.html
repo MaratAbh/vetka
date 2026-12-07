@@ -33,13 +33,13 @@
   .onboarding.dragging{transition:none;}
   .onboarding.gone{transform:translateY(-100%);opacity:0;pointer-events:none;}
 
-  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:scale(1.2);opacity:0;transition:opacity .35s ease;}
+  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:scale(1.2);opacity:0;transition:opacity .6s ease;}
   .onboarding.ready .onb-bg{opacity:1;}
 
   .onb-col{display:flex;flex-direction:column;gap:6px;will-change:transform;}
   .onb-col .tile{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#1a1a26 0%,#0a0a12 100%);border-radius:10px;overflow:hidden;flex:none;}
   .onb-col .tile::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 30% 30%,rgba(205,255,74,.06),transparent 60%),radial-gradient(50% 40% at 70% 70%,rgba(122,108,255,.08),transparent 60%);pointer-events:none;z-index:1;}
-  .onb-col .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:transparent;transform:translateZ(0);backface-visibility:hidden;pointer-events:none;opacity:0;transition:opacity .35s ease;}
+  .onb-col .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:transparent;transform:translateZ(0);backface-visibility:hidden;pointer-events:none;opacity:0;transition:opacity .5s ease;}
   .onb-col .tile video.loaded{opacity:1;}
 
   .onb-col-up{animation:colUp 60s linear infinite;animation-play-state:paused;}
@@ -49,7 +49,7 @@
   .onboarding.ready .onb-col-up,
   .onboarding.ready .onb-col-down{animation-play-state:running;}
 
-  .onb-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,.15) 30%,rgba(7,7,10,.35) 55%,rgba(7,7,10,.85) 85%,rgba(7,7,10,.98) 100%);opacity:0;transition:opacity .35s ease;}
+  .onb-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,10,.55) 0%,rgba(7,7,10,.15) 30%,rgba(7,7,10,.35) 55%,rgba(7,7,10,.85) 85%,rgba(7,7,10,.98) 100%);opacity:0;transition:opacity .5s ease;}
   .onboarding.ready .onb-veil{opacity:1;}
 
   .onb-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(42px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none;}
@@ -59,11 +59,11 @@
     to{opacity:1;transform:translateY(0);}
   }
 
-  .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .55s ease .05s both;}
+  .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .7s ease .1s both;}
   .onb-mark svg{width:100%;height:100%;display:block;}
-  .onb-logo{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(48px,15vw,68px);line-height:.94;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.7);animation:onbTextIn .55s ease .1s both;}
+  .onb-logo{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(48px,15vw,68px);line-height:.94;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.7);animation:onbTextIn .7s ease .2s both;}
   .onb-logo em{font-style:normal;color:#CDFF4A;}
-  .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);animation:onbTextIn .55s ease .2s both;}
+  .onb-tag{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.025em;color:#fff;max-width:100%;text-shadow:0 2px 20px rgba(0,0,0,.7);animation:onbTextIn .7s ease .35s both;}
   .onb-tag em{font-style:normal;color:#CDFF4A;}
   .onb-description{
     margin-top:12px;
@@ -75,15 +75,15 @@
     letter-spacing:-.01em;
     color:rgba(255,255,255,.76);
     text-shadow:0 2px 16px rgba(0,0,0,.8);
-    animation:onbTextIn .55s ease .28s both;
+    animation:onbTextIn .7s ease .45s both;
   }
   .onb-description p{margin:0;}
   .onb-description p + p{margin-top:8px;}
-  .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:onbTextIn .55s ease .35s both;}
+  .onb-hint{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55);animation:onbTextIn .7s ease .5s both;}
   .onb-hint i{display:block;width:1.5px;height:34px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));animation:onbHint 2s ease-in-out infinite;}
   @keyframes onbHint{0%{transform:translateY(-10px) scaleY(.3);opacity:0;}45%{opacity:1;}100%{transform:translateY(10px) scaleY(1);opacity:0;}}
 
-  .lang-switch{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:16px;z-index:10;display:flex;gap:2px;padding:4px;border-radius:100px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);pointer-events:auto;animation:onbTextIn .4s ease .1s both;}
+  .lang-switch{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:16px;z-index:10;display:flex;gap:2px;padding:4px;border-radius:100px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);pointer-events:auto;animation:onbTextIn .5s ease .15s both;}
   .lang-switch button{background:transparent;border:0;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;padding:6px 11px;border-radius:100px;cursor:pointer;transition:background .2s ease, color .2s ease, transform .12s ease;}
   .lang-switch button.active{background:#CDFF4A;color:#07070a;}
   .lang-switch button:active{transform:scale(.94);}
@@ -166,7 +166,7 @@
     gap: 7px;
     padding: 10px 22px;
     border-radius: 100px;
-    background: rgba(205,255,74,.88);
+    background: #CDFF4A;
     color: #07070a;
     font-family: 'Inter', sans-serif;
     font-size: 12.5px;
@@ -176,7 +176,7 @@
     -webkit-tap-highlight-color: transparent;
     border: 0;
     text-decoration: none;
-    box-shadow: 0 4px 20px rgba(205,255,74,.18);
+    box-shadow: 0 4px 20px rgba(205,255,74,.35);
     min-width: 0;
   }
   .go-btn:active { transform: scale(.96); }
@@ -672,22 +672,9 @@
         return 'follow';
       }
 
-      function ctaIconType(reel){
-        if (!reel) return 'bell';
-        var type = String(reel.cta_type == null ? '' : reel.cta_type).trim().toLowerCase();
-        if (type === 'subscribe' || type === 'follow' || type === 'notify') return 'bell';
-        if (type === 'buy' || type === 'ticket' || type === 'buy_ticket') return 'ticket';
-        var url = String(reel.cta_url == null ? '' : reel.cta_url).trim();
-        if (url && url.toLowerCase() !== 'none') return 'ticket';
-        return 'bell';
-      }
-
-      function goBtnIcon(isSub, reel){
+      function goBtnIcon(isSub){
         if (isSub) {
           return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-        }
-        if (ctaIconType(reel) === 'bell') {
-          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         }
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>';
       }
@@ -709,7 +696,7 @@
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
           'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(isSub, reel) + '<span>' + escapeHtml(label) + '</span>' +
+          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
@@ -717,7 +704,7 @@
         if (!btn || !reel) return;
         btn.dataset.subscribed = isSub ? '1' : '0';
         if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
-        btn.innerHTML = goBtnIcon(isSub, reel) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
+        btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
       }
 
       function refreshSubscriptionUI(){
@@ -989,78 +976,27 @@
       var onbFirstRight = false;
       var onbMosaicShown = false;
 
-      var ONB_CACHE_KEY = 'vetka_onb_v1';
-      var ONB_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-
-      function getOnbCache(){
-        try {
-          var raw = localStorage.getItem(ONB_CACHE_KEY);
-          if (!raw) return null;
-          var obj = JSON.parse(raw);
-          if (!obj || !obj.urls || !obj.urls.length) return null;
-          if (Date.now() - (obj.ts || 0) > ONB_CACHE_MAX_AGE) return null;
-          return obj.urls;
-        } catch(e){ return null; }
-      }
-
-      function setOnbCache(urls){
-        try {
-          if (!urls || !urls.length) return;
-          localStorage.setItem(ONB_CACHE_KEY, JSON.stringify({ urls: urls.slice(0, 12), ts: Date.now() }));
-        } catch(e){}
-      }
-
       function onbShowMosaic(){
         if (onbMosaicShown) return;
         if (!onboarding || onboardingClosing) return;
         onbMosaicShown = true;
+        console.log('[VETKA] mosaic ready');
         onboarding.classList.add('ready');
       }
 
       function onbMarkSlot(slot, reason){
+        console.log('[VETKA] slot fired:', slot, reason);
         if (slot === 'left') onbFirstLeft = true;
         if (slot === 'right') onbFirstRight = true;
         if (onbFirstLeft && onbFirstRight) onbShowMosaic();
       }
 
-      function applyOnbUrls(urls){
-        if (!onboarding || onboardingClosing) return false;
-        if (!urls || !urls.length) return false;
-        var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
-        if (onbVids.length < 12) return false;
-
-        var n = urls.length, left = [], right = [];
-        if (n >= 6) {
-          left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
-          right = [urls[3], urls[4], urls[5], urls[3], urls[4], urls[5]];
-        } else if (n === 5) {
-          left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
-          right = [urls[3], urls[4], urls[3], urls[4], urls[3], urls[4]];
-        } else if (n === 4) {
-          left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
-          right = [urls[2], urls[3], urls[2], urls[3], urls[2], urls[3]];
-        } else if (n === 3) {
-          left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
-          right = [urls[1], urls[2], urls[0], urls[1], urls[2], urls[0]];
-        } else if (n === 2) {
-          left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
-          right = [urls[1], urls[0], urls[1], urls[0], urls[1], urls[0]];
-        } else {
-          left = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
-          right = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
-        }
-
-        for (var j = 0; j < 6; j++) {
-          onbVids[j].dataset.src = left[j];
-          onbVids[j + 6].dataset.src = right[j];
-        }
-        return true;
-      }
-
-      function onbLoadTile(v, slot, priority){
-        if (!v) { if (priority) onbMarkSlot(slot, 'no-video'); return; }
+      function onbLoadFirstTile(v, slot){
+        if (!v) { onbMarkSlot(slot, 'no-video'); return; }
         var url = v.dataset.src;
-        if (!url) { if (priority) onbMarkSlot(slot, 'no-url'); return; }
+        if (!url) { onbMarkSlot(slot, 'no-url'); return; }
+
+        console.log('[VETKA] loading first tile:', slot, url);
 
         v.muted = true;
         v.volume = 0;
@@ -1070,114 +1006,76 @@
         v.setAttribute('preload','auto');
         v.setAttribute('loop','');
 
-        var marked = false;
-        function mark(reason){
-          if (marked) return;
-          marked = true;
-          if (priority) onbMarkSlot(slot, reason);
-        }
+        v.addEventListener('playing', function(){
+          onbMarkSlot(slot, 'playing');
+        }, { once: true });
 
         v.addEventListener('loadeddata', function(){
+          console.log('[VETKA] loadeddata:', slot);
           v.classList.add('loaded');
           var p = v.play();
-          if (p && p.catch) p.catch(function(){});
-          mark('loadeddata');
+          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] play after loadeddata failed:', slot, e.name); });
         }, { once: true });
 
         v.addEventListener('error', function(){
-          mark('error');
+          console.log('[VETKA] video error:', slot, v.error && v.error.code, v.error && v.error.message);
+          onbMarkSlot(slot, 'error');
         }, { once: true });
 
         v.src = url;
         try { v.load(); } catch(e){}
         try {
           var p = v.play();
-          if (p && p.catch) p.catch(function(){});
+          if (p && p.catch) p.catch(function(e){ console.log('[VETKA] initial play failed:', slot, e.name); });
         } catch(e){}
       }
 
+      function onbLoadBackgroundTile(v){
+        if (!v || v.dataset.bgStarted) return;
+        var url = v.dataset.src;
+        if (!url) return;
+        v.dataset.bgStarted = '1';
+
+        v.muted = true;
+        v.volume = 0;
+        v.setAttribute('muted','');
+        v.setAttribute('playsinline','');
+        v.setAttribute('webkit-playsinline','');
+        v.setAttribute('preload','auto');
+        v.setAttribute('loop','');
+
+        v.addEventListener('loadeddata', function(){
+          v.classList.add('loaded');
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+        }, { once: true });
+        v.addEventListener('error', function(){
+          console.log('[VETKA] bg video error:', v.error && v.error.code);
+        }, { once: true });
+
+        v.src = url;
+        try { v.load(); } catch(e){}
+        var p = v.play();
+        if (p && p.catch) p.catch(function(){});
+      }
+
       function onbStartMosaic(){
-        if (!onboarding || onboardingClosing) return;
+        if (!onboarding) return;
         var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
+        console.log('[VETKA] onbStartMosaic, videos:', onbVids.length);
         if (onbVids.length < 12) return;
 
-        onbLoadTile(onbVids[0], 'left', true);
-        onbLoadTile(onbVids[9], 'right', true);
+        onbLoadFirstTile(onbVids[0], 'left');
+        onbLoadFirstTile(onbVids[9], 'right');
 
-        setTimeout(onbShowMosaic, 2200);
+        setTimeout(onbShowMosaic, 5000);
 
-        setTimeout(function(){
-          if (!onboarding || onboardingClosing) return;
-          onbLoadTile(onbVids[1], null, false);
-          onbLoadTile(onbVids[2], null, false);
-          onbLoadTile(onbVids[10], null, false);
-          onbLoadTile(onbVids[11], null, false);
-        }, 100);
-
-        setTimeout(function(){
-          if (!onboarding || onboardingClosing) return;
-          [3, 4, 5, 6, 7, 8].forEach(function(i){
-            onbLoadTile(onbVids[i], null, false);
-          });
-        }, 250);
-      }
-
-      function onbFetchFromSupabase(attempt, onSuccess){
-        attempt = attempt || 1;
-        api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
-          .then(function(rows){
-            try {
-              var seen = {}, urls = [];
-              if (rows && rows.length) {
-                for (var i = 0; i < rows.length; i++) {
-                  var r = rows[i];
-                  var u = (r && (r.preview_url || r.video_url));
-                  if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
-                }
-              }
-              if (urls.length) {
-                setOnbCache(urls);
-                if (onSuccess) onSuccess(urls);
-              } else if (attempt < 5) {
-                setTimeout(function(){ onbFetchFromSupabase(attempt + 1, onSuccess); }, 400 * attempt);
-              } else {
-                if (onSuccess) onSuccess([]);
-              }
-            } catch(err){
-              console.warn('[VETKA] onboarding parse error', err);
-              if (onSuccess) onSuccess([]);
-            }
-          })
-          .catch(function(err){
-            console.warn('[VETKA] onboarding load error', err);
-            if (attempt < 5) {
-              setTimeout(function(){ onbFetchFromSupabase(attempt + 1, onSuccess); }, 400 * attempt);
-            } else {
-              if (onSuccess) onSuccess([]);
-            }
-          });
-      }
-
-      function initOnbVideos(){
-        if (!onboarding) return;
-        var cached = getOnbCache();
-        if (cached && applyOnbUrls(cached)) {
-          onbStartMosaic();
-          onbFetchFromSupabase(1, null);
-        } else {
-          onbFetchFromSupabase(1, function(urls){
-            if (!onboarding || onboardingClosing) return;
-            if (!urls || !urls.length) {
-              setTimeout(onbShowMosaic, 400);
-              return;
-            }
-            if (applyOnbUrls(urls)) {
-              onbStartMosaic();
-            } else {
-              setTimeout(onbShowMosaic, 400);
-            }
-          });
-        }
+        var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
+        rest.forEach(function(i, idx){
+          setTimeout(function(){
+            if (onbVids[i]) onbLoadBackgroundTile(onbVids[i]);
+          }, 400 + idx * 200);
+        });
       }
 
       if (onboarding) {
@@ -1226,7 +1124,64 @@
           dismissOnboarding();
         });
 
-        initOnbVideos();
+        (function loadOnbFromSupabase(attempt){
+          attempt = attempt || 1;
+          api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
+            .then(function(rows){
+              if (!onboarding) return;
+              try {
+                var seen = {}, urls = [];
+                if (rows && rows.length) {
+                  for (var i = 0; i < rows.length; i++) {
+                    var r = rows[i];
+                    var u = (r && (r.preview_url || r.video_url));
+                    if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
+                  }
+                }
+                console.log('[VETKA] onboarding URLs:', urls.length);
+                if (!urls.length) {
+                  if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
+                  setTimeout(onbShowMosaic, 500);
+                  return;
+                }
+
+                var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
+                var n = urls.length, left = [], right = [];
+                if (n >= 6) {
+                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  right = [urls[3], urls[4], urls[5], urls[3], urls[4], urls[5]];
+                } else if (n === 5) {
+                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  right = [urls[3], urls[4], urls[3], urls[4], urls[3], urls[4]];
+                } else if (n === 4) {
+                  left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
+                  right = [urls[2], urls[3], urls[2], urls[3], urls[2], urls[3]];
+                } else if (n === 3) {
+                  left = [urls[0], urls[1], urls[2], urls[0], urls[1], urls[2]];
+                  right = [urls[1], urls[2], urls[0], urls[1], urls[2], urls[0]];
+                } else if (n === 2) {
+                  left = [urls[0], urls[1], urls[0], urls[1], urls[0], urls[1]];
+                  right = [urls[1], urls[0], urls[1], urls[0], urls[1], urls[0]];
+                } else {
+                  left = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
+                  right = [urls[0], urls[0], urls[0], urls[0], urls[0], urls[0]];
+                }
+
+                if (onbVids.length >= 12) {
+                  for (var j = 0; j < 6; j++) {
+                    onbVids[j].dataset.src = left[j];
+                    onbVids[j + 6].dataset.src = right[j];
+                  }
+                  onbStartMosaic();
+                }
+              } catch(err){ console.warn('[VETKA] onboarding parse error', err); }
+            })
+            .catch(function(err){
+              console.warn('[VETKA] onboarding load error', err);
+              if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);
+              setTimeout(onbShowMosaic, 500);
+            });
+        })();
 
         var langBtns = document.querySelectorAll('[data-lang]');
         for (var li = 0; li < langBtns.length; li++) {

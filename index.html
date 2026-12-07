@@ -672,9 +672,22 @@
         return 'follow';
       }
 
-      function goBtnIcon(isSub){
+      function ctaIconType(reel){
+        if (!reel) return 'bell';
+        var type = String(reel.cta_type == null ? '' : reel.cta_type).trim().toLowerCase();
+        if (type === 'subscribe' || type === 'follow' || type === 'notify') return 'bell';
+        if (type === 'buy' || type === 'ticket' || type === 'buy_ticket') return 'ticket';
+        var url = String(reel.cta_url == null ? '' : reel.cta_url).trim();
+        if (url && url.toLowerCase() !== 'none') return 'ticket';
+        return 'bell';
+      }
+
+      function goBtnIcon(isSub, reel){
         if (isSub) {
           return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        }
+        if (ctaIconType(reel) === 'bell') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         }
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>';
       }
@@ -696,7 +709,7 @@
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
           'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
+          goBtnIcon(isSub, reel) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
@@ -704,7 +717,7 @@
         if (!btn || !reel) return;
         btn.dataset.subscribed = isSub ? '1' : '0';
         if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
-        btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
+        btn.innerHTML = goBtnIcon(isSub, reel) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
       }
 
       function refreshSubscriptionUI(){

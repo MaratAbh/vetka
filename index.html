@@ -166,7 +166,9 @@
     gap: 7px;
     padding: 9px 20px;
     border-radius: 100px;
-    background: rgba(205,255,74,.82);
+    background: rgba(205,255,74,.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: #07070a;
     font-family: 'Inter', sans-serif;
     font-size: 12px;
@@ -179,7 +181,7 @@
     box-shadow: 0 2px 10px rgba(0,0,0,.35);
     min-width: 0;
   }
-  .go-btn:active { transform: scale(.96); background: rgba(205,255,74,.95); }
+  .go-btn:active { transform: scale(.96); background: rgba(205,255,74,.72); }
   .go-btn[disabled] { cursor: default; transform: none; }
   .go-btn[data-inflight="1"] { opacity: .7; }
   .go-btn.subscribed {

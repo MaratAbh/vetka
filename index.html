@@ -164,22 +164,22 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 10px 22px;
+    padding: 9px 20px;
     border-radius: 100px;
-    background: #CDFF4A;
+    background: rgba(205,255,74,.82);
     color: #07070a;
     font-family: 'Inter', sans-serif;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;
     -webkit-tap-highlight-color: transparent;
     border: 0;
     text-decoration: none;
-    box-shadow: 0 4px 20px rgba(205,255,74,.35);
+    box-shadow: 0 2px 10px rgba(0,0,0,.35);
     min-width: 0;
   }
-  .go-btn:active { transform: scale(.96); }
+  .go-btn:active { transform: scale(.96); background: rgba(205,255,74,.95); }
   .go-btn[disabled] { cursor: default; transform: none; }
   .go-btn[data-inflight="1"] { opacity: .7; }
   .go-btn.subscribed {
@@ -672,9 +672,23 @@
         return 'follow';
       }
 
-      function goBtnIcon(isSub){
+      // Определяем тип CTA для иконки
+      function ctaIconType(reel){
+        if (!reel) return 'bell';
+        var type = String(reel.cta_type == null ? '' : reel.cta_type).trim().toLowerCase();
+        if (type === 'subscribe' || type === 'follow' || type === 'notify') return 'bell';
+        if (type === 'buy' || type === 'ticket' || type === 'buy_ticket') return 'ticket';
+        var url = String(reel.cta_url == null ? '' : reel.cta_url).trim();
+        if (url && url.toLowerCase() !== 'none') return 'ticket';
+        return 'bell';
+      }
+
+      function goBtnIcon(isSub, reel){
         if (isSub) {
           return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        }
+        if (ctaIconType(reel) === 'bell') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         }
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>';
       }
@@ -696,7 +710,7 @@
           'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
           'data-vibe-title="' + escapeAttr(reel.vibe_title || '') + '" ' +
           'data-place="' + escapeAttr(reel.place || '') + '">' +
-          goBtnIcon(isSub) + '<span>' + escapeHtml(label) + '</span>' +
+          goBtnIcon(isSub, reel) + '<span>' + escapeHtml(label) + '</span>' +
         '</button>';
       }
 
@@ -704,7 +718,7 @@
         if (!btn || !reel) return;
         btn.dataset.subscribed = isSub ? '1' : '0';
         if (isSub) btn.classList.add('subscribed'); else btn.classList.remove('subscribed');
-        btn.innerHTML = goBtnIcon(isSub) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
+        btn.innerHTML = goBtnIcon(isSub, reel) + '<span>' + escapeHtml(goBtnLabel(reel, isSub)) + '</span>';
       }
 
       function refreshSubscriptionUI(){

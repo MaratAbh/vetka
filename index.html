@@ -54,7 +54,6 @@
 
   .onb-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(40px + env(safe-area-inset-top,0px)) 26px calc(42px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none;}
 
-  /* Текст виден сразу через анимацию на загрузке — не ждёт .ready */
   @keyframes onbTextIn{
     from{opacity:0;transform:translateY(16px);}
     to{opacity:1;transform:translateY(0);}
@@ -148,6 +147,17 @@
     color:#CDFF4A;
   }
 
+  .cta-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    align-self: stretch;
+    margin-top: 8px;
+    pointer-events: none;
+  }
+
   .go-btn {
     pointer-events: auto;
     display: inline-flex;
@@ -162,8 +172,6 @@
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    align-self: center;
-    margin-top: 8px;
     transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease;
     -webkit-tap-highlight-color: transparent;
     border: 0;
@@ -182,6 +190,38 @@
     opacity: 1;
   }
   .go-btn svg { width: 14px; height: 14px; flex: none; }
+
+  .bonus-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    background: rgba(205,255,74,.06);
+    color: #CDFF4A;
+    border: 1.5px solid rgba(205,255,74,.55);
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, color .2s ease, border-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgba(205,255,74,.12);
+    min-width: 0;
+  }
+  .bonus-btn:active { transform: scale(.96); }
+  .bonus-btn[data-inflight="1"] { opacity: .7; }
+  .bonus-btn.claimed {
+    background: rgba(205,255,74,.18);
+    border-color: rgba(205,255,74,.35);
+    box-shadow: none;
+    cursor: default;
+  }
+  .bonus-btn.claimed:active { transform: none; }
+  .bonus-btn svg { width: 14px; height: 14px; flex: none; }
 
   .actions-row {
     position: absolute;
@@ -370,6 +410,9 @@
           go_unsub_ok:'Подписка отменена',
           share_label:'Поделиться',
           share_text:'Пойдём вместе?',
+          bonus_ok_toast:'Бонус активирован 🎁',
+          bonus_already:'Бонус уже активирован',
+          bonus_error:'Не получилось, попробуй ещё',
           min_ago:'мин назад', hour_ago:'ч назад', yesterday:'вчера', day_ago:'дн назад', just_now:'только что'
         },
         en: {
@@ -384,6 +427,9 @@
           go_unsub_ok:'Unsubscribed',
           share_label:'Share',
           share_text:'Let\'s go together?',
+          bonus_ok_toast:'Bonus activated 🎁',
+          bonus_already:'Bonus already activated',
+          bonus_error:'Try again',
           min_ago:'min ago', hour_ago:'h ago', yesterday:'yesterday', day_ago:'d ago', just_now:'just now'
         },
         es: {
@@ -398,6 +444,9 @@
           go_unsub_ok:'Suscripción cancelada',
           share_label:'Compartir',
           share_text:'¿Vamos juntos?',
+          bonus_ok_toast:'Bono activado 🎁',
+          bonus_already:'Bono ya activado',
+          bonus_error:'Inténtalo otra vez',
           min_ago:'min', hour_ago:'h', yesterday:'ayer', day_ago:'d', just_now:'ahora'
         }
       };
@@ -525,6 +574,7 @@
 
       var allEventReels = [];
       var mySubscribed = {};
+      var myBonuses = {};
 
       var slides = [];
       var videoUrls = [];
@@ -594,6 +644,20 @@
         }
       }
 
+      async function loadMyBonuses(){
+        try {
+          var user = await authReady; if (!user) return;
+          var res = await supabaseClient.from('bonus_claims').select('reel_id').eq('user_id', user.id);
+          if (res && res.data) {
+            res.data.forEach(function(r){
+              if (r && r.reel_id) myBonuses[r.reel_id] = true;
+            });
+          }
+        } catch(e) {
+          console.warn('loadMyBonuses error:', e);
+        }
+      }
+
       function findReelById(id){
         for (var i = 0; i < allEventReels.length; i++) {
           if (allEventReels[i].id === id) return allEventReels[i];
@@ -656,6 +720,50 @@
         });
       }
 
+      function bonusBtnIcon(claimed){
+        if (claimed) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8"/><path d="M16.5 8a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8"/></svg>';
+      }
+
+      function bonusBtnLabel(reel){
+        return String(reel.bonus_label == null ? '' : reel.bonus_label).trim();
+      }
+
+      function bonusBtnHtml(reel){
+        var label = bonusBtnLabel(reel);
+        if (!label) return '';
+        var claimed = !!myBonuses[reel.id];
+        var cls = claimed ? 'bonus-btn claimed' : 'bonus-btn';
+        return '<button class="' + cls + '" data-bonus type="button" ' +
+          'data-claimed="' + (claimed ? '1' : '0') + '" ' +
+          'data-reel-id="' + escapeAttr(reel.id || '') + '" ' +
+          'data-bonus-label="' + escapeAttr(label) + '">' +
+          bonusBtnIcon(claimed) + '<span>' + escapeHtml(label) + '</span>' +
+        '</button>';
+      }
+
+      function updateBonusBtn(btn, reel, claimed){
+        if (!btn || !reel) return;
+        btn.dataset.claimed = claimed ? '1' : '0';
+        if (claimed) btn.classList.add('claimed'); else btn.classList.remove('claimed');
+        btn.innerHTML = bonusBtnIcon(claimed) + '<span>' + escapeHtml(bonusBtnLabel(reel)) + '</span>';
+      }
+
+      function refreshBonusUI(){
+        slides.forEach(function(slide){
+          var id = slide.dataset.id;
+          if (!id) return;
+          var btn = slide.querySelector('[data-bonus]');
+          if (!btn) return;
+          var reel = findReelById(id);
+          if (!reel) return;
+          updateBonusBtn(btn, reel, !!myBonuses[id]);
+          btn.disabled = false;
+        });
+      }
+
       function renderSlideShell(reel){
         var slide = document.createElement('div');
         slide.className = 'slide';
@@ -683,6 +791,12 @@
             '<span class="lbl" data-i18n="share_label">' + t('share_label') + '</span>' +
           '</button>';
 
+        var goHtml = goBtnHtml(reel);
+        var bonusHtml = bonusBtnHtml(reel);
+        var ctaStackHtml = (goHtml || bonusHtml)
+          ? '<div class="cta-stack">' + goHtml + bonusHtml + '</div>'
+          : '';
+
         slide.innerHTML =
           '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline preload="none" muted></video></div>' +
           '<div class="veil"></div>' +
@@ -693,7 +807,7 @@
             '<div class="meta">' + escapeHtml(reel.vibe_subtitle || '') + '</div>' +
             placeHtml +
             organizerHtml +
-            goBtnHtml(reel) +
+            ctaStackHtml +
             '<div class="actions-row">' + actionsHtml + '</div>' +
           '</div>';
 
@@ -726,6 +840,7 @@
 
         bindHandlers();
         refreshSubscriptionUI();
+        refreshBonusUI();
       }
 
       function renderSingleReel(reel){
@@ -737,6 +852,7 @@
         videoUrls = [reel.video_url || null];
         bindHandlers();
         refreshSubscriptionUI();
+        refreshBonusUI();
         layoutReels();
         currentIndex = 0;
         slideEnteredAt = Date.now();
@@ -949,16 +1065,11 @@
         console.log('[VETKA] onbStartMosaic, videos:', onbVids.length);
         if (onbVids.length < 12) return;
 
-        // Первые два — по одному в каждой колонке:
-        // UP колонка при translateY(0) показывает tile 0 (верхний)
-        // DOWN колонка при translateY(-50%) показывает tile 9 (4-й в DOWN, нижняя половина)
         onbLoadFirstTile(onbVids[0], 'left');
         onbLoadFirstTile(onbVids[9], 'right');
 
-        // Fallback: если через 5с мозаика ещё не показана — показываем (gradient tiles)
         setTimeout(onbShowMosaic, 5000);
 
-        // Остальные грузим в фоне по визуальному приоритету
         var rest = [1, 10, 2, 11, 3, 6, 4, 7, 5, 8];
         rest.forEach(function(i, idx){
           setTimeout(function(){
@@ -1013,7 +1124,6 @@
           dismissOnboarding();
         });
 
-        // Запрашиваем ссылки сразу. select=* — безопасно с любой схемой Supabase
         (function loadOnbFromSupabase(attempt){
           attempt = attempt || 1;
           api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
@@ -1204,6 +1314,35 @@
         }
       }
 
+      async function claimBonus(reelId, bonusLabel){
+        try {
+          var user = await authReady; if (!user) return false;
+          var tgUser = readTgUser();
+          var tgId = tgUser ? String(tgUser.id) : null;
+          if (!reelId) return false;
+
+          var r = await fetch(SUPABASE_URL + '/rest/v1/bonus_claims', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=ignore-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+              user_id: user.id,
+              tg_id: tgId,
+              reel_id: reelId,
+              bonus_label: bonusLabel || null
+            }])
+          });
+          return r.ok;
+        } catch(e) {
+          console.warn('claimBonus error:', e);
+          return false;
+        }
+      }
+
       function bindGoBtns(){
         document.querySelectorAll('[data-go]').forEach(function(btn){
           if (btn.__bound) return;
@@ -1272,10 +1411,47 @@
         });
       }
 
+      function bindBonusBtns(){
+        document.querySelectorAll('[data-bonus]').forEach(function(btn){
+          if (btn.__bound) return;
+          btn.__bound = true;
+          btn.addEventListener('click', async function(e){
+            e.stopPropagation();
+            if (btn.dataset.inflight === '1') return;
+
+            var reelId = btn.getAttribute('data-reel-id') || '';
+            var label  = btn.getAttribute('data-bonus-label') || '';
+            var claimed = btn.dataset.claimed === '1';
+
+            if (claimed) { showToast(t('bonus_already')); return; }
+            if (!reelId) return;
+
+            btn.dataset.inflight = '1';
+            trackEvent('bonus_click', { slide_id: reelId, bonus_label: label });
+            if (window.ym) { try { ym(113067752, 'reachGoal', 'bonus_click'); } catch(err){} }
+
+            var ok = await claimBonus(reelId, label);
+            btn.dataset.inflight = '0';
+
+            if (ok) {
+              myBonuses[reelId] = true;
+              var reel = findReelById(reelId) || { id: reelId, bonus_label: label };
+              updateBonusBtn(btn, reel, true);
+              showToast(t('bonus_ok_toast'));
+              trackEvent('bonus_claimed', { slide_id: reelId, bonus_label: label });
+              if (window.ym) { try { ym(113067752, 'reachGoal', 'bonus_claim'); } catch(err){} }
+            } else {
+              showToast(t('bonus_error'));
+            }
+          });
+        });
+      }
+
       function bindHandlers(){
         bindSoundBtns();
         bindShareBtns();
         bindGoBtns();
+        bindBonusBtns();
       }
 
       var currentIO = null;
@@ -1334,6 +1510,7 @@
         initSlideViewsIO();
         setActiveSlide(startIdx);
         refreshSubscriptionUI();
+        refreshBonusUI();
 
         if (startIdx > 0) {
           setTimeout(function(){
@@ -1455,6 +1632,7 @@
               }
 
               try { await loadMySubscriptions(); } catch(e){}
+              try { await loadMyBonuses(); } catch(e){}
               renderSingleReel(reel);
               loaded = true;
               return;
@@ -1472,6 +1650,9 @@
 
           loadMySubscriptions().then(function(){
             refreshSubscriptionUI();
+          });
+          loadMyBonuses().then(function(){
+            refreshBonusUI();
           });
         } catch (err) {
           console.warn('initApp error:', err);

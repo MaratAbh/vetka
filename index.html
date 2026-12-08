@@ -93,7 +93,33 @@
   .feed::-webkit-scrollbar{display:none;}
   .slide{position:relative;height:100vh;height:100dvh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000;}
   .video{position:absolute;inset:0;overflow:hidden;background:#05050a;display:flex;align-items:center;justify-content:center;}
-  .video video{position:relative;width:100%;height:100%;object-fit:contain;display:block;}
+  .video video{position:relative;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s ease;}
+  .video video.ready{opacity:1;}
+  .video.loading::after{
+    content:'';
+    position:absolute;
+    width:36px;height:36px;
+    border:2px solid rgba(205,255,74,.15);
+    border-top-color:rgba(205,255,74,.7);
+    border-radius:50%;
+    animation:vspin .8s linear infinite;
+    pointer-events:none;
+    z-index:3;
+  }
+  @keyframes vspin{to{transform:rotate(360deg);}}
+  .video.error::after{
+    content:'Не удалось загрузить · нажмите';
+    position:absolute;
+    color:rgba(255,255,255,.6);
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:100px;
+    background:rgba(0,0,0,.6);
+    border:1px solid rgba(255,255,255,.15);
+    pointer-events:none;
+    z-index:3;
+  }
   .veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 22%,rgba(0,0,0,.05) 45%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.92) 100%);}
   .sound-btn{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:10;width:32px;height:32px;background:transparent;border:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);cursor:pointer;padding:0;transition:color .2s ease;}
   .sound-btn:active{color:rgba(255,255,255,.7);}
@@ -820,7 +846,7 @@
           : '';
 
         slide.innerHTML =
-          '<div class="video"><video data-src="' + escapeAttr(reel.video_url) + '" loop playsinline preload="none" muted></video></div>' +
+          '<div class="video"></div>' +
           '<div class="veil"></div>' +
           '<div class="' + badgeClass + '" data-published="' + escapeAttr(reel.published_at) + '">' + badgeInner + '</div>' +
           '<div class="sound-btn" data-sound-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg></div>' +
@@ -853,11 +879,7 @@
         slides = Array.prototype.slice.call(feed.querySelectorAll('.slide'));
         videoUrls = [];
         slides.forEach(function(s, i){
-          var v = s.querySelector('video');
-          videoUrls[i] = v ? (v.dataset.src || null) : null;
-          if (v && v.parentNode) {
-            try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); v.parentNode.removeChild(v); } catch(e){}
-          }
+          videoUrls[i] = reels[i].video_url || null;
         });
 
         bindHandlers();
@@ -901,54 +923,120 @@
       }
       setInterval(refreshLiveLabels, 60000);
 
-      var WINDOW_FWD = 2;
       function getVideo(idx){
         if (idx < 0 || idx >= slides.length) return null;
         var c = slides[idx].querySelector('.video');
         return c ? c.querySelector('video') : null;
       }
-      function rebuildVideoFor(idx, autoplay, prime){
+
+      function rebuildVideoFor(idx, autoplay){
         if (idx < 0 || idx >= slides.length) return null;
         var url = videoUrls[idx]; if (!url) return null;
         var container = slides[idx].querySelector('.video'); if (!container) return null;
-        var old = container.querySelector('video');
-        if (old) {
-          if (prime && old.readyState < 2 && old.networkState !== 2) {
-            try { var op = old.play(); if (op && op.then) op.then(function(){ try { old.pause(); old.currentTime = 0; } catch(e){} }).catch(function(){}); } catch(e){}
+        var existing = container.querySelector('video');
+
+        if (existing && existing.dataset.currentSrc === url) {
+          if (autoplay && existing.paused) {
+            var p0 = existing.play();
+            if (p0 && p0.catch) p0.catch(function(){});
           }
-          return old;
+          return existing;
         }
+
+        if (existing && existing.parentNode) {
+          try { existing.pause(); existing.removeAttribute('src'); existing.load(); existing.parentNode.removeChild(existing); } catch(e){}
+        }
+
         var v = document.createElement('video');
-        v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('loop',''); v.setAttribute('preload','auto');
-        v.muted = true; v.src = url; v.dataset.src = url; container.appendChild(v);
-        if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else if (prime) {
-          try {
-            var pp = v.play();
-            if (pp && pp.then) pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} }).catch(function(){});
-            else { try { v.pause(); v.currentTime = 0; } catch(e){} }
-          } catch(e){}
+        v.setAttribute('playsinline','');
+        v.setAttribute('webkit-playsinline','');
+        v.setAttribute('loop','');
+        v.setAttribute('preload', autoplay ? 'auto' : 'metadata');
+        v.muted = true;
+        v.dataset.currentSrc = url;
+
+        container.classList.add('loading');
+        container.classList.remove('error');
+
+        var ready = false;
+        var retried = false;
+        var timeoutId = null;
+
+        function markReady(){
+          if (ready) return;
+          ready = true;
+          container.classList.remove('loading');
+          container.classList.remove('error');
+          v.classList.add('ready');
+          if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
         }
+
+        v.addEventListener('loadeddata', markReady);
+        v.addEventListener('canplay', markReady);
+        v.addEventListener('playing', markReady);
+
+        v.addEventListener('error', function(){
+          if (!retried) {
+            retried = true;
+            setTimeout(function(){ try { v.load(); } catch(e){} }, 800);
+            return;
+          }
+          if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+          container.classList.remove('loading');
+          container.classList.add('error');
+          console.warn('[VETKA] video load failed:', url, v.error);
+        });
+
+        container.addEventListener('click', function(){
+          if (!container.classList.contains('error')) return;
+          container.classList.remove('error');
+          container.classList.add('loading');
+          retried = false;
+          ready = false;
+          try { v.load(); } catch(e){}
+          if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+          if (timeoutId) clearTimeout(timeoutId);
+          timeoutId = setTimeout(function(){
+            if (!ready) {
+              container.classList.remove('loading');
+              container.classList.add('error');
+            }
+          }, 12000);
+        });
+
+        timeoutId = setTimeout(function(){
+          if (!ready) {
+            container.classList.remove('loading');
+            container.classList.add('error');
+          }
+        }, 12000);
+
+        v.src = url;
+        container.appendChild(v);
+        try { v.load(); } catch(e){}
+
+        if (autoplay) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+        }
+
         return v;
       }
+
       function setActiveSlide(idx){
         if (!slides.length) return;
+
         for (var i = 0; i < slides.length; i++) {
-          var v0 = getVideo(i); if (!v0) continue;
+          var v0 = getVideo(i);
+          if (!v0) continue;
           try { v0.muted = true; } catch(e){}
-          if (i !== idx) { try { v0.pause(); } catch(e){} try { v0.currentTime = 0; } catch(e){} }
+          if (i !== idx) { try { v0.pause(); } catch(e){} }
         }
-        var cur = getVideo(idx);
-        if (!cur) { rebuildVideoFor(idx, false, false); cur = getVideo(idx); }
-        if (cur) {
-          cur.muted = true;
-          try { cur.currentTime = 0; } catch(e){}
-          var p = cur.play();
-          var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
-          if (p && p.then) p.then(unmute).catch(function(){});
-          else requestAnimationFrame(unmute);
-        }
-        for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
+
+        rebuildVideoFor(idx, true);
+
+        var ni = idx + 1;
+        if (ni < slides.length) rebuildVideoFor(ni, false);
       }
 
       function layoutReels(){

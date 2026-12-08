@@ -1279,10 +1279,26 @@
 
       async function subscribeToReel(reelId, vibeTitle, place){
         try {
-          if (!verifiedTelegramUser || !reelId) return false;
-          await callVetkaApi('subscribe', { reel_id: reelId, vibe_title: vibeTitle || null, place: place || null });
+          if (!reelId) throw new Error('Не найден ID события');
+
+          var identityOk = await identityReady;
+          if (!identityOk || !verifiedTelegramUser) {
+            throw new Error('Не пройдена проверка Telegram. Закройте и заново откройте VETKA через Telegram.');
+          }
+
+          var result = await callVetkaApi('subscribe', {
+            reel_id: reelId,
+            vibe_title: vibeTitle || null,
+            place: place || null
+          });
+
+          console.log('[VETKA] subscribe response:', result);
           return true;
-        } catch(e){ console.warn('subscribeToReel error:', e); return false; }
+        } catch(e){
+          console.error('[VETKA] subscribe failed:', e);
+          showToast(e && e.message ? e.message : 'Ошибка подписки');
+          return false;
+        }
       }
 
       async function unsubscribeFromReel(reelId){
@@ -1363,7 +1379,7 @@
                 trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
               } else {
-                showToast(t('go_error'));
+                // subscribeToReel уже показывает конкретную причину ошибки.
               }
             }
           });
@@ -1515,19 +1531,34 @@
       async function callVetkaApi(action, payload){
         var initData = readTgInitData();
         if (!initData) throw new Error('Откройте VETKA через Telegram');
-        var response = await fetch(SUPABASE_URL + '/functions/v1/dynamic-endpoint', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-          },
-          body: JSON.stringify({ action: action, initData: initData, payload: payload || {} })
-        });
+
+        var response;
+        try {
+          response = await fetch(SUPABASE_URL + '/functions/v1/dynamic-endpoint', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({ action: action, initData: initData, payload: payload || {} })
+          });
+        } catch(e){
+          console.error('[VETKA API] Network error:', action, e);
+          throw new Error('Не удалось связаться с сервером. Проверьте соединение.');
+        }
+
         var result = {};
-        try { result = await response.json(); } catch(e){}
+        try {
+          result = await response.json();
+        } catch(e){
+          console.error('[VETKA API] Invalid response:', action, response.status, e);
+          throw new Error('Сервер вернул некорректный ответ (HTTP ' + response.status + ')');
+        }
+
         if (!response.ok || result.error) {
-          throw new Error(result.error || ('VETKA API HTTP ' + response.status));
+          console.error('[VETKA API]', action, response.status, result);
+          throw new Error(result.error || ('Ошибка сервера: HTTP ' + response.status));
         }
         return result;
       }

@@ -1273,16 +1273,26 @@
           if (!tgId) return false;
           if (!reelId) return false;
 
-          await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
+          var pr = await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
             method: 'PATCH',
             headers: {
               'apikey': SUPABASE_ANON_KEY,
               'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
               'Content-Type': 'application/json',
-              'Prefer': 'return=minimal'
+              'Prefer': 'return=representation'
             },
             body: JSON.stringify({ wants_notify: true })
           });
+          if (!pr.ok) {
+            console.warn('[VETKA] PATCH users failed', pr.status, await pr.text());
+          } else {
+            try {
+              var patched = await pr.json();
+              if (Array.isArray(patched) && patched.length === 0) {
+                console.warn('[VETKA] PATCH users hit 0 rows (no user with tg_id=' + tgId + ')');
+              }
+            } catch(e){}
+          }
 
           var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
             method: 'POST',
@@ -1565,6 +1575,76 @@
         catch(e){ return null; }
       })();
 
+      // ===== UPSERT USER =====
+      // Создаёт/обновляет строку в public.users по tg_id при каждом открытии mini-app.
+      // Работает независимо от того, нажимал ли пользователь /start в боте.
+      async function upsertUser(tgUser){
+        if (!tgUser || !tgUser.id) return false;
+
+        async function attempt(payload){
+          try {
+            var r = await fetch(SUPABASE_URL + '/rest/v1/users?on_conflict=tg_id', {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              },
+              body: JSON.stringify([payload])
+            });
+            if (r.ok) return true;
+            var txt = '';
+            try { txt = await r.text(); } catch(e){}
+            console.warn('[VETKA] upsertUser HTTP', r.status, txt);
+            return false;
+          } catch(e) {
+            console.warn('[VETKA] upsertUser error', e);
+            return false;
+          }
+        }
+
+        var tgIdNum = Number(tgUser.id);
+        var tgIdVal = isFinite(tgIdNum) ? tgIdNum : tgUser.id; // bigint или строка — по схеме
+
+        var full = {
+          tg_id: tgIdVal,
+          username: tgUser.username || null,
+          first_name: tgUser.first_name || null,
+          last_name: tgUser.last_name || null,
+          language_code: tgUser.language_code || null,
+          is_premium: !!tgUser.is_premium,
+          photo_url: tgUser.photo_url || null,
+          last_seen_at: new Date().toISOString()
+        };
+        if (await attempt(full)) return true;
+
+        // fallback на минимальный payload — на случай, если в таблице нет
+        // каких-то колонок (photo_url / last_seen_at / is_premium / language_code)
+        var minimal = {
+          tg_id: tgIdVal,
+          username: tgUser.username || null,
+          first_name: tgUser.first_name || null
+        };
+        if (await attempt(minimal)) return true;
+
+        // совсем минимальный — только tg_id (если остальные NOT NULL отсутствуют)
+        return await attempt({ tg_id: tgIdVal });
+      }
+
+      var upsertUserDone = false;
+      function tryUpsertUser(retries){
+        if (upsertUserDone) return;
+        retries = (retries == null) ? 20 : retries;
+        var tgUser = readTgUser();
+        if (!tgUser || !tgUser.id) {
+          if (retries > 0) setTimeout(function(){ tryUpsertUser(retries - 1); }, 250);
+          return;
+        }
+        upsertUserDone = true;
+        upsertUser(tgUser).catch(function(){});
+      }
+
       function startTgIdWatch(){
         if (tgIdWatchStarted) return;
         tgIdWatchStarted = true;
@@ -1621,6 +1701,7 @@
 
       authReady.then(function(u){
         if (!u) return;
+        tryUpsertUser();
         trackEvent('visit', { referrer: document.referrer || null, ua: navigator.userAgent });
       });
 

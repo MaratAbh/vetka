@@ -373,6 +373,7 @@
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/113067752" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     (function(){
@@ -543,21 +544,24 @@
       }
 
       var TG_MINIAPP_URL = 'https://t.me/vetkaevent_bot';
-      function readTgInitData(){
+      function readTgUserFromHash(){
         try {
-          var tg = window.Telegram && window.Telegram.WebApp;
-          return tg && typeof tg.initData === 'string' ? tg.initData : '';
-        } catch(e){ return ''; }
+          var h = location.hash || '';
+          var m = h.match(/tgWebAppData=([^&]+)/);
+          if (m && m[1]) {
+            var p = new URLSearchParams(decodeURIComponent(m[1]));
+            var uj = p.get('user');
+            if (uj) { var u = JSON.parse(uj); if (u && u.id) return u; }
+          }
+        } catch(e){}
+        return null;
       }
+      var EARLY_TG_USER = readTgUserFromHash();
+      var EARLY_TG_ID = EARLY_TG_USER ? String(EARLY_TG_USER.id) : null;
       function readTgUser(){
-        try {
-          var tg = window.Telegram && window.Telegram.WebApp;
-          return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-        } catch(e){ return null; }
-      }
-      function readTgId(){
-        var u = readTgUser();
-        return u && u.id ? String(u.id) : null;
+        if (EARLY_TG_USER) return EARLY_TG_USER;
+        try { var tg = window.Telegram && window.Telegram.WebApp; if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user; } catch(e){}
+        return null;
       }
 
       var feed = document.getElementById('feed');
@@ -616,58 +620,42 @@
       }
 
       async function loadAllEvents(){
-        var reels = await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
-        // Подтягиваем названия бонусов по reels.bonus_id -> bonuses.id.
-        var ids = (reels || []).map(function(r){ return r.bonus_id; }).filter(Boolean);
-        if (ids.length) {
-          try {
-            var q = 'select=id,title,button_text&id=in.(' + ids.map(encodeURIComponent).join(',') + ')';
-            var bonuses = await api('bonuses', q);
-            var byId = {};
-            (bonuses || []).forEach(function(b){ byId[String(b.id)] = b; });
-            (reels || []).forEach(function(r){
-              var b = r.bonus_id ? byId[String(r.bonus_id)] : null;
-              if (b) r.bonus_label = b.button_text || b.title || '';
-            });
-          } catch(e){ console.warn('load bonuses error:', e); }
-        }
-        return reels || [];
+        return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
       }
       async function loadReelById(id){
         try {
           var rows = await api('reels', 'select=*&id=eq.' + encodeURIComponent(id) + '&limit=1');
-          if (rows && rows.length) {
-            var reel = rows[0];
-            if (reel.bonus_id) {
-              try {
-                var bs = await api('bonuses', 'select=id,title,button_text&id=eq.' + encodeURIComponent(reel.bonus_id) + '&limit=1');
-                if (bs && bs[0]) reel.bonus_label = bs[0].button_text || bs[0].title || '';
-              } catch(e){}
-            }
-            return reel;
-          }
+          if (rows && rows.length) return rows[0];
         } catch(e){ console.warn('loadReelById error:', e); }
         return null;
       }
 
       async function loadMySubscriptions(){
         try {
-          if (!verifiedTelegramUser) return;
-          var data = await callVetkaApi('getSubscriptions', {});
-          (data.reel_ids || []).forEach(function(id){ if (id) mySubscribed[id] = true; });
-        } catch(e) { console.warn('loadMySubscriptions error:', e); }
+          var user = await authReady; if (!user) return;
+          var res = await supabaseClient.from('subscriptions').select('reel_id').eq('user_id', user.id);
+          if (res && res.data) {
+            res.data.forEach(function(r){
+              if (r && r.reel_id) mySubscribed[r.reel_id] = true;
+            });
+          }
+        } catch(e) {
+          console.warn('loadMySubscriptions error:', e);
+        }
       }
 
       async function loadMyBonuses(){
         try {
-          if (!verifiedTelegramUser) return;
-          var data = await callVetkaApi('getBonusClaims', {});
-          var claimed = {};
-          (data.bonus_ids || []).forEach(function(id){ claimed[String(id)] = true; });
-          allEventReels.forEach(function(reel){
-            if (reel.bonus_id && claimed[String(reel.bonus_id)]) myBonuses[reel.id] = true;
-          });
-        } catch(e) { console.warn('loadMyBonuses error:', e); }
+          var user = await authReady; if (!user) return;
+          var res = await supabaseClient.from('bonus_claims').select('reel_id').eq('user_id', user.id);
+          if (res && res.data) {
+            res.data.forEach(function(r){
+              if (r && r.reel_id) myBonuses[r.reel_id] = true;
+            });
+          }
+        } catch(e) {
+          console.warn('loadMyBonuses error:', e);
+        }
       }
 
       function findReelById(id){
@@ -1279,35 +1267,93 @@
 
       async function subscribeToReel(reelId, vibeTitle, place){
         try {
-          if (!reelId) throw new Error('Не найден ID события');
-          var identityOk = await identityReady;
-          if (!identityOk || !verifiedTelegramUser) {
-            throw new Error(telegramVerificationError || 'Проверка Telegram не пройдена.');
-          }
-          await callVetkaApi('subscribe', { reel_id: reelId, vibe_title: vibeTitle || null, place: place || null });
-          return true;
-        } catch(e){
-          console.error('[VETKA] subscribeToReel error:', e);
-          showToast(e && e.message ? e.message : 'Ошибка подписки');
+          var user = await authReady; if (!user) return false;
+          var tgUser = readTgUser();
+          var tgId = tgUser ? String(tgUser.id) : null;
+          if (!tgId) return false;
+          if (!reelId) return false;
+
+          await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
+            method: 'PATCH',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ wants_notify: true })
+          });
+
+          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=ignore-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+              user_id: user.id,
+              tg_id: tgId,
+              reel_id: reelId,
+              vibe_title: vibeTitle || null,
+              place: place || null
+            }])
+          });
+          return r.ok;
+        } catch(e) {
+          console.warn('subscribeToReel error:', e);
           return false;
         }
       }
 
       async function unsubscribeFromReel(reelId){
         try {
-          if (!verifiedTelegramUser || !reelId) return false;
-          await callVetkaApi('unsubscribe', { reel_id: reelId });
-          return true;
-        } catch(e){ console.warn('unsubscribeFromReel error:', e); return false; }
+          var user = await authReady; if (!user) return false;
+          if (!reelId) return false;
+
+          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?user_id=eq.' + encodeURIComponent(user.id) + '&reel_id=eq.' + encodeURIComponent(reelId), {
+            method: 'DELETE',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Prefer': 'return=minimal'
+            }
+          });
+          return r.ok;
+        } catch(e) {
+          console.warn('unsubscribeFromReel error:', e);
+          return false;
+        }
       }
 
-      async function claimBonus(reelId){
+      async function claimBonus(reelId, bonusLabel){
         try {
-          var reel = findReelById(reelId);
-          if (!verifiedTelegramUser || !reel || !reel.bonus_id) return false;
-          await callVetkaApi('claimBonus', { bonus_id: reel.bonus_id });
-          return true;
-        } catch(e){ console.warn('claimBonus error:', e); return false; }
+          var user = await authReady; if (!user) return false;
+          var tgUser = readTgUser();
+          var tgId = tgUser ? String(tgUser.id) : null;
+          if (!reelId) return false;
+
+          var r = await fetch(SUPABASE_URL + '/rest/v1/bonus_claims', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=ignore-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+              user_id: user.id,
+              tg_id: tgId,
+              reel_id: reelId,
+              bonus_label: bonusLabel || null
+            }])
+          });
+          return r.ok;
+        } catch(e) {
+          console.warn('claimBonus error:', e);
+          return false;
+        }
       }
 
       function bindGoBtns(){
@@ -1371,7 +1417,7 @@
                 trackEvent('subscribe_reel', { slide_id: reelId });
                 if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
               } else {
-                // subscribeToReel показывает конкретную причину ошибки.
+                showToast(t('go_error'));
               }
             }
           });
@@ -1397,7 +1443,7 @@
             trackEvent('bonus_click', { slide_id: reelId, bonus_label: label });
             if (window.ym) { try { ym(113067752, 'reachGoal', 'bonus_click'); } catch(err){} }
 
-            var ok = await claimBonus(reelId);
+            var ok = await claimBonus(reelId, label);
             btn.dataset.inflight = '0';
 
             if (ok) {
@@ -1496,83 +1542,62 @@
         });
       }
 
-      // Пользовательская идентификация и все приватные операции идут через Edge Function.
-      // В HTML нет Supabase Auth и нет создания анонимных пользователей.
-      var verifiedTelegramUser = false;
-      var telegramVerificationError = null;
-      var identityReady = (async function(){
-        var initData = readTgInitData();
-        // Telegram WebApp SDK подключается асинхронно — даём ему время заполнить initData.
-        for (var attempt = 0; !initData && attempt < 30; attempt++) {
-          await new Promise(function(resolve){ setTimeout(resolve, 100); });
-          initData = readTgInitData();
-        }
-        if (!initData) {
-          console.warn('[VETKA] Telegram initData отсутствует. Подписки и бонусы недоступны вне Telegram.');
-          return false;
-        }
-        try {
-          await callVetkaApi('bootstrap', {});
-          verifiedTelegramUser = true;
-          return true;
-        } catch(e){
-          telegramVerificationError = e && e.message ? e.message : String(e);
-          console.error('[VETKA] Telegram verification failed:', e);
-          return false;
-        }
-      })();
+      var STORAGE_KEY = EARLY_TG_ID ? 'sb-rlkjsjgktyltvxnfyski-auth-token-' + EARLY_TG_ID : 'sb-rlkjsjgktyltvxnfyski-auth-token';
+      var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: STORAGE_KEY } });
 
-      async function callVetkaApi(action, payload){
-        var initData = readTgInitData();
-        if (!initData) throw new Error('Откройте VETKA через Telegram');
-        var response = await fetch(SUPABASE_URL + '/functions/v1/dynamic-endpoint', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-          },
-          body: JSON.stringify({ action: action, initData: initData, payload: payload || {} })
-        });
-        var result = {};
-        try { result = await response.json(); } catch(e){}
-        if (!response.ok || result.error) {
-          throw new Error(result.error || ('VETKA API HTTP ' + response.status));
-        }
-        return result;
+      function readTgId(){ var u = readTgUser(); return u ? String(u.id) : null; }
+      function getAnonId(){
+        var key = EARLY_TG_ID ? 'vetka_anon_id_' + EARLY_TG_ID : 'vetka_anon_id';
+        var id = null; try { id = localStorage.getItem(key); } catch(e){}
+        if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'anon-' + Date.now()); try { localStorage.setItem(key, id); } catch(e){} }
+        return id;
       }
 
+      var authReady = (async function(){
+        var hasStored = false; try { hasStored = !!localStorage.getItem(STORAGE_KEY); } catch(e){}
+        if (hasStored) {
+          for (var i = 0; i < 15; i++) {
+            try { var s = await supabaseClient.auth.getSession(); if (s.data && s.data.session && s.data.session.user) return s.data.session.user; } catch(e){}
+            await new Promise(function(r){ setTimeout(r, 200); });
+          }
+        }
+        try { var r = await supabaseClient.auth.signInAnonymously(); if (r.error) return null; return r.data.user; }
+        catch(e){ return null; }
+      })();
+
       function startTgIdWatch(){
-        // Не создаём локальных/анонимных пользователей. Ждём только подтверждённый Telegram initData.
-        identityReady.then(function(ok){ if (ok) flushEvents(); });
+        if (tgIdWatchStarted) return;
+        tgIdWatchStarted = true;
+        var tries = 0;
+        var iv = setInterval(function(){
+          tries++;
+          if (readTgId()) { clearInterval(iv); flushEvents(); }
+          else if (tries >= 25) { clearInterval(iv); flushEvents(); }
+        }, 200);
+        setTimeout(flushEvents, 5200);
       }
 
       async function flushEvents(){
-        if (flushing || pendingEvents.length === 0) return;
+        if (flushing) return;
+        if (pendingEvents.length === 0) return;
         flushing = true;
-        var batch = pendingEvents.splice(0, pendingEvents.length);
+        var batch = pendingEvents.slice(); pendingEvents = [];
         try {
-          var ok = await identityReady;
-          if (ok) await callVetkaApi('trackEvents', { events: batch.map(function(e){
-            return { event_type: e.type, event_data: e.data, session_id: SESSION_ID };
-          }) });
-        } catch(e){
-          // При временной ошибке возвращаем события в очередь, не теряя их.
-          pendingEvents = batch.concat(pendingEvents).slice(-200);
-          console.warn('[VETKA] event flush failed:', e);
-        }
+          var user = await authReady; if (!user) { flushing = false; return; }
+          var tgId = readTgId(); var anonId = getAnonId();
+          var rows = batch.map(function(e){ return { user_id: user.id, tg_id: tgId, anon_id: anonId, event_type: e.type, event_data: e.data, session_id: SESSION_ID }; });
+          await supabaseClient.from('events').insert(rows);
+        } catch(e){}
         flushing = false;
-        if (pendingEvents.length > 0 && verifiedTelegramUser) scheduleFlush();
+        if (pendingEvents.length > 0) flushEvents();
       }
 
-      function scheduleFlush(){
-        if (flushTimer) return;
-        flushTimer = setTimeout(function(){ flushTimer = null; flushEvents(); }, 1500);
-      }
+      function scheduleFlush(){ if (flushTimer) return; flushTimer = setTimeout(function(){ flushTimer = null; flushEvents(); }, 1500); }
       function trackEvent(type, data){
         pendingEvents.push({ type: type, data: data || {} });
-        if (pendingEvents.length > 200) pendingEvents.shift();
-        identityReady.then(function(ok){ if (ok) scheduleFlush(); });
+        if (readTgId()) scheduleFlush();
+        else if (window.Telegram && window.Telegram.WebApp) startTgIdWatch();
+        else scheduleFlush();
       }
 
       function flushDwell(idx){
@@ -1594,15 +1619,14 @@
 
       retryBtn.addEventListener('click', function(){ location.reload(); });
 
-      identityReady.then(function(ok){
-        if (!ok) return;
+      authReady.then(function(u){
+        if (!u) return;
         trackEvent('visit', { referrer: document.referrer || null, ua: navigator.userAgent });
       });
 
       async function initApp(retryCount){
         retryCount = retryCount || 0;
         try {
-          await identityReady;
           var deepId = getStartParam();
           if (deepId) {
             var reel = await loadReelById(deepId);
@@ -1620,7 +1644,6 @@
                 onboarding = null;
               }
 
-              allEventReels = [reel];
               try { await loadMySubscriptions(); } catch(e){}
               try { await loadMyBonuses(); } catch(e){}
               renderSingleReel(reel);

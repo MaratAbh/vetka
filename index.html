@@ -9,6 +9,8 @@
 
 <link rel="preconnect" href="https://telegram.org" crossorigin>
 <link rel="dns-prefetch" href="https://telegram.org">
+<link rel="preconnect" href="https://storage.yandexcloud.net" crossorigin>
+<link rel="dns-prefetch" href="https://storage.yandexcloud.net">
 
 <script type="text/javascript" >
    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -50,13 +52,19 @@
   .onboarding{position:fixed;inset:0;z-index:600;background:#07070a;overflow:hidden;transition:transform .45s cubic-bezier(.32,.72,.24,1),opacity .45s ease;touch-action:none;}
   .onboarding.dragging{transition:none;}
   .onboarding.gone{transform:translateY(-100%);opacity:0;pointer-events:none;}
-  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;filter:blur(.4px) brightness(.92) saturate(1.08);transform:scale(1.2);opacity:0;animation:onbBgFade 1.2s .1s ease forwards;}
+  .onb-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:scale(1.2);opacity:0;animation:onbBgFade 1.2s .1s ease forwards;}
   @keyframes onbBgFade{to{opacity:1;}}
   .onb-col{display:flex;flex-direction:column;gap:6px;will-change:transform;}
   .onb-col .tile{position:relative;width:100%;aspect-ratio:9/16;background:linear-gradient(160deg,#1a1a26 0%,#0a0a12 100%);border-radius:10px;overflow:hidden;flex:none;}
-  .onb-col .tile::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 30% 30%,rgba(205,255,74,.06),transparent 60%),radial-gradient(50% 40% at 70% 70%,rgba(122,108,255,.08),transparent 60%);pointer-events:none;}
-  .onb-col .tile video{position:relative;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s ease;}
-  .onb-col .tile video.loaded{opacity:1;}
+  .onb-col .tile::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 30% 30%,rgba(205,255,74,.06),transparent 60%),radial-gradient(50% 40% at 70% 70%,rgba(122,108,255,.08),transparent 60%);pointer-events:none;z-index:1;}
+  .onb-col .tile video{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;display:block;
+    background:#0a0a12;
+    transform:translateZ(0);-webkit-transform:translateZ(0);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    pointer-events:none;
+  }
   .onb-col-up{animation:colUp 60s linear infinite;}
   .onb-col-down{animation:colDown 60s linear infinite;}
   @keyframes colUp{from{transform:translateY(0);}to{transform:translateY(-50%);}}
@@ -74,6 +82,38 @@
   @keyframes onbHint{0%{transform:translateY(-10px) scaleY(.3);opacity:0;}45%{opacity:1;}100%{transform:translateY(10px) scaleY(1);opacity:0;}}
   @keyframes onbFade{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 
+  .lang-switch{
+    position:absolute;
+    top:calc(20px + env(safe-area-inset-top,0px));
+    right:16px;
+    z-index:10;
+    display:flex;
+    gap:2px;
+    padding:4px;
+    border-radius:100px;
+    background:rgba(0,0,0,.5);
+    border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    pointer-events:auto;
+    opacity:0;
+    animation:onbFade .9s .5s ease forwards;
+  }
+  .lang-switch button{
+    background:transparent;
+    border:0;
+    color:rgba(255,255,255,.6);
+    font-family:'Inter',sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.08em;
+    padding:6px 11px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease, transform .12s ease;
+  }
+  .lang-switch button.active{ background:#CDFF4A; color:#07070a; }
+  .lang-switch button:active{ transform:scale(.94); }
+
   .feed{position:fixed;inset:0;height:100vh;height:100dvh;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .25s ease;}
   .feed.visible{opacity:1;pointer-events:auto;}
   .feed::-webkit-scrollbar{display:none;}
@@ -85,29 +125,6 @@
   .sound-btn:active{color:rgba(255,255,255,.7);}
   .sound-btn svg{width:18px;height:18px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));}
   .sound-btn.on{color:rgba(255,255,255,.7);}
-
-  .ticket-btn{
-    position:absolute;
-    bottom:calc(28px + env(safe-area-inset-bottom,0px));
-    right:20px;
-    z-index:20;
-    width:56px;
-    height:56px;
-    border-radius:50%;
-    background:#CDFF4A;
-    border:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#07070a;
-    cursor:pointer;
-    padding:0;
-    text-decoration:none;
-    box-shadow:0 0 28px rgba(205,255,74,.55), 0 8px 24px rgba(0,0,0,.55);
-    transition:transform .15s ease, box-shadow .2s ease;
-  }
-  .ticket-btn:active{transform:scale(.92); box-shadow:0 0 36px rgba(205,255,74,.75), 0 6px 18px rgba(0,0,0,.6);}
-  .ticket-btn svg{width:26px;height:26px;}
 
   .side{
     position:absolute;
@@ -166,8 +183,10 @@
   .org-avatar .inner{width:100%;height:100%;border-radius:50%;background:#07070a;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-weight:600;font-size:10px;color:#CDFF4A;}
   .org-info{text-align:left;padding-right:2px;}
   .org-name{font-size:11px;font-weight:600;color:#fff;line-height:1.1;}
-  .title{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,5.2vw,20px);line-height:1.1;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);}
-  .meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.85);}
+  .title{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(17px,5.2vw,20px);line-height:1.1;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);min-height:0;}
+  .title:empty{display:none;}
+  .meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.85);min-height:0;}
+  .meta:empty{display:none;}
   .meta .item{display:inline-flex;align-items:center;gap:5px;}
   .meta i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.35);}
   .meta .price{color:#CDFF4A;font-weight:600;}
@@ -189,6 +208,7 @@
     transition:opacity .3s ease, transform .3s ease;
     box-shadow:0 0 24px rgba(205,255,74,.2);
     display:flex;align-items:center;gap:8px;
+    max-width:calc(100% - 32px);
   }
   .toast::before{
     content:'';width:6px;height:6px;border-radius:50%;
@@ -248,24 +268,30 @@
   <div class="onboarding" id="onboarding">
     <div class="onb-bg">
       <div class="onb-col onb-col-up">
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_163137_406.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_143810_843-compressed.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_163137_406.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_143810_843-compressed.mp4" muted loop playsinline preload="metadata"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184103_639.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184153_248-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184200_749.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184103_639.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184153_248-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184200_749.mp4" muted loop playsinline preload="none"></video></div>
       </div>
       <div class="onb-col onb-col-down">
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/YouCut_20261002_153045891.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_162206_479.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_130607_095-compressed.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/YouCut_20261002_153045891.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_162206_479.mp4" muted loop playsinline preload="metadata"></video></div>
-        <div class="tile"><video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_130607_095-compressed.mp4" muted loop playsinline preload="metadata"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184611_967-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184103_639.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184611_967-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017-compressed.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="tile"><video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184103_639.mp4" muted loop playsinline preload="none"></video></div>
       </div>
     </div>
 
     <div class="onb-veil"></div>
+
+    <div class="lang-switch">
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="es">ES</button>
+    </div>
 
     <div class="onb-content">
       <div class="onb-mark">
@@ -279,8 +305,8 @@
         </svg>
       </div>
       <div class="onb-logo">VETKA<em>.</em></div>
-      <div class="onb-tag">Поток событий, мест и гостей — <em>под твой вайб</em></div>
-      <div class="onb-hint"><i></i>Листай вверх</div>
+      <div class="onb-tag" data-i18n="onboard_tag">Вайбы событий<br>Выбери свой - <em>и получи билет</em></div>
+      <div class="onb-hint"><i></i><span data-i18n="onboard_hint">Листай вверх</span></div>
     </div>
   </div>
 
@@ -288,7 +314,7 @@
 
     <div class="slide" id="r1" data-id="r1">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_143810_843-compressed.mp4" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184103_639.mp4" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -300,7 +326,7 @@
         <button class="metric" data-like data-base="52">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>52</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -310,26 +336,29 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="1.0"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="1.0"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
     <div class="slide" id="r2" data-id="r2">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/1000034015-compressed.mp4" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184153_248-compressed.mp4" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -341,7 +370,7 @@
         <button class="metric" data-like data-base="43">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>43</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -351,65 +380,21 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
-        </button>
-      </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
-      <div class="bottom">
-        <div class="live" data-weight="0.8"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
-          <div class="org-avatar"><div class="inner">L</div></div>
-          <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
-      </div>
-    </div>
-
-    <div class="slide" id="r4" data-id="r4">
-      <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_130607_095-compressed.mp4" loop playsinline preload="none" muted></video>
-      </div>
-      <div class="veil"></div>
-      <div class="sound-btn" data-sound-btn>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>
-        </svg>
-      </div>
-      <div class="side">
-        <button class="metric" data-like data-base="72">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
-          <div class="num" data-count>72</div>
-          <div class="lbl">хочу пойти</div>
-        </button>
-        <button class="metric invite" data-share>
-          <div class="ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M19 8v6"/><path d="M22 11h-6"/>
-            </svg>
-          </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
       <div class="bottom">
-        <div class="live" data-weight="1.4"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <div class="title">Ladies Night</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="0.8"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
-        <div class="meta">
-          <span class="item">Сб, 3 октября · 23:30</span><i></i>
-          <span class="item price">от 500 ₽</span>
         </div>
         <div class="actions-row">
           <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
-            Купить билет
+            <span data-i18n="buy_ticket">Купить билет</span>
           </a>
         </div>
       </div>
@@ -417,7 +402,7 @@
 
     <div class="slide" id="r3" data-id="r3">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122923_082-compressed.mp4" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184611_967-compressed.mp4" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -429,7 +414,7 @@
         <button class="metric" data-like data-base="28">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>28</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -439,26 +424,73 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="1.1"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="1.1"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="r4" data-id="r4">
+      <div class="video">
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_184200_749.mp4" loop playsinline preload="none" muted></video>
+      </div>
+      <div class="veil"></div>
+      <div class="sound-btn" data-sound-btn>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>
+        </svg>
+      </div>
+      <div class="side">
+        <button class="metric" data-like data-base="72">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+          <div class="num" data-count>72</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
+        <button class="metric invite" data-share>
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M19 8v6"/><path d="M22 11h-6"/>
+            </svg>
+          </div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
+        </button>
+      </div>
+      <div class="bottom">
+        <div class="live" data-weight="1.4"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
+          <div class="org-avatar"><div class="inner">L</div></div>
+          <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
     <div class="slide" id="r5" data-id="r5">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017.mp4" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/%D0%9C%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2017-compressed.mp4" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -470,7 +502,7 @@
         <button class="metric" data-like data-base="64">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>64</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -480,26 +512,29 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="0.75"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="0.75"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
     <div class="slide" id="r6" data-id="r6">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/YouCut_20261002_153045891.mp4" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_162746_363.mp4.mov" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -511,7 +546,7 @@
         <button class="metric" data-like data-base="19">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>19</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -521,26 +556,29 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="1.15"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="1.15"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
     <div class="slide" id="r7" data-id="r7">
       <div class="video">
-        <video data-src="https://storage.yandexcloud.net/vetkaevets/VID_20261002_162746_363.mp4.mov" loop playsinline preload="none" muted></video>
+        <video data-src="https://storage.yandexcloud.net/vetkaevets/YouCut_20261002_153045891-compressed.mp4" loop playsinline preload="none" muted></video>
       </div>
       <div class="veil"></div>
       <div class="sound-btn" data-sound-btn>
@@ -552,7 +590,7 @@
         <button class="metric" data-like data-base="12">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>12</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -562,20 +600,23 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="0.85"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="0.85"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -593,7 +634,7 @@
         <button class="metric" data-like data-base="29">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
           <div class="num" data-count>29</div>
-          <div class="lbl">хочу пойти</div>
+          <div class="lbl" data-i18n="want_go">хочу пойти</div>
         </button>
         <button class="metric invite" data-share>
           <div class="ico">
@@ -603,20 +644,23 @@
               <path d="M19 8v6"/><path d="M22 11h-6"/>
             </svg>
           </div>
-          <div class="lbl">пригласить</div>
+          <div class="lbl" data-i18n="invite">пригласить</div>
         </button>
       </div>
-      <a class="ticket-btn" data-cta href="https://qtickets.ru/event/260719" target="_blank" aria-label="Купить билет">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/>
-        </svg>
-      </a>
       <div class="bottom">
-        <div class="live" data-weight="0.9"><span class="dot"></span><span data-viewers>—</span>&nbsp;смотрят прямо сейчас</div>
-        <button class="org-badge" data-open-profile>
+        <div class="live" data-weight="0.9"><span class="dot"></span><span data-viewers>—</span>&nbsp;<span data-i18n="watching">смотрят прямо сейчас</span></div>
+        <div class="title" data-vibe-title></div>
+        <div class="meta" data-vibe-subtitle></div>
+        <div class="org-badge">
           <div class="org-avatar"><div class="inner">L</div></div>
           <div class="org-info"><div class="org-name">LaVidaLoca</div></div>
-        </button>
+        </div>
+        <div class="actions-row">
+          <a class="cta" data-cta href="https://qtickets.ru/event/260719" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><path d="M13 5v14"/></svg>
+            <span data-i18n="buy_ticket">Купить билет</span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -751,9 +795,183 @@
 
   <script>
     (function(){
+      // ====== i18n (RU / EN / ES) ======
+      var I18N = {
+        ru: {
+          onboard_tag:  'Вайбы событий<br>Выбери свой - <em>и получи билет</em>',
+          onboard_hint: 'Листай вверх',
+          want_go:      'хочу пойти',
+          invite:       'пригласить',
+          watching:     'смотрят прямо сейчас',
+          buy_ticket:   'Купить билет',
+          notify_btn:   'Получить приглашение',
+          notify_ok:    'Готово! Пришлём в боте 🔔',
+          notify_already:'Уже подписан на уведомления',
+          share_text:   'Пойдём вместе?'
+        },
+        en: {
+          onboard_tag:  'Event vibes<br>Pick your own - <em>get a ticket</em>',
+          onboard_hint: 'Swipe up',
+          want_go:      'want to go',
+          invite:       'invite',
+          watching:     'watching now',
+          buy_ticket:   'Buy ticket',
+          notify_btn:   'Get invitation',
+          notify_ok:    'Done! We\'ll ping you in the bot 🔔',
+          notify_already:'Already subscribed',
+          share_text:   'Let\'s go together?'
+        },
+        es: {
+          onboard_tag:  'Vibras de eventos<br>Elige la tuya - <em>consigue entrada</em>',
+          onboard_hint: 'Desliza hacia arriba',
+          want_go:      'quiero ir',
+          invite:       'invitar',
+          watching:     'viendo ahora',
+          buy_ticket:   'Comprar entrada',
+          notify_btn:   'Obtener invitación',
+          notify_ok:    '¡Listo! Te avisamos en el bot 🔔',
+          notify_already:'Ya estás suscrito',
+          share_text:   '¿Vamos juntos?'
+        }
+      };
+
+      var currentLang = 'ru';
+      try { currentLang = localStorage.getItem('vetka_lang') || 'ru'; } catch(e){}
+      if (!I18N[currentLang]) currentLang = 'ru';
+
+      function t(key){
+        var dict = I18N[currentLang] || I18N.ru;
+        return dict[key] != null ? dict[key] : (I18N.ru[key] || key);
+      }
+
+      function applyLang(lang){
+        if (!I18N[lang]) lang = 'ru';
+        currentLang = lang;
+        try { localStorage.setItem('vetka_lang', lang); } catch(e){}
+
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute('data-i18n');
+          var dict = I18N[lang];
+          if (dict && dict[key] != null) nodes[i].innerHTML = dict[key];
+        }
+
+        var btns = document.querySelectorAll('[data-lang]');
+        for (var j = 0; j < btns.length; j++) {
+          var b = btns[j];
+          if (b.getAttribute('data-lang') === lang) b.classList.add('active');
+          else b.classList.remove('active');
+        }
+
+        // Если сейчас archive-режим — перевести текст кнопки на выбранный язык
+        if (APP_SETTINGS.mode === 'archive' || APP_SETTINGS.mode === 'teaser') {
+          var ctaTxts = document.querySelectorAll('[data-cta] [data-i18n="buy_ticket"]');
+          for (var k = 0; k < ctaTxts.length; k++) {
+            ctaTxts[k].textContent = t('notify_btn');
+          }
+        }
+      }
+
+      // ====== TELEGRAM MINI APP ======
+      var TG_MINIAPP_URL = 'https://t.me/vetkaevent_bot';
+
+      function readTgUserFromHash(){
+        try {
+          var h = location.hash || '';
+          var m = h.match(/tgWebAppData=([^&]+)/);
+          if (m && m[1]) {
+            var params = new URLSearchParams(decodeURIComponent(m[1]));
+            var userJson = params.get('user');
+            if (userJson) {
+              var u = JSON.parse(userJson);
+              if (u && u.id) return u;
+            }
+          }
+        } catch(e){}
+        return null;
+      }
+
+      function buildProfileUrl(u){
+        if (!u) return null;
+        if (u.username) return 'https://t.me/' + u.username;
+        return 'tg://user?id=' + u.id;
+      }
+
+      var EARLY_TG_USER = readTgUserFromHash();
+      var EARLY_TG_ID   = EARLY_TG_USER ? String(EARLY_TG_USER.id) : null;
+
+      function readTgUser(){
+        if (EARLY_TG_USER) return EARLY_TG_USER;
+        try {
+          var tg = window.Telegram && window.Telegram.WebApp;
+          if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+            return tg.initDataUnsafe.user;
+          }
+        } catch(e){}
+        return null;
+      }
+
       var feed = document.getElementById('feed');
       var onboarding = document.getElementById('onboarding');
 
+      // ====== НАСТРОЙКИ ПРИЛОЖЕНИЯ ======
+      var APP_SETTINGS = {
+        mode: 'live',
+        cta_text: null,
+        cta_url: null
+      };
+
+      function applyAppSettings(s){
+        if (!s) return;
+        APP_SETTINGS = Object.assign({}, APP_SETTINGS, s);
+
+        var ctaBtns = document.querySelectorAll('[data-cta]');
+        var isArchive = s.mode === 'archive' || s.mode === 'teaser';
+        for (var i = 0; i < ctaBtns.length; i++) {
+          var btn = ctaBtns[i];
+          var txt = btn.querySelector('[data-i18n="buy_ticket"]');
+          if (txt) {
+            if (isArchive) txt.textContent = t('notify_btn');
+            else if (s.cta_text) txt.textContent = s.cta_text;
+          }
+          if (isArchive) {
+            btn.removeAttribute('href');
+            btn.removeAttribute('target');
+          } else if (s.cta_url) {
+            btn.setAttribute('href', s.cta_url);
+            btn.setAttribute('target', '_blank');
+          }
+        }
+      }
+
+      async function loadAppSettings(){
+        try {
+          var s = await api('app_settings', 'select=*&id=eq.1&limit=1');
+          if (s && s[0]) applyAppSettings(s[0]);
+        } catch(e){ console.warn('settings load error', e); }
+      }
+
+      // ====== ВАЙБЫ (slides_config) ======
+      async function loadSlidesConfig(){
+        try {
+          var rows = await api('slides_config', 'select=slide_id,vibe_title,vibe_subtitle&is_active=eq.true');
+          if (!rows || !rows.length) return;
+          var map = {};
+          rows.forEach(function(r){ map[r.slide_id] = r; });
+
+          slides.forEach(function(slide){
+            var id = slide.dataset.id;
+            var cfg = map[id];
+            if (!cfg) return;
+            var tEl = slide.querySelector('[data-vibe-title]');
+            var sEl = slide.querySelector('[data-vibe-subtitle]');
+            if (tEl && cfg.vibe_title)    tEl.textContent = cfg.vibe_title;
+            if (sEl && cfg.vibe_subtitle) sEl.textContent = cfg.vibe_subtitle;
+          });
+        } catch(e){ console.warn('slides_config load error', e); }
+      }
+
+      // ====== БАЗОВАЯ РАБОТА С ВИДЕО ======
       function layoutReels(){
         var vh = window.innerHeight;
         if (!vh || vh < 100) return;
@@ -762,8 +980,8 @@
         for (var i = 0; i < allSlides.length; i++) allSlides[i].style.height = vh + 'px';
       }
 
-      var WINDOW_BACK = 0;
-      var WINDOW_FWD  = 1;
+      var WINDOW_BACK = 1;
+      var WINDOW_FWD  = 2;
 
       var slides = Array.prototype.slice.call(feed.querySelectorAll('.slide'));
 
@@ -788,7 +1006,7 @@
         return container ? container.querySelector('video') : null;
       }
 
-      function rebuildVideoFor(idx, autoplay){
+      function rebuildVideoFor(idx, autoplay, prime){
         if (idx < 0 || idx >= slides.length) return null;
         var url = videoUrls[idx];
         if (!url) return null;
@@ -797,10 +1015,16 @@
 
         var old = container.querySelector('video');
         if (old) {
-          try { old.muted = true; } catch(e){}
-          try { old.pause(); } catch(e){}
-          try { old.removeAttribute('src'); old.load(); } catch(e){}
-          try { container.removeChild(old); } catch(e){}
+          if (prime && old.readyState < 2 && old.networkState !== 2) {
+            try {
+              var op = old.play();
+              if (op && op.then) {
+                op.then(function(){ try { old.pause(); old.currentTime = 0; } catch(e){} })
+                       .catch(function(){});
+              }
+            } catch(e){}
+          }
+          return old;
         }
 
         var v = document.createElement('video');
@@ -816,41 +1040,88 @@
         if (autoplay) {
           var p = v.play();
           if (p && p.catch) p.catch(function(){});
+        } else if (prime) {
+          try {
+            var pp = v.play();
+            if (pp && pp.then) {
+              pp.then(function(){ try { v.pause(); v.currentTime = 0; } catch(e){} })
+                     .catch(function(){});
+            } else {
+              try { v.pause(); v.currentTime = 0; } catch(e){}
+            }
+          } catch(e){}
         }
         return v;
       }
 
-      function killVideo(idx){
-        if (idx < 0 || idx >= slides.length) return;
+      function reviveVideo(idx, autoplayAfter){
+        if (idx < 0 || idx >= slides.length) return null;
+        var baseUrl = videoUrls[idx];
+        if (!baseUrl) return null;
         var container = slides[idx].querySelector('.video');
-        if (!container) return;
-        var v = container.querySelector('video');
-        if (!v) return;
-        try { v.muted = true; } catch(e){}
-        try { v.pause(); } catch(e){}
-        try { v.removeAttribute('src'); v.load(); } catch(e){}
-        try { container.removeChild(v); } catch(e){}
+        if (!container) return null;
+
+        var old = container.querySelector('video');
+        if (old) {
+          try { old.muted = true; } catch(e){}
+          try { old.pause(); } catch(e){}
+          try { old.removeAttribute('src'); old.load(); } catch(e){}
+          try { container.removeChild(old); } catch(e){}
+        }
+
+        var busted = baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + '_r=' + Date.now();
+        var v = document.createElement('video');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('webkit-playsinline', '');
+        v.setAttribute('loop', '');
+        v.setAttribute('preload', 'auto');
+        v.muted = true;
+        v.src = busted;
+        v.dataset.src = baseUrl;
+        container.appendChild(v);
+        try { v.load(); } catch(e){}
+
+        if (autoplayAfter) {
+          try { v.currentTime = 0; } catch(e){}
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+        }
+        return v;
+      }
+
+      var watchdogTimer = null;
+      function armWatchdog(idx){
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        watchdogTimer = setTimeout(function(){
+          watchdogTimer = null;
+          if (idx !== currentIndex) return;
+          var v = getVideo(idx);
+          if (!v) return;
+          if (!v.paused && v.currentTime > 0.1) return;
+          if (v.networkState === 2) { armWatchdog(idx); return; }
+          reviveVideo(idx, true);
+        }, 5000);
       }
 
       function setActiveSlide(idx){
         for (var i = 0; i < slides.length; i++) {
           var v0 = getVideo(i);
-          if (v0) { try { v0.muted = true; } catch(e){} }
-        }
-
-        for (var j = 0; j < slides.length; j++) {
-          if (j === idx) continue;
-          if (j > idx && j <= idx + WINDOW_FWD) continue;
-          killVideo(j);
+          if (!v0) continue;
+          try { v0.muted = true; } catch(e){}
+          if (i !== idx) {
+            try { v0.pause(); } catch(e){}
+            try { v0.currentTime = 0; } catch(e){}
+          }
         }
 
         var cur = getVideo(idx);
         if (!cur) {
-          rebuildVideoFor(idx, false);
+          rebuildVideoFor(idx, false, false);
           cur = getVideo(idx);
         }
         if (cur) {
           cur.muted = true;
+          try { cur.currentTime = 0; } catch(e){}
           var p = cur.play();
           var unmute = function(){
             if (!soundEnabled) return;
@@ -863,12 +1134,15 @@
           }
         }
 
-        if (WINDOW_FWD > 0 && idx + 1 < slides.length) {
-          var next = getVideo(idx + 1);
-          if (!next) rebuildVideoFor(idx + 1, false);
+        for (var k = 1; k <= WINDOW_FWD; k++) {
+          var ni = idx + k;
+          if (ni < slides.length) rebuildVideoFor(ni, false, true);
         }
+
+        armWatchdog(idx);
       }
 
+      // ====== ОНБОРДИНГ ======
       if (onboarding) {
         var startY = 0, currentY = 0, dragging = false;
         var THRESHOLD = 70;
@@ -927,21 +1201,65 @@
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onEnd);
 
-        onboarding.querySelectorAll('video').forEach(function(v){
-          var revealed = false;
-          function reveal(){
-            if (revealed) return;
-            revealed = true;
-            v.classList.add('loaded');
+        var onbVids = Array.prototype.slice.call(onboarding.querySelectorAll('video'));
+        var onbIdx = 0;
+        var ONB_BATCH = 3;
+
+        function loadOnbBatch(){
+          if (!onboarding) return;
+          var end = Math.min(onbIdx + ONB_BATCH, onbVids.length);
+          for (; onbIdx < end; onbIdx++) {
+            (function(v){
+              if (!v || v.dataset.started) return;
+              v.dataset.started = '1';
+              var url = v.dataset.src;
+              if (!url) return;
+              v.muted = true;
+              v.setAttribute('muted','');
+              v.setAttribute('playsinline','');
+              v.setAttribute('webkit-playsinline','');
+              v.setAttribute('autoplay','');
+              try { v.setAttribute('preload','auto'); } catch(e){}
+              v.src = url;
+              try { v.load(); } catch(e){}
+              var p = v.play();
+              if (p && p.catch) p.catch(function(){});
+            })(onbVids[onbIdx]);
           }
-          v.addEventListener('loadeddata', reveal);
-          v.addEventListener('canplay', reveal);
-          v.addEventListener('playing', reveal);
-          setTimeout(reveal, 4000);
-          v.play().catch(function(){});
-        });
+          if (onbIdx < onbVids.length) {
+            setTimeout(loadOnbBatch, 500);
+          }
+        }
+        loadOnbBatch();
+
+        var kickAll = function(){
+          if (!onboarding) return;
+          onboarding.querySelectorAll('video').forEach(function(v){
+            if (v.paused) {
+              var p = v.play();
+              if (p && p.catch) p.catch(function(){});
+            }
+          });
+        };
+        onboarding.addEventListener('touchstart', kickAll, {once:true, passive:true});
+        onboarding.addEventListener('click', kickAll, {once:true});
+
+        var langBtns = document.querySelectorAll('[data-lang]');
+        for (var li = 0; li < langBtns.length; li++) {
+          (function(b){
+            b.addEventListener('click', function(e){
+              e.stopPropagation();
+              applyLang(b.getAttribute('data-lang'));
+            });
+            b.addEventListener('touchstart', function(e){ e.stopPropagation(); }, {passive:true});
+            b.addEventListener('touchend', function(e){ e.stopPropagation(); });
+          })(langBtns[li]);
+        }
       }
 
+      applyLang(currentLang);
+
+      // ====== ОСТАЛЬНАЯ ЛОГИКА ======
       var soundBtns = feed.querySelectorAll('[data-sound-btn]');
       var soundEnabled = false;
       var profile = document.getElementById('profile');
@@ -1117,15 +1435,64 @@
       });
       updateIcons();
 
+      // ====== ПОДПИСКА НА УВЕДОМЛЕНИЯ ======
+      var notifyInFlight = false;
+      async function subscribeNotify(){
+        if (notifyInFlight) return;
+        notifyInFlight = true;
+        try {
+          var tgUser = readTgUser();
+          var tgId = tgUser ? String(tgUser.id) : null;
+          if (!tgId) { showToast(t('notify_already')); return; }
+
+          var existing = await api('users', 'select=wants_notify&tg_id=eq.' + encodeURIComponent(tgId) + '&limit=1');
+          if (existing && existing[0] && existing[0].wants_notify === true) {
+            showToast(t('notify_already'));
+            notifyInFlight = false;
+            return;
+          }
+
+          await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
+            method: 'PATCH',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ wants_notify: true })
+          });
+
+          showToast(t('notify_ok'));
+          trackEvent('notify_subscribe', {});
+          if (window.ym) { try { ym(113067752, 'reachGoal', 'notify_subscribe'); } catch(err){} }
+        } catch(e) {
+          console.warn('subscribeNotify error:', e);
+          showToast('—');
+        } finally {
+          notifyInFlight = false;
+        }
+      }
+
+      // ====== ОБРАБОТКА CTA ======
       document.querySelectorAll('[data-cta]').forEach(function(btn){
-        btn.addEventListener('click', function(){
+        btn.addEventListener('click', function(e){
           var slide = btn.closest('.slide');
           var slideId = slide ? slide.dataset.id : null;
+          var isArchive = APP_SETTINGS.mode === 'archive' || APP_SETTINGS.mode === 'teaser';
+
+          if (isArchive) {
+            e.preventDefault();
+            subscribeNotify();
+            return;
+          }
+
           trackEvent('cta_click', { slide_id: slideId });
           if (window.ym) { try { ym(113067752, 'reachGoal', 'cta_click'); } catch(err){} }
         });
       });
 
+      // ====== ЛАЙКИ / ШЕРИНГ / ПРОФИЛЬ / SUPABASE / TRACKING ======
       function refreshLikeUI(){
         slides.forEach(function(slide){
           var id = slide.dataset.id;
@@ -1220,7 +1587,7 @@
         toast.textContent = text;
         toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2000);
+        toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
       }
       function copyToClipboard(text){
         if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
@@ -1242,20 +1609,23 @@
           var slide = btn.closest('.slide');
           var id = slide ? slide.dataset.id : '';
           trackEvent('invite', { slide_id: id });
-          var url = location.origin + location.pathname + '#' + id;
+
+          var url = TG_MINIAPP_URL;
+
           if (window.Telegram && window.Telegram.WebApp) {
-            copyToClipboard(url).then(function(){
-              showToast('Ссылка скопирована');
-              try {
-                var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url);
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
-              } catch(err){}
-            });
+            try {
+              var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(t('share_text'));
+              window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } catch(err){
+              copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); });
+            }
             return;
           }
+
           if (navigator.share) {
-            copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); });
-            navigator.share({ title: 'VETKA', text: 'Пойдём вместе?', url: url }).catch(function(){});
+            navigator.share({ title: 'VETKA', text: t('share_text'), url: url }).catch(function(){
+              copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); });
+            });
           } else {
             copyToClipboard(url).then(function(){ showToast('Ссылка скопирована'); }).catch(function(){ showToast('Не удалось скопировать'); });
           }
@@ -1316,22 +1686,41 @@
 
       var SUPABASE_URL = 'https://rlkjsjgktyltvxnfyski.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsa2pzamdrdHlsdHZ4bmZ5c2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzOTc4NzQsImV4cCI6MjEwNTk3Mzg3NH0.nMcWA6Bo5GtUHDLIqLKqmR0Qa8b39hfKUSSeiVlIgCk';
-      var STORAGE_KEY = 'sb-rlkjsjgktyltvxnfyski-auth-token';
+
+      async function api(path, query){
+        var url = SUPABASE_URL + '/rest/v1/' + path;
+        if (query) url += '?' + query;
+        var r = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+            'Accept': 'application/json'
+          }
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }
+
+      var STORAGE_KEY = EARLY_TG_ID
+        ? 'sb-rlkjsjgktyltvxnfyski-auth-token-' + EARLY_TG_ID
+        : 'sb-rlkjsjgktyltvxnfyski-auth-token';
+
       var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: STORAGE_KEY }
       });
 
       function readTgId(){
-        try {
-          var tg = window.Telegram && window.Telegram.WebApp;
-          if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user.id;
-        } catch(e){}
-        return null;
+        var u = readTgUser();
+        return u ? String(u.id) : null;
       }
       function getAnonId(){
+        var key = EARLY_TG_ID ? 'vetka_anon_id_' + EARLY_TG_ID : 'vetka_anon_id';
         var id = null;
-        try { id = localStorage.getItem('vetka_anon_id'); } catch(e){}
-        if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'anon-' + Date.now() + '-' + Math.random().toString(36).slice(2)); try { localStorage.setItem('vetka_anon_id', id); } catch(e){} }
+        try { id = localStorage.getItem(key); } catch(e){}
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : 'anon-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+          try { localStorage.setItem(key, id); } catch(e){}
+        }
         return id;
       }
 
@@ -1420,12 +1809,24 @@
           var user = await authReady;
           if (!user) return;
           var userId = user.id;
-          var tgId = readTgId();
+
+          var tgUser = readTgUser();
+          var tgId = tgUser ? String(tgUser.id) : null;
           var anonId = getAnonId();
+
+          var profileFields = {};
+          if (tgUser) {
+            profileFields.first_name  = tgUser.first_name  || null;
+            profileFields.last_name   = tgUser.last_name   || null;
+            profileFields.username    = tgUser.username    || null;
+            profileFields.profile_url = buildProfileUrl(tgUser);
+          }
+
           var existing = null;
           if (tgId) { var r1 = await supabaseClient.from('users').select('*').eq('tg_id', tgId).maybeSingle(); existing = r1.data; }
           if (!existing) { var r2 = await supabaseClient.from('users').select('*').eq('anon_id', anonId).maybeSingle(); existing = r2.data; }
           if (!existing) { var r3 = await supabaseClient.from('users').select('*').eq('id', userId).maybeSingle(); existing = r3.data; }
+
           if (existing) {
             var updates = { last_seen: new Date().toISOString() };
             if (action === 'profile_view') updates.profile_views = (existing.profile_views || 0) + 1;
@@ -1433,12 +1834,27 @@
             else if (action === 'invite') updates.invites = (existing.invites || 0) + 1;
             if (tgId && !existing.tg_id) updates.tg_id = tgId;
             if (anonId && !existing.anon_id) updates.anon_id = anonId;
+            if (profileFields.first_name  !== undefined) updates.first_name  = profileFields.first_name;
+            if (profileFields.last_name   !== undefined) updates.last_name   = profileFields.last_name;
+            if (profileFields.username    !== undefined) updates.username    = profileFields.username;
+            if (profileFields.profile_url !== undefined) updates.profile_url = profileFields.profile_url;
             await supabaseClient.from('users').update(updates).eq('id', existing.id);
           } else {
-            var insertData = { id: userId, last_seen: new Date().toISOString(), likes: [], invites: 0, profile_views: action === 'profile_view' ? 1 : 0, follows: action === 'follow' ? (payload.orgName || 'БАЗА') : null };
+            var insertData = {
+              id: userId,
+              last_seen: new Date().toISOString(),
+              likes: [],
+              invites: 0,
+              profile_views: action === 'profile_view' ? 1 : 0,
+              follows: action === 'follow' ? (payload.orgName || 'БАЗА') : null
+            };
             if (action === 'invite') insertData.invites = 1;
             if (tgId) insertData.tg_id = tgId;
             if (anonId) insertData.anon_id = anonId;
+            if (profileFields.first_name)  insertData.first_name  = profileFields.first_name;
+            if (profileFields.last_name)   insertData.last_name   = profileFields.last_name;
+            if (profileFields.username)    insertData.username    = profileFields.username;
+            if (profileFields.profile_url) insertData.profile_url = profileFields.profile_url;
             await supabaseClient.from('users').insert([insertData]);
           }
         } catch(e){ console.warn('Track error:', e); }
@@ -1452,6 +1868,16 @@
         setTimeout(function(){ trackUser('visit'); }, 15000);
         loadLikesFromSupabase();
       });
+
+      loadAppSettings();
+      loadSlidesConfig();
+
+      (function eagerPreload(){
+        var n = Math.min(3, slides.length);
+        for (var i = 0; i < n; i++) {
+          if (!getVideo(i)) rebuildVideoFor(i, false, true);
+        }
+      })();
 
       layoutReels();
       feed.classList.add('visible');
@@ -1485,4 +1911,4 @@
   </script>
 
 </body>
-</html>
+   </html>

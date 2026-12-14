@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07070a">
 <meta name="color-scheme" content="dark">
-<title>VETKA — лента события</title>
+<title>VETKA — пример ленты с прогревом</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,7 @@
       rgba(0,0,0,.92) 100%);
   }
 
-  /* Верхний угол: живой счётчик смотрящих */
+  /* ===== ВЕРХНИЙ УГОЛ: счётчик смотрят ===== */
   .live-pill{
     position:absolute;top:calc(16px + env(safe-area-inset-top,0px));
     left:16px;z-index:10;
@@ -71,7 +71,7 @@
   }
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.75);}}
 
-  /* Правый верх: маленькая иконка билета */
+  /* ===== ПРАВЫЙ УГОЛ: маленькая иконка CTA ===== */
   .mini-cta{
     position:absolute;top:calc(16px + env(safe-area-inset-top,0px));
     right:16px;z-index:10;
@@ -81,11 +81,12 @@
     text-decoration:none;cursor:pointer;
     box-shadow:0 0 24px rgba(205,255,74,.55);
     transition:transform .12s ease;
+    pointer-events:auto;
   }
   .mini-cta:active{transform:scale(.92);}
   .mini-cta svg{width:18px;height:18px;}
 
-  /* Нижний блок */
+  /* ===== НИЖНИЙ БЛОК ===== */
   .bottom{
     position:absolute;left:0;right:0;
     bottom:calc(24px + env(safe-area-inset-bottom,0px));
@@ -94,14 +95,42 @@
   }
   .bottom > *{pointer-events:auto;}
 
+  .org-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:4px 12px 4px 4px;border-radius:100px;
+    background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    cursor:pointer;align-self:flex-start;
+    transition:transform .15s ease;
+  }
+  .org-badge:active{transform:scale(.97);}
+  .org-avatar{
+    width:22px;height:22px;border-radius:50%;padding:1.5px;
+    background:linear-gradient(135deg,#CDFF4A 0%,#7a6cff 100%);flex:none;
+  }
+  .org-avatar .inner{
+    width:100%;height:100%;border-radius:50%;background:#07070a;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Unbounded',sans-serif;font-weight:600;
+    font-size:10px;color:#CDFF4A;
+  }
+  .org-name{font-size:11px;font-weight:600;color:#fff;line-height:1.1;padding-right:2px;}
+
   .title{
     font-family:'Unbounded',sans-serif;font-weight:500;
     font-size:clamp(18px,5.4vw,22px);line-height:1.1;
     letter-spacing:-.02em;color:#fff;
     text-shadow:0 2px 12px rgba(0,0,0,.6);
   }
+  .meta{
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+    font-size:11.5px;font-weight:500;color:rgba(255,255,255,.85);
+  }
+  .meta .item{display:inline-flex;align-items:center;gap:5px;}
+  .meta i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.35);}
+  .meta .price{color:#CDFF4A;font-weight:600;}
 
-  /* Продающая карточка */
+  /* ===== ПРОДАЮЩИЙ БЛОК (только на «горячих» слайдах) ===== */
   .seller{
     display:flex;flex-direction:column;gap:9px;
     padding:14px 16px;border-radius:20px;
@@ -113,7 +142,9 @@
   .seller-top{
     display:flex;align-items:center;justify-content:space-between;gap:12px;
   }
-  .event-date{display:flex;flex-direction:column;line-height:1;}
+  .event-date{
+    display:flex;flex-direction:column;line-height:1;
+  }
   .event-date .d{
     font-family:'Unbounded',sans-serif;font-weight:600;
     font-size:26px;letter-spacing:-.03em;color:#fff;
@@ -126,8 +157,12 @@
     display:flex;flex-direction:column;align-items:flex-end;gap:4px;
     text-align:right;
   }
-  .event-info .time{font-size:13px;font-weight:600;color:#fff;}
-  .event-info .place{font-size:11px;font-weight:500;color:rgba(255,255,255,.55);}
+  .event-info .time{
+    font-size:13px;font-weight:600;color:#fff;
+  }
+  .event-info .place{
+    font-size:11px;font-weight:500;color:rgba(255,255,255,.55);
+  }
 
   .countdown{
     display:flex;align-items:center;justify-content:center;gap:10px;
@@ -141,7 +176,9 @@
     font-size:16px;color:#CDFF4A;letter-spacing:-.02em;
     min-width:22px;display:inline-block;text-align:center;
   }
-  .countdown span{display:flex;align-items:center;gap:4px;}
+  .countdown span{
+    display:flex;align-items:center;gap:4px;
+  }
 
   .cta{
     display:flex;align-items:center;justify-content:center;gap:8px;
@@ -151,6 +188,7 @@
     cursor:pointer;text-decoration:none;
     box-shadow:0 0 28px rgba(205,255,74,.4);
     transition:transform .12s ease;
+    position:relative;
   }
   .cta:active{transform:scale(.98);}
   .cta svg{width:16px;height:16px;flex:none;}
@@ -170,7 +208,9 @@
 
 <div class="feed" id="feed">
 
-  <!-- 1 · АТМОСФЕРА -->
+  <!-- ============================================================
+       СЛАЙД 1 · АТМОСФЕРА — без CTA
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122923_082-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -179,10 +219,16 @@
     <div class="live-pill"><span class="dot"></span>84 смотрят прямо сейчас</div>
     <div class="bottom">
       <div class="title">Так это выглядит изнутри</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
     </div>
   </div>
 
-  <!-- 2 · АТМОСФЕРА -->
+  <!-- ============================================================
+       СЛАЙД 2 · АТМОСФЕРА — без CTA
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122929_597-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -190,10 +236,16 @@
     <div class="veil"></div>
     <div class="bottom">
       <div class="title">Каждый вечер — новое</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
     </div>
   </div>
 
-  <!-- 3 · МЕСТО + мини-Cta -->
+  <!-- ============================================================
+       СЛАЙД 3 · МЕСТО — маленькая иконка CTA
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_130607_095-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -207,10 +259,16 @@
     </a>
     <div class="bottom">
       <div class="title">Зал, где всё происходит</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
     </div>
   </div>
 
-  <!-- 4 · МЕСТО + мини-Cta -->
+  <!-- ============================================================
+       СЛАЙД 4 · МЕСТО — маленькая иконка CTA
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122923_082-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -224,16 +282,26 @@
     </a>
     <div class="bottom">
       <div class="title">Тут будет твой вечер</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
     </div>
   </div>
 
-  <!-- 5 · ПРОМО СОБЫТИЯ — полная карточка -->
+  <!-- ============================================================
+       СЛАЙД 5 · ПРОМО СОБЫТИЯ — полная продающая карточка
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122929_597-compressed.mp4" loop playsinline preload="auto" muted></video>
     </div>
     <div class="veil"></div>
     <div class="bottom">
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
       <div class="seller">
         <div class="seller-top">
           <div class="event-date">
@@ -262,13 +330,19 @@
     </div>
   </div>
 
-  <!-- 6 · НАПОМИНАЛКА — полная карточка -->
+  <!-- ============================================================
+       СЛАЙД 6 · НАПОМИНАЛКА — полная продающая карточка
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_130607_095-compressed.mp4" loop playsinline preload="auto" muted></video>
     </div>
     <div class="veil"></div>
     <div class="bottom">
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
       <div class="seller">
         <div class="seller-top">
           <div class="event-date">
@@ -292,7 +366,9 @@
     </div>
   </div>
 
-  <!-- 7 · АТМОСФЕРА + продажа -->
+  <!-- ============================================================
+       СЛАЙД 7 · АТМОСФЕРА С ПРОДАЖЕЙ
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122923_082-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -300,6 +376,10 @@
     <div class="veil"></div>
     <div class="bottom">
       <div class="title">В прошлый раз было так</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
       <a href="ССЫЛКА_НА_ОПЛАТУ" target="_blank" class="cta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/>
@@ -310,7 +390,9 @@
     </div>
   </div>
 
-  <!-- 8 · ФИНАЛ -->
+  <!-- ============================================================
+       СЛАЙД 8 · ФИНАЛЬНЫЙ ПРИЗЫВ
+       ============================================================ -->
   <div class="slide">
     <div class="video">
       <video src="https://storage.yandexcloud.net/vetkaevets/VID_20260930_122929_597-compressed.mp4" loop playsinline preload="auto" muted></video>
@@ -318,6 +400,10 @@
     <div class="veil"></div>
     <div class="bottom">
       <div class="title">Осталось мало мест.<br>Успей до пятницы.</div>
+      <button class="org-badge">
+        <div class="org-avatar"><div class="inner">Б</div></div>
+        <div class="org-name">антресоль&перец</div>
+      </button>
       <div class="countdown" data-countdown="2026-10-05T20:00:00">
         <span>до начала <b data-cd-d>--</b> д</span>
         <span><b data-cd-h>--</b> ч</span>
@@ -340,9 +426,9 @@
 (function(){
   var feed = document.getElementById('feed');
   var slides = Array.prototype.slice.call(feed.querySelectorAll('.slide'));
-  var videos = feed.querySelectorAll('video');
 
-  // Играем только активный слайд
+  // ===== Играем только активный слайд =====
+  var videos = feed.querySelectorAll('video');
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       if (e.isIntersecting && e.intersectionRatio > 0.55) {
@@ -360,7 +446,7 @@
   }, { root: feed, threshold: [0, 0.55, 0.9] });
   slides.forEach(function(s){ io.observe(s); });
 
-  // Обратный отсчёт
+  // ===== Обратный отсчёт =====
   var countdowns = document.querySelectorAll('[data-countdown]');
   function updateCountdowns(){
     var now = new Date();
@@ -383,7 +469,7 @@
   updateCountdowns();
   setInterval(updateCountdowns, 30000);
 
-  // Стартуем первый слайд
+  // ===== Стартуем первый слайд =====
   var first = feed.querySelector('video');
   if (first) { first.muted = true; first.play().catch(function(){}); }
 })();

@@ -140,7 +140,6 @@
   .empty-state .retry-btn{margin-top:22px;padding:12px 28px;border-radius:100px;background:#CDFF4A;color:#07070a;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(205,255,74,.35);transition:transform .12s ease;}
   .empty-state .retry-btn:active{transform:scale(.96);}
 
-  /* ===== BONUS MODAL ===== */
   .bonus-modal{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease, visibility 0s linear .25s;}
   .bonus-modal.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease, visibility 0s linear 0s;}
   .bonus-card{width:100%;max-width:380px;background:linear-gradient(160deg,#14141c 0%,#0a0a12 100%);border:1px solid rgba(205,255,74,.25);border-radius:24px;padding:32px 22px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(205,255,74,.08);transform:translateY(20px) scale(.95);transition:transform .3s cubic-bezier(.32,.72,.24,1);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;}
@@ -514,7 +513,6 @@
         return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       }
 
-      // ===== LOAD (с embed bonuses + fallback) =====
       async function loadAllEvents(){
         try {
           return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
@@ -537,7 +535,6 @@
         return null;
       }
 
-      // ===== CLIENT FLOW =====
       function parseStartParam(){
         var sp = getStartParam();
         if (!sp) return { type: null, value: null };
@@ -694,7 +691,6 @@
         });
       }
 
-      // ===== BONUS API =====
       async function activateBonus(reelId, bonusId){
         try {
           var user = await authReady; if (!user) return { error: 'no_auth' };
@@ -718,7 +714,6 @@
         } catch(e) { console.warn('activateBonus error:', e); return { error: 'exception' }; }
       }
 
-      // ===== BONUS MODAL =====
       var bonusModal = document.getElementById('bonusModal');
       var bonusContent = document.getElementById('bonusContent');
       var bonusClose = document.getElementById('bonusClose');
@@ -998,7 +993,6 @@
         }, 600);
       }
 
-      // ===== ОНБОРДИНГ =====
       var onbFirstLeft = false;
       var onbFirstRight = false;
       var onbMosaicShown = false;
@@ -1355,13 +1349,11 @@
             };
             var state = ctaState(reel);
 
-            // BONUS — открываем модалку
             if (state === 'bonus') {
               openBonusModal(reel);
               return;
             }
 
-            // BUY — открываем ссылку
             if (state === 'buy') {
               trackEvent('go_click', { slide_id: reelId, has_url: true });
               if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
@@ -1375,7 +1367,6 @@
               return;
             }
 
-            // FOLLOW — подписка/отписка
             var isSub = btn.dataset.subscribed === '1';
             btn.dataset.inflight = '1';
 
@@ -1442,7 +1433,10 @@
           entries.forEach(function(e){
             if (e.isIntersecting && e.intersectionRatio > 0.5) {
               var slideId = e.target.dataset.id;
-              if (slideId && !trackedSlideViews[slideId]) { trackedSlideViews[slideId] = true; trackEvent('slide_view', { slide_id: slideId }); }
+              if (slideId && !trackedSlideViews[slideId]) {
+                trackedSlideViews[slideId] = true;
+                trackEvent('slide_view', { slide_id: slideId });
+              }
             }
           });
         }, { root: feed, threshold: [0, 0.55, 0.9] });
@@ -1493,11 +1487,101 @@
       var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: STORAGE_KEY } });
 
       function readTgId(){ var u = readTgUser(); return u ? String(u.id) : null; }
+
       function getAnonId(){
         var key = EARLY_TG_ID ? 'vetka_anon_id_' + EARLY_TG_ID : 'vetka_anon_id';
         var id = null; try { id = localStorage.getItem(key); } catch(e){}
         if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'anon-' + Date.now()); try { localStorage.setItem(key, id); } catch(e){} }
         return id;
+      }
+
+      /* ============================================================
+         SYNC USER → таблица users
+         Записывает/обновляет юзера при каждом заходе в мини-апп.
+         ============================================================ */
+      async function syncUser(authUser){
+        try {
+          console.log('[syncUser] start', {
+            hasAuthUser: !!(authUser && authUser.id),
+            authUserId: authUser ? authUser.id : null
+          });
+
+          if (!authUser || !authUser.id) {
+            console.warn('[syncUser] нет authUser — выходим');
+            return;
+          }
+
+          var tg = readTgUser();
+          if (!tg || !tg.id) {
+            console.warn('[syncUser] Telegram-юзер ещё не готов — выходим');
+            return;
+          }
+
+          var tgId = String(tg.id);
+          var anonId = getAnonId();
+          var profileUrl = tg.username
+            ? 'https://t.me/' + tg.username
+            : 'tg://user?id=' + tgId;
+          var now = new Date().toISOString();
+
+          var payload = {
+            tg_id:       tgId,
+            anon_id:     anonId,
+            first_name:  tg.first_name || null,
+            last_name:   tg.last_name  || null,
+            username:    tg.username   || null,
+            profile_url: profileUrl,
+            last_seen:   now
+          };
+
+          console.log('[syncUser] payload:', payload);
+
+          var check = await supabaseClient
+            .from('users')
+            .select('id')
+            .eq('tg_id', tgId)
+            .limit(1);
+
+          if (check.error) {
+            console.error('[syncUser] ошибка SELECT:', check.error);
+            return;
+          }
+
+          console.log('[syncUser] существующих строк:', check.data ? check.data.length : 0);
+
+          if (check.data && check.data.length > 0) {
+            var upd = await supabaseClient
+              .from('users')
+              .update(payload)
+              .eq('tg_id', tgId);
+
+            if (upd.error) {
+              console.error('[syncUser] ошибка UPDATE:', upd.error);
+            } else {
+              console.log('[syncUser] ОБНОВЛЁН tg_id=' + tgId);
+            }
+          } else {
+            var insPayload = Object.assign({}, payload, {
+              id: authUser.id,
+              created_at: now
+            });
+            console.log('[syncUser] пробуем INSERT:', insPayload);
+
+            var ins = await supabaseClient.from('users').insert(insPayload);
+
+            if (ins.error) {
+              console.error('[syncUser] ошибка INSERT:', ins.error);
+              console.error('[syncUser] детали ошибки —', JSON.stringify(ins.error));
+              if (ins.error.message && ins.error.message.indexOf('null value') !== -1) {
+                console.error('[syncUser] ⚠️ Возможно, в таблице есть NOT NULL столбцы без default — добавь их в payload');
+              }
+            } else {
+              console.log('[syncUser] ✅ СОЗДАН tg_id=' + tgId);
+            }
+          }
+        } catch(e){
+          console.error('[syncUser] ИСКЛЮЧЕНИЕ:', e);
+        }
       }
 
       var authReady = (async function(){
@@ -1540,7 +1624,10 @@
       }
 
       function scheduleFlush(){ if (flushTimer) return; flushTimer = setTimeout(function(){ flushTimer = null; flushEvents(); }, 1500); }
+
       function trackEvent(type, data){
+        // Не пишем slide_view без tg_id — это мусор
+        if (type === 'slide_view' && !readTgId()) return;
         pendingEvents.push({ type: type, data: data || {} });
         if (readTgId()) scheduleFlush();
         else if (window.Telegram && window.Telegram.WebApp) startTgIdWatch();
@@ -1566,9 +1653,45 @@
 
       retryBtn.addEventListener('click', function(){ location.reload(); });
 
+      /* ============================================================
+         AUTH READY → syncUser + track visit (с retry для Telegram user)
+         ============================================================ */
       authReady.then(function(u){
-        if (!u) return;
-        trackEvent('visit', { referrer: document.referrer || null, ua: navigator.userAgent });
+        if (!u) {
+          console.warn('[init] authReady вернул null — syncUser пропущен');
+          return;
+        }
+
+        // Первая попытка syncUser — сразу
+        syncUser(u);
+
+        // Если Telegram-юзер ещё не появился — повторяем каждые 200мс до 6 сек
+        if (!readTgUser()) {
+          console.log('[init] Telegram-юзер не готов, запускаем повторные попытки');
+          var tries = 0;
+          var iv = setInterval(function(){
+            tries++;
+            if (readTgUser()) {
+              clearInterval(iv);
+              console.log('[init] Telegram-юзер появился со ' + tries + '-й попытки');
+              syncUser(u);
+            } else if (tries >= 30) {
+              clearInterval(iv);
+              console.error('[init] Telegram-юзер так и не появился за 6 сек');
+            }
+          }, 200);
+        }
+
+        // trackEvent visit — с start_param, чтобы знать откуда пришёл
+        var parsed = parseStartParam();
+        var startParam = getStartParam();
+        trackEvent('visit', {
+          referrer: document.referrer || null,
+          ua: navigator.userAgent,
+          start_param: startParam || null,
+          start_type: parsed ? parsed.type : null,
+          start_value: parsed ? parsed.value : null
+        });
       });
 
       async function initApp(retryCount){
@@ -1576,7 +1699,6 @@
         try {
           var parsed = parseStartParam();
 
-          // ===== Клиентский поток: только рилсы этого клиента, без онбординга =====
           if (parsed.type === 'client') {
             var client = await loadClientBySlug(parsed.value);
             if (client) {
@@ -1602,10 +1724,8 @@
               loadMyActivations().then(function(){ refreshSubscriptionUI(); });
               return;
             }
-            // клиент не найден — падаем в общий поток
           }
 
-          // ===== Диплинк на конкретный рилс =====
           if (parsed.type === 'reel' && parsed.value) {
             var reel = await loadReelById(parsed.value);
             if (reel) {
@@ -1629,7 +1749,6 @@
             }
           }
 
-          // ===== Общий поток =====
           var events = await loadAllEvents();
           if (!events) events = [];
           allEventReels = events;

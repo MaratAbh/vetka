@@ -640,7 +640,87 @@
         }
       }
 
+      /* ============================================================
+         === CloudStorage helpers (переживает смену устройства) ===
+         ============================================================ */
+      function tgCloud(){
+        try {
+          return window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage;
+        } catch(e){ return null; }
+      }
+      function cloudGet(key){
+        return new Promise(function(resolve){
+          var cs = tgCloud();
+          if (!cs) { resolve(null); return; }
+          try {
+            cs.getItem(key, function(err, value){
+              if (err) { resolve(null); return; }
+              resolve(value || null);
+            });
+          } catch(e){ resolve(null); }
+        });
+      }
+      function cloudSet(key, value){
+        return new Promise(function(resolve){
+          var cs = tgCloud();
+          if (!cs) { resolve(false); return; }
+          try {
+            cs.setItem(key, value, function(err, ok){ resolve(!err); });
+          } catch(e){ resolve(false); }
+        });
+      }
+
+      var SUBS_KEY = 'vetka_subs_v1';
+
+      function getLocalSubs(){
+        try { return JSON.parse(localStorage.getItem(SUBS_KEY) || '[]'); } catch(e){ return []; }
+      }
+      function setLocalSubs(arr){
+        try { localStorage.setItem(SUBS_KEY, JSON.stringify(arr)); } catch(e){}
+      }
+      function addToLocal(reelId, vibeTitle, place){
+        var subs = getLocalSubs();
+        if (subs.some(function(s){ return s.reel_id === reelId; })) return;
+        subs.push({ reel_id: reelId, vibe_title: vibeTitle || null, place: place || null, ts: Date.now() });
+        setLocalSubs(subs);
+      }
+      function removeFromLocal(reelId){
+        var subs = getLocalSubs().filter(function(s){ return s.reel_id !== reelId; });
+        setLocalSubs(subs);
+      }
+
       async function loadMySubscriptions(){
+        // 1. localStorage — мгновенно
+        try {
+          getLocalSubs().forEach(function(s){
+            if (s && s.reel_id) mySubscribed[s.reel_id] = true;
+          });
+        } catch(e){}
+
+        // 2. CloudStorage — с других устройств
+        try {
+          var cloudSubsRaw = await cloudGet(SUBS_KEY);
+          if (cloudSubsRaw) {
+            var cloudSubs = JSON.parse(cloudSubsRaw);
+            if (Array.isArray(cloudSubs)) {
+              cloudSubs.forEach(function(s){
+                if (s && s.reel_id) mySubscribed[s.reel_id] = true;
+              });
+              var merged = getLocalSubs();
+              var existing = {};
+              merged.forEach(function(s){ existing[s.reel_id] = true; });
+              cloudSubs.forEach(function(s){
+                if (s && s.reel_id && !existing[s.reel_id]) {
+                  merged.push(s);
+                  existing[s.reel_id] = true;
+                }
+              });
+              setLocalSubs(merged);
+            }
+          }
+        } catch(e){ console.warn('loadMySubscriptions cloud error:', e); }
+
+        // 3. Supabase — если разблокирован
         try {
           var user = await authReady; if (!user) return;
           var res = await supabaseClient.from('subscriptions').select('reel_id').eq('user_id', user.id);
@@ -649,8 +729,8 @@
               if (r && r.reel_id) mySubscribed[r.reel_id] = true;
             });
           }
-        } catch(e) {
-          console.warn('loadMySubscriptions error:', e);
+        } catch(e){
+          console.warn('loadMySubscriptions supabase error:', e);
         }
       }
 
@@ -733,7 +813,6 @@
       function goBtnHtml(reel){
         var state = ctaState(reel);
         if (state === 'hidden') return '';
-        if (HARDCODED_MODE && state !== 'buy') return '';
         var isBonus = state === 'bonus';
         var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
         var cls = activated ? 'go-btn subscribed' : 'go-btn';
@@ -1014,10 +1093,7 @@
         return v;
       }
 
-      /* ============================================================
-         === ФИКС: iOS-лимит на количество активных <video> ===
-         Выгружаем видео, которые далеко от текущего слайда.
-         ============================================================ */
+      /* === Фикс iOS-лимита на количество активных <video> === */
       function unloadVideo(idx){
         if (idx < 0 || idx >= slides.length) return;
         var container = slides[idx].querySelector('.video');
@@ -1033,24 +1109,21 @@
       function setActiveSlide(idx){
         if (!slides.length) return;
 
-        var KEEP_BACK = 1;   // сколько позади оставляем загруженным
-        var KEEP_FWD  = 1;   // сколько впереди (для префетча)
+        var KEEP_BACK = 1;
+        var KEEP_FWD  = 1;
 
-        // 1. Выгружаем всё, что вне окна [idx-KEEP_BACK, idx+KEEP_FWD]
         for (var i = 0; i < slides.length; i++) {
           if (i < idx - KEEP_BACK || i > idx + KEEP_FWD) {
             unloadVideo(i);
           }
         }
 
-        // 2. Пауза на всех остальных
         for (var j = 0; j < slides.length; j++) {
           var v0 = getVideo(j); if (!v0) continue;
           try { v0.muted = true; } catch(e){}
           if (j !== idx) { try { v0.pause(); } catch(e){} try { v0.currentTime = 0; } catch(e){} }
         }
 
-        // 3. Текущий — создаём/запускаем
         var cur = getVideo(idx);
         if (!cur) { rebuildVideoFor(idx, false, false); cur = getVideo(idx); }
         if (cur) {
@@ -1060,7 +1133,6 @@
           var p = cur.play();
           if (p && p.then) {
             p.then(unmute).catch(function(){
-              // Если iOS не дал play с первого раза — пробуем ещё раз через 300мс
               setTimeout(function(){
                 try {
                   var pp = cur.play();
@@ -1074,7 +1146,6 @@
           }
         }
 
-        // 4. Префетч следующего
         for (var k = 1; k <= KEEP_FWD; k++) {
           var ni = idx + k;
           if (ni < slides.length) rebuildVideoFor(ni, false, true);
@@ -1434,65 +1505,142 @@
         });
       }
 
+      /* ===== Подписки: localStorage + CloudStorage + Supabase ===== */
       async function subscribeToReel(reelId, vibeTitle, place){
+        if (!reelId) return false;
+
+        addToLocal(reelId, vibeTitle, place);
+
         try {
-          var user = await authReady; if (!user) return false;
+          await cloudSet(SUBS_KEY, JSON.stringify(getLocalSubs()));
+        } catch(e){ console.warn('cloudSet error:', e); }
+
+        try {
+          var user = await authReady;
           var tgUser = readTgUser();
           var tgId = tgUser ? String(tgUser.id) : null;
-          if (!tgId) return false;
-          if (!reelId) return false;
 
-          await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
-            method: 'PATCH',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify({ wants_notify: true })
-          });
+          if (user && tgId) {
+            await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
+              method: 'PATCH',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+              },
+              body: JSON.stringify({ wants_notify: true })
+            });
 
-          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=ignore-duplicates,return=minimal'
-            },
-            body: JSON.stringify([{
-              user_id: user.id,
-              tg_id: tgId,
-              reel_id: reelId,
-              vibe_title: vibeTitle || null,
-              place: place || null
-            }])
-          });
-          return r.ok;
-        } catch(e) {
-          console.warn('subscribeToReel error:', e);
-          return false;
+            await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=ignore-duplicates,return=minimal'
+              },
+              body: JSON.stringify([{
+                user_id: user.id,
+                tg_id: tgId,
+                reel_id: reelId,
+                vibe_title: vibeTitle || null,
+                place: place || null
+              }])
+            });
+          }
+        } catch(e){
+          console.warn('subscribeToReel supabase failed:', e);
         }
+
+        return true;
       }
 
       async function unsubscribeFromReel(reelId){
-        try {
-          var user = await authReady; if (!user) return false;
-          if (!reelId) return false;
+        if (!reelId) return false;
 
-          var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?user_id=eq.' + encodeURIComponent(user.id) + '&reel_id=eq.' + encodeURIComponent(reelId), {
-            method: 'DELETE',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-              'Prefer': 'return=minimal'
+        removeFromLocal(reelId);
+
+        try {
+          await cloudSet(SUBS_KEY, JSON.stringify(getLocalSubs()));
+        } catch(e){ console.warn('cloudSet error:', e); }
+
+        try {
+          var user = await authReady;
+          if (user) {
+            await fetch(SUPABASE_URL + '/rest/v1/subscriptions?user_id=eq.' + encodeURIComponent(user.id) + '&reel_id=eq.' + encodeURIComponent(reelId), {
+              method: 'DELETE',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Prefer': 'return=minimal'
+              }
+            });
+          }
+        } catch(e){
+          console.warn('unsubscribeFromReel supabase failed:', e);
+        }
+
+        return true;
+      }
+
+      async function syncLocalSubs(){
+        var subs = getLocalSubs();
+
+        try {
+          var cloudSubsRaw = await cloudGet(SUBS_KEY);
+          if (cloudSubsRaw) {
+            var cloudSubs = JSON.parse(cloudSubsRaw);
+            if (Array.isArray(cloudSubs)) {
+              var existing = {};
+              subs.forEach(function(s){ existing[s.reel_id] = true; });
+              cloudSubs.forEach(function(s){
+                if (s && s.reel_id && !existing[s.reel_id]) {
+                  subs.push(s);
+                  existing[s.reel_id] = true;
+                }
+              });
+              setLocalSubs(subs);
             }
-          });
-          return r.ok;
-        } catch(e) {
-          console.warn('unsubscribeFromReel error:', e);
-          return false;
+          }
+        } catch(e){}
+
+        if (!subs.length) return;
+
+        try {
+          var user = await authReady;
+          if (!user) return;
+          var tgId = readTgId();
+          if (!tgId) return;
+
+          var remaining = [];
+          for (var i = 0; i < subs.length; i++) {
+            var s = subs[i];
+            try {
+              var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
+                method: 'POST',
+                headers: {
+                  'apikey': SUPABASE_ANON_KEY,
+                  'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                  'Content-Type': 'application/json',
+                  'Prefer': 'resolution=ignore-duplicates,return=minimal'
+                },
+                body: JSON.stringify([{
+                  user_id: user.id,
+                  tg_id: tgId,
+                  reel_id: s.reel_id,
+                  vibe_title: s.vibe_title || null,
+                  place: s.place || null
+                }])
+              });
+              if (!r.ok) remaining.push(s);
+            } catch(e){
+              remaining.push(s);
+            }
+          }
+          setLocalSubs(remaining);
+        } catch(e){
+          console.warn('syncLocalSubs error:', e);
         }
       }
 
@@ -1732,6 +1880,7 @@
       authReady.then(function(u){
         if (!u) return;
         trackEvent('visit', { referrer: document.referrer || null, ua: navigator.userAgent });
+        syncLocalSubs();
       });
 
       async function initApp(retryCount){

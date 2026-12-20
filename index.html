@@ -376,8 +376,6 @@
          === HARDCODED ===
          Временно: рилсы берутся не из Supabase, а из этого массива.
          Видео лежат в Yandex Object Storage.
-         Как только Supabase разблокируется (после сброса квоты) —
-         можно либо оставить так, либо вернуть загрузку из БД.
          ============================================================ */
       var HARDCODED_MODE = true;
       var HARDCODED_REELS = [
@@ -735,8 +733,6 @@
       function goBtnHtml(reel){
         var state = ctaState(reel);
         if (state === 'hidden') return '';
-        /* === HARDCODED === Пока Supabase заблокирован — скрываем follow/bonus-кнопки,
-           чтобы не было ложных ошибок «Не получилось». Кнопка «Купить билет» (buy) остаётся. */
         if (HARDCODED_MODE && state !== 'buy') return '';
         var isBonus = state === 'bonus';
         var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
@@ -1004,8 +1000,9 @@
           return old;
         }
         var v = document.createElement('video');
-        v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('loop',''); v.setAttribute('preload','auto');
-        v.muted = true; v.src = url; v.dataset.src = url; container.appendChild(v);
+        v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('loop',''); v.setAttribute('preload','auto'); v.setAttribute('muted','');
+        v.muted = true; v.volume = 0;
+        v.src = url; v.dataset.src = url; container.appendChild(v);
         if (autoplay) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
         else if (prime) {
           try {
@@ -1016,24 +1013,72 @@
         }
         return v;
       }
+
+      /* ============================================================
+         === ФИКС: iOS-лимит на количество активных <video> ===
+         Выгружаем видео, которые далеко от текущего слайда.
+         ============================================================ */
+      function unloadVideo(idx){
+        if (idx < 0 || idx >= slides.length) return;
+        var container = slides[idx].querySelector('.video');
+        if (!container) return;
+        var v = container.querySelector('video');
+        if (!v) return;
+        try { v.muted = true; } catch(e){}
+        try { v.pause(); } catch(e){}
+        try { v.removeAttribute('src'); v.load(); } catch(e){}
+        try { if (v.parentNode) v.parentNode.removeChild(v); } catch(e){}
+      }
+
       function setActiveSlide(idx){
         if (!slides.length) return;
+
+        var KEEP_BACK = 1;   // сколько позади оставляем загруженным
+        var KEEP_FWD  = 1;   // сколько впереди (для префетча)
+
+        // 1. Выгружаем всё, что вне окна [idx-KEEP_BACK, idx+KEEP_FWD]
         for (var i = 0; i < slides.length; i++) {
-          var v0 = getVideo(i); if (!v0) continue;
-          try { v0.muted = true; } catch(e){}
-          if (i !== idx) { try { v0.pause(); } catch(e){} try { v0.currentTime = 0; } catch(e){} }
+          if (i < idx - KEEP_BACK || i > idx + KEEP_FWD) {
+            unloadVideo(i);
+          }
         }
+
+        // 2. Пауза на всех остальных
+        for (var j = 0; j < slides.length; j++) {
+          var v0 = getVideo(j); if (!v0) continue;
+          try { v0.muted = true; } catch(e){}
+          if (j !== idx) { try { v0.pause(); } catch(e){} try { v0.currentTime = 0; } catch(e){} }
+        }
+
+        // 3. Текущий — создаём/запускаем
         var cur = getVideo(idx);
         if (!cur) { rebuildVideoFor(idx, false, false); cur = getVideo(idx); }
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
-          var p = cur.play();
           var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
-          if (p && p.then) p.then(unmute).catch(function(){});
-          else requestAnimationFrame(unmute);
+          var p = cur.play();
+          if (p && p.then) {
+            p.then(unmute).catch(function(){
+              // Если iOS не дал play с первого раза — пробуем ещё раз через 300мс
+              setTimeout(function(){
+                try {
+                  var pp = cur.play();
+                  if (pp && pp.then) pp.then(unmute).catch(function(){});
+                  else requestAnimationFrame(unmute);
+                } catch(e){}
+              }, 300);
+            });
+          } else {
+            requestAnimationFrame(unmute);
+          }
         }
-        for (var k = 1; k <= WINDOW_FWD; k++) { var ni = idx + k; if (ni < slides.length) rebuildVideoFor(ni, false, true); }
+
+        // 4. Префетч следующего
+        for (var k = 1; k <= KEEP_FWD; k++) {
+          var ni = idx + k;
+          if (ni < slides.length) rebuildVideoFor(ni, false, true);
+        }
       }
 
       function layoutReels(){
@@ -1220,7 +1265,6 @@
           dismissOnboarding();
         });
 
-        /* === HARDCODED === Онбординг берёт видео из HARDCODED_REELS, не из Supabase */
         (function loadOnbFromHardcoded(){
           if (HARDCODED_MODE && HARDCODED_REELS.length > 0) {
             try {
@@ -1264,7 +1308,6 @@
             return;
           }
 
-          /* fallback — старая логика через Supabase */
           (function loadOnbFromSupabase(attempt){
             attempt = attempt || 1;
             api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
@@ -1694,8 +1737,6 @@
       async function initApp(retryCount){
         retryCount = retryCount || 0;
         try {
-          /* === HARDCODED === Если включён режим с зашитыми рилсами — сразу показываем их.
-             Никаких запросов к Supabase (там сейчас 402). */
           if (HARDCODED_MODE && HARDCODED_REELS.length > 0) {
             allEventReels = HARDCODED_REELS;
             renderList(HARDCODED_REELS);

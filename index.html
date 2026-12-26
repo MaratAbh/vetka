@@ -374,14 +374,17 @@
 
       /* ============================================================
          === HARDCODED ===
-         Временно: рилсы берутся не из Supabase, а из этого массива.
-         Видео лежат в Yandex Object Storage.
+         Рилсы берутся из таблицы reels в Supabase (видео лежат в
+         Yandex Object Storage, в таблице хранится только ссылка).
+         Массив ниже — запасной: показывается, только если таблица
+         недоступна или пуста. HARDCODED_MODE = true включает его
+         принудительно (как раньше).
          ============================================================ */
-      var HARDCODED_MODE = true;
+      var HARDCODED_MODE = false;
       var HARDCODED_REELS = [
         {
           id: '2324e598-b22f-47c4-99a6-f2edc221b450',
-          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261130193706.mp4',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261130193706_v2.mp4',
           vibe_title: 'Любим кофе',
           vibe_subtitle: 'Вся жизнь заведения в одном потоке: события, гости и лучшие моменты',
           place: 'просп. Просвещения, 43',
@@ -394,10 +397,10 @@
           sort_order: 1
         },
         {
-          id: '577112b4-2a3f-4fc2-9b58-56a9edb1d651',
-          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207151821.mp4',
-          vibe_title: 'Новые знакомства',
-          vibe_subtitle: 'Уникальный вайб и люди, с которыми тебе по душе',
+          id: '6c93859d-44ad-4bd0-acd8-7a597d8f4e96',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/clients/coffee-house/1767899cd5da263d.mp4',
+          vibe_title: 'Таро и винил',
+          vibe_subtitle: 'Приходи, чтобы послушать винил, задать судьбоносные вопросы тарологу и просто посмеяться за вкусными закусками',
           place: null,
           organizer: null,
           cta_url: null,
@@ -408,10 +411,10 @@
           sort_order: 2
         },
         {
-          id: '2b834bc9-e907-4f9e-ac61-bb8e98777022',
-          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207141539.mp4',
-          vibe_title: 'Вечер караоке и шампанского',
-          vibe_subtitle: 'Караоке прямо в подъезде твоего ЖК',
+          id: '140a4a0f-2aba-466a-a337-01c26f721d0b',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/clients/coffee-house/ba0cc8f6b7531e11.mp4',
+          vibe_title: 'Карты решают',
+          vibe_subtitle: 'Кто будет следующим гостем в Любим кофе, определяет Любочка, наш таролог',
           place: null,
           organizer: null,
           cta_url: null,
@@ -422,10 +425,10 @@
           sort_order: 3
         },
         {
-          id: '2d11aa60-7b36-4199-88f4-b3ca54474745',
-          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207143609.mp4',
-          vibe_title: 'Отцовский день',
-          vibe_subtitle: 'Отцам тоже нужно иногда отдыхать',
+          id: '577112b4-2a3f-4fc2-9b58-56a9edb1d651',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207151821_v2.mp4',
+          vibe_title: 'Новые знакомства',
+          vibe_subtitle: 'Уникальный вайб и люди, с которыми тебе по душе',
           place: null,
           organizer: null,
           cta_url: null,
@@ -436,10 +439,10 @@
           sort_order: 4
         },
         {
-          id: '445089b4-212b-4e67-8fbe-5a470899a87a',
-          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207155132.mp4',
-          vibe_title: 'Закулисье',
-          vibe_subtitle: 'Как идет подготовка с событиям в Любим кофе',
+          id: '2b834bc9-e907-4f9e-ac61-bb8e98777022',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207141539_v2.mp4',
+          vibe_title: 'Вечер караоке и шампанского',
+          vibe_subtitle: 'Караоке прямо в подъезде твоего ЖК',
           place: null,
           organizer: null,
           cta_url: null,
@@ -448,8 +451,60 @@
           bonuses: null,
           published_at: null,
           sort_order: 5
+        },
+        {
+          id: '2d11aa60-7b36-4199-88f4-b3ca54474745',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207143609_v2.mp4',
+          vibe_title: 'Отцовский день',
+          vibe_subtitle: 'Отцам тоже нужно иногда отдыхать',
+          place: null,
+          organizer: null,
+          cta_url: null,
+          cta_label: 'Быть в курсе событий',
+          bonus_id: null,
+          bonuses: null,
+          published_at: null,
+          sort_order: 6
+        },
+        {
+          id: '445089b4-212b-4e67-8fbe-5a470899a87a',
+          video_url: 'https://storage.yandexcloud.net/vetkaevets/lv_0_20261207155132_v2.mp4',
+          vibe_title: 'Закулисье',
+          vibe_subtitle: 'Как идёт подготовка к событиям в Любим кофе',
+          place: null,
+          organizer: null,
+          cta_url: null,
+          cta_label: 'Быть в курсе событий',
+          bonus_id: null,
+          bonuses: null,
+          published_at: null,
+          sort_order: 7
         }
       ];
+
+      /* Серверная функция dynamic-endpoint: проверяет подпись Telegram (initData)
+         и сама пишет подписки в базу. Возвращает JSON или null при ошибке. */
+      async function edgeCall(action, payload){
+        try {
+          var tg = window.Telegram && window.Telegram.WebApp;
+          var initData = tg && tg.initData;
+          if (!initData) return null;
+          var r = await fetch(SUPABASE_URL + '/functions/v1/dynamic-endpoint', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ initData: initData, action: action, payload: payload || {} })
+          });
+          if (!r.ok) return null;
+          return await r.json();
+        } catch(e){
+          console.warn('edgeCall ' + action + ' failed:', e);
+          return null;
+        }
+      }
 
       async function api(path, query, timeoutMs){
         var ctrl = new AbortController();
@@ -720,17 +775,14 @@
           }
         } catch(e){ console.warn('loadMySubscriptions cloud error:', e); }
 
-        // 3. Supabase — если разблокирован
+        // 3. Сервер — подписки по проверенному Telegram-id
         try {
-          var user = await authReady; if (!user) return;
-          var res = await supabaseClient.from('subscriptions').select('reel_id').eq('user_id', user.id);
-          if (res && res.data) {
-            res.data.forEach(function(r){
-              if (r && r.reel_id) mySubscribed[r.reel_id] = true;
-            });
+          var res = await edgeCall('getSubscriptions', {});
+          if (res && Array.isArray(res.reel_ids)) {
+            res.reel_ids.forEach(function(id){ if (id) mySubscribed[id] = true; });
           }
         } catch(e){
-          console.warn('loadMySubscriptions supabase error:', e);
+          console.warn('loadMySubscriptions server error:', e);
         }
       }
 
@@ -1516,39 +1568,7 @@
         } catch(e){ console.warn('cloudSet error:', e); }
 
         try {
-          var user = await authReady;
-          var tgUser = readTgUser();
-          var tgId = tgUser ? String(tgUser.id) : null;
-
-          if (user && tgId) {
-            await fetch(SUPABASE_URL + '/rest/v1/users?tg_id=eq.' + encodeURIComponent(tgId), {
-              method: 'PATCH',
-              headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=minimal'
-              },
-              body: JSON.stringify({ wants_notify: true })
-            });
-
-            await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
-              method: 'POST',
-              headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                'Content-Type': 'application/json',
-                'Prefer': 'resolution=ignore-duplicates,return=minimal'
-              },
-              body: JSON.stringify([{
-                user_id: user.id,
-                tg_id: tgId,
-                reel_id: reelId,
-                vibe_title: vibeTitle || null,
-                place: place || null
-              }])
-            });
-          }
+          await edgeCall('subscribe', { reel_id: reelId, vibe_title: vibeTitle || null, place: place || null });
         } catch(e){
           console.warn('subscribeToReel supabase failed:', e);
         }
@@ -1566,17 +1586,7 @@
         } catch(e){ console.warn('cloudSet error:', e); }
 
         try {
-          var user = await authReady;
-          if (user) {
-            await fetch(SUPABASE_URL + '/rest/v1/subscriptions?user_id=eq.' + encodeURIComponent(user.id) + '&reel_id=eq.' + encodeURIComponent(reelId), {
-              method: 'DELETE',
-              headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                'Prefer': 'return=minimal'
-              }
-            });
-          }
+          await edgeCall('unsubscribe', { reel_id: reelId });
         } catch(e){
           console.warn('unsubscribeFromReel supabase failed:', e);
         }
@@ -1608,35 +1618,11 @@
         if (!subs.length) return;
 
         try {
-          var user = await authReady;
-          if (!user) return;
-          var tgId = readTgId();
-          if (!tgId) return;
-
           var remaining = [];
           for (var i = 0; i < subs.length; i++) {
             var s = subs[i];
-            try {
-              var r = await fetch(SUPABASE_URL + '/rest/v1/subscriptions', {
-                method: 'POST',
-                headers: {
-                  'apikey': SUPABASE_ANON_KEY,
-                  'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                  'Content-Type': 'application/json',
-                  'Prefer': 'resolution=ignore-duplicates,return=minimal'
-                },
-                body: JSON.stringify([{
-                  user_id: user.id,
-                  tg_id: tgId,
-                  reel_id: s.reel_id,
-                  vibe_title: s.vibe_title || null,
-                  place: s.place || null
-                }])
-              });
-              if (!r.ok) remaining.push(s);
-            } catch(e){
-              remaining.push(s);
-            }
+            var res = await edgeCall('subscribe', { reel_id: s.reel_id, vibe_title: s.vibe_title || null, place: s.place || null });
+            if (!res || !res.ok) remaining.push(s);
           }
           setLocalSubs(remaining);
         } catch(e){
@@ -1948,7 +1934,7 @@
           }
 
           var events = await loadAllEvents();
-          if (!events) events = [];
+          if (!events || !events.length) events = HARDCODED_REELS.slice();
           allEventReels = events;
 
           renderList(events);
@@ -1963,6 +1949,11 @@
           console.warn('initApp error:', err);
           if (retryCount < 3) {
             setTimeout(function(){ initApp(retryCount + 1); }, 1500 * (retryCount + 1));
+          } else if (HARDCODED_REELS.length > 0 && !loaded) {
+            allEventReels = HARDCODED_REELS;
+            renderList(HARDCODED_REELS);
+            loaded = true;
+            if (onboardingDismissed) bootFeed();
           } else {
             showEmptyState('Не удалось загрузить', 'Проверьте соединение и попробуйте снова.', true);
           }

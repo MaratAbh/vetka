@@ -130,6 +130,9 @@
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%, 20px);z-index:800;padding:12px 20px;border-radius:100px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;box-shadow:0 0 24px rgba(205,255,74,.2);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);}
   .toast::before{content:'';width:6px;height:6px;border-radius:50%;background:#CDFF4A;box-shadow:0 0 8px rgba(205,255,74,.9);flex:none;}
   .toast.show{opacity:1;transform:translate(-50%, 0);}
+  .sub-hint{position:fixed;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:801;padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;line-height:1.4;box-shadow:0 0 24px rgba(205,255,74,.2);opacity:0;transform:translateY(12px);transition:opacity .3s ease, transform .3s ease;}
+  .sub-hint.show{opacity:1;transform:none;}
+  .sub-hint .go-btn{margin-top:9px;padding:8px 16px;font-size:12px;box-shadow:none;}
 
   .empty-state{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s ease;}
   .empty-state.visible{opacity:1;pointer-events:auto;}
@@ -281,6 +284,8 @@
           go_buy:'Купить билет',
           go_subscribed:'Ты в списке',
           go_error:'Не получилось, попробуй ещё',
+          sub_hint:'Подписка оформлена, но написать вам бот не сможет. Чтобы получать анонсы, нажмите «Запустить» в чате с ботом.',
+          sub_open_chat:'Открыть чат',
           go_ok_toast:'Готово! Пришлём в боте 🔔',
           go_unsub_ok:'Подписка отменена',
           share_label:'Поделиться',
@@ -304,6 +309,8 @@
           go_buy:'Buy ticket',
           go_subscribed:'You\'re in',
           go_error:'Try again',
+          sub_hint:'You\'re subscribed, but the bot can\'t message you yet. To get announcements, press Start in the chat with the bot.',
+          sub_open_chat:'Open chat',
           go_ok_toast:'Done! We\'ll ping you in the bot 🔔',
           go_unsub_ok:'Unsubscribed',
           share_label:'Share',
@@ -327,6 +334,8 @@
           go_buy:'Comprar entrada',
           go_subscribed:'Estás dentro',
           go_error:'Inténtalo otra vez',
+          sub_hint:'Estás suscrito, pero el bot aún no puede escribirte. Para recibir anuncios, pulsa Iniciar en el chat con el bot.',
+          sub_open_chat:'Abrir chat',
           go_ok_toast:'¡Listo! Te avisamos en el bot 🔔',
           go_unsub_ok:'Suscripción cancelada',
           share_label:'Compartir',
@@ -603,6 +612,7 @@
 
       var allEventReels = [];
       var mySubscribed = {};
+      var myClientSubs = {};   // подписки на заведения: client_id -> true
       var myActivatedBonuses = {};
 
       var slides = [];
@@ -784,6 +794,16 @@
         } catch(e){
           console.warn('loadMySubscriptions server error:', e);
         }
+
+        // 4. Подписки на заведения
+        try {
+          var resC = await edgeCall('getClientSubscriptions', {});
+          if (resC && Array.isArray(resC.client_ids)) {
+            resC.client_ids.forEach(function(id){ if (id) myClientSubs[id] = true; });
+          }
+        } catch(e){
+          console.warn('loadMySubscriptions client subs error:', e);
+        }
       }
 
       async function loadMyBonusActivations(){
@@ -865,6 +885,7 @@
       function goBtnHtml(reel){
         var state = ctaState(reel);
         if (state === 'hidden') return '';
+        if (state === 'follow' && reel.client_id && myClientSubs[reel.client_id]) return '';
         var isBonus = state === 'bonus';
         var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
         var cls = activated ? 'go-btn subscribed' : 'go-btn';
@@ -898,6 +919,10 @@
           if (!btn) return;
           var reel = findReelById(id);
           if (!reel) return;
+          if (ctaState(reel) === 'follow' && reel.client_id && myClientSubs[reel.client_id]) {
+            btn.remove();
+            return;
+          }
           updateGoBtn(btn, reel);
           btn.disabled = false;
         });
@@ -1678,6 +1703,55 @@
         }
       }
 
+      /* Подписка на заведение: окно Telegram «разрешить писать», затем запись на сервере */
+      function askWriteAccess(){
+        return new Promise(function(resolve){
+          try {
+            var tg = window.Telegram && window.Telegram.WebApp;
+            if (!tg || typeof tg.requestWriteAccess !== 'function' || (tg.isVersionAtLeast && !tg.isVersionAtLeast('6.9'))) return resolve(null);
+            var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u && u.allows_write_to_pm) return resolve(true);
+            var done = false;
+            tg.requestWriteAccess(function(ok){ if (!done) { done = true; resolve(!!ok); } });
+          } catch(e){ resolve(null); }
+        });
+      }
+
+      var subHintTimer = null;
+      function showSubHint(){
+        var old = document.getElementById('subHint');
+        if (old) old.remove();
+        var el = document.createElement('div');
+        el.id = 'subHint';
+        el.className = 'sub-hint';
+        el.innerHTML = '<div>' + escapeHtml(t('sub_hint')) + '</div>' +
+          '<button class="go-btn" type="button">' + escapeHtml(t('sub_open_chat')) + '</button>';
+        document.body.appendChild(el);
+        function close(){ el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 350); }
+        el.querySelector('button').addEventListener('click', function(ev){
+          ev.stopPropagation();
+          try {
+            var tg = window.Telegram && window.Telegram.WebApp;
+            var url = 'https://t.me/vetkaevent_bot';
+            if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener,noreferrer');
+          } catch(e){}
+          close();
+        });
+        requestAnimationFrame(function(){ el.classList.add('show'); });
+        clearTimeout(subHintTimer);
+        subHintTimer = setTimeout(close, 9000);
+      }
+
+      async function subscribeToClient(reel){
+        await askWriteAccess();
+        var res = await edgeCall('subscribeClient', { client_id: reel.client_id });
+        if (!res || !res.ok) return false;
+        myClientSubs[reel.client_id] = true;
+        refreshSubscriptionUI();
+        if (!res.delivered) showSubHint();
+        return true;
+      }
+
       function bindGoBtns(){
         document.querySelectorAll('[data-go]').forEach(function(btn){
           if (btn.__bound) return;
@@ -1718,6 +1792,21 @@
                   window.open(ctaUrl, '_blank', 'noopener,noreferrer');
                 }
               } catch(e){ location.href = ctaUrl; }
+              return;
+            }
+
+            if (reel.client_id) {
+              btn.dataset.inflight = '1';
+              trackEvent('go_click', { slide_id: reelId, has_url: false, client_id: reel.client_id });
+              if (window.ym) { try { ym(113067752, 'reachGoal', 'go_click'); } catch(err){} }
+              var okC = await subscribeToClient(reel);
+              btn.dataset.inflight = '0';
+              if (okC) {
+                trackEvent('subscribe_client', { slide_id: reelId, client_id: reel.client_id });
+                if (window.ym) { try { ym(113067752, 'reachGoal', 'subscribe_reel'); } catch(err){} }
+              } else {
+                showToast(t('go_error'));
+              }
               return;
             }
 

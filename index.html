@@ -1215,10 +1215,39 @@
       function getStartParam(){
         try {
           if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
-            return window.Telegram.WebApp.initDataUnsafe.start_param || null;
+            var sp = window.Telegram.WebApp.initDataUnsafe.start_param;
+            if (sp) return sp;
           }
         } catch(e){}
+        /* Скрипт Telegram грузится асинхронно и может не успеть к запуску.
+           Параметр ссылки есть и в адресе страницы: читаем его оттуда. */
+        try {
+          var h = location.hash || '';
+          var m = h.match(/[#&]tgWebAppStartParam=([^&]+)/);
+          if (m && m[1]) return decodeURIComponent(m[1]);
+          var d = h.match(/tgWebAppData=([^&]+)/);
+          if (d && d[1]) {
+            var v = new URLSearchParams(decodeURIComponent(d[1])).get('start_param');
+            if (v) return v;
+          }
+          var q = new URLSearchParams(location.search || '').get('tgWebAppStartParam');
+          if (q) return q;
+        } catch(e){}
         return null;
+      }
+
+      /* Ждём скрипт Telegram, если страница открыта внутри Telegram, но он ещё не загрузился. */
+      function waitForTelegram(maxMs){
+        return new Promise(function(resolve){
+          var inTg = /tgWebApp/.test((location.hash || '') + (location.search || ''));
+          if (!inTg || (window.Telegram && window.Telegram.WebApp)) { resolve(); return; }
+          var t0 = Date.now();
+          var iv = setInterval(function(){
+            if ((window.Telegram && window.Telegram.WebApp) || Date.now() - t0 > maxMs) {
+              clearInterval(iv); resolve();
+            }
+          }, 50);
+        });
       }
 
       function dismissOnboarding(){
@@ -1244,6 +1273,25 @@
           if (onboarding && onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
           onboarding = null;
         }, 600);
+      }
+
+      /* Мозаика онбординга по ссылке клиента состоит только из роликов этого клиента. */
+      var onbClientFilterP = null;
+      function onbClientFilter(){
+        if (!onbClientFilterP) {
+          onbClientFilterP = (async function(){
+            try {
+              if (!getStartParam()) await waitForTelegram(1500);
+              var p = parseStartParam();
+              if (p.type === 'client') {
+                var c = await loadClientBySlug(p.value);
+                if (c) return '&client_id=eq.' + encodeURIComponent(c.id);
+              }
+            } catch(e){}
+            return '';
+          })();
+        }
+        return onbClientFilterP;
       }
 
       var onbFirstLeft = false;
@@ -1433,7 +1481,7 @@
 
           (function loadOnbFromSupabase(attempt){
             attempt = attempt || 1;
-            api('reels', 'select=*&is_active=eq.true&order=sort_order.asc&limit=12')
+            onbClientFilter().then(function(f){ return api('reels', 'select=*&is_active=eq.true' + f + '&order=sort_order.asc&limit=12'); })
               .then(function(rows){
                 if (!onboarding) return;
                 try {
@@ -1881,30 +1929,18 @@
             return;
           }
 
+          if (!getStartParam()) await waitForTelegram(1500);
           var parsed = parseStartParam();
 
           if (parsed.type === 'client') {
             var client = await loadClientBySlug(parsed.value);
             if (client) {
-              onboardingDismissed = true;
-              onboardingClosing = true;
-
-              if (onboarding) {
-                try {
-                  onboarding.querySelectorAll('video').forEach(function(v){
-                    try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
-                  });
-                } catch(e){}
-                if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
-                onboarding = null;
-              }
-
               var cEvents = await loadEventsByClient(client.id);
               if (!cEvents) cEvents = [];
               allEventReels = cEvents;
               renderList(cEvents);
               loaded = true;
-              bootFeed();
+              if (onboardingDismissed) bootFeed();
               loadMyActivations().then(function(){ refreshSubscriptionUI(); });
               return;
             }

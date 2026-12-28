@@ -2069,6 +2069,21 @@
                 onboarding = null;
               }
 
+              // ролик заведения открываем внутри ленты заведения: остальные ролики листаются свайпом
+              try {
+                if (reel.client_id) {
+                  var sib = await loadEventsByClient(reel.client_id);
+                  if (sib && sib.length && sib.some(function(r){ return r.id === reel.id; })) {
+                    allEventReels = sib;
+                    renderList(sib);
+                    loaded = true;
+                    bootFeed();
+                    loadMyActivations().then(function(){ refreshSubscriptionUI(); });
+                    return;
+                  }
+                }
+              } catch(e){ console.warn('reel sibling feed failed, single mode:', e); }
+
               try { await loadMyActivations(); } catch(e){}
               renderSingleReel(reel);
               loaded = true;

@@ -421,7 +421,7 @@
           id: '6c93859d-44ad-4bd0-acd8-7a597d8f4e96',
           video_url: 'https://storage.yandexcloud.net/vetkaevets/clients/coffee-house/1767899cd5da263d.mp4',
           vibe_title: 'Таро и винил',
-          vibe_subtitle: 'Приходи, чтобы послушать винил, задать судьбоносные вопросы тарологу и просто посмеяться за вкусными закусками',
+          vibe_subtitle: 'Слушали винил, задавали судьбоносные вопросы тарологу и смеялись за вкусными закусками.',
           place: null,
           organizer: null,
           cta_url: null,
@@ -2119,11 +2119,7 @@
                     allEventReels = sib;
                     renderList(sib);
                     loaded = true;
-                    var gateName = '';
-                    try {
-                      var gc = await api('clients', 'select=name&id=eq.' + encodeURIComponent(reel.client_id) + '&limit=1');
-                      if (gc && gc.length) gateName = gc[0].name || '';
-                    } catch(e){}
+                    var gateName = reel.vibe_title || '';
                     // лента запускается по нажатию «Смотреть»: оно даёт разрешение на звук
                     showReelGate(reel, gateName, function(){ bootFeed(); });
                     loadMyActivations().then(function(){ refreshSubscriptionUI(); });

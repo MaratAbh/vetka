@@ -620,6 +620,13 @@
       var esText = document.getElementById('esText');
       var retryBtn = document.getElementById('retryBtn');
       var onboarding = document.getElementById('onboarding');
+      // ссылка на ролик (например, из рассылки): онбординг не показываем вовсе, сразу заставка ролика
+      try {
+        if (onboarding && getStartParam() && parseStartParam().type === 'reel') {
+          if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
+          onboarding = null;
+        }
+      } catch(e){}
       var toast = document.getElementById('toast');
 
       var allEventReels = [];

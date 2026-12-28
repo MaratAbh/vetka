@@ -1116,6 +1116,11 @@
         feed.appendChild(renderSlideShell(reel));
         slides = Array.prototype.slice.call(feed.querySelectorAll('.slide'));
         videoUrls = [reel.video_url || null];
+        // как в renderList: убираем пустую заготовку видео, настоящее подключит setActiveSlide
+        slides.forEach(function(s){
+          var ph = s.querySelector('video');
+          if (ph && ph.parentNode) { try { ph.removeAttribute('src'); ph.load(); ph.parentNode.removeChild(ph); } catch(e){} }
+        });
         bindHandlers();
         refreshSubscriptionUI();
         layoutReels();
@@ -1212,7 +1217,14 @@
         if (cur) {
           cur.muted = true;
           try { cur.currentTime = 0; } catch(e){}
-          var unmute = function(){ if (!soundEnabled) return; try { cur.muted = false; cur.volume = 1; } catch(e){} };
+          var unmute = function(){
+            if (!soundEnabled) return;
+            try { cur.muted = false; cur.volume = 1; } catch(e){}
+            // если браузер не дал включить звук без касания и поставил видео на паузу, играем без звука
+            setTimeout(function(){
+              if (cur.paused) { try { cur.muted = true; var rp = cur.play(); if (rp && rp.catch) rp.catch(function(){}); } catch(e){} }
+            }, 200);
+          };
           var p = cur.play();
           if (p && p.then) {
             p.then(unmute).catch(function(){

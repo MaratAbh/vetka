@@ -688,9 +688,15 @@
         return { type: 'reel', value: sp };
       }
 
+      // Старые адреса заведений продолжают работать после переименования
+      var SLUG_ALIASES = { 'coffee-house': 'lyubim-kofe', 'lyubim-kofe': 'coffee-house' };
+
       async function loadClientBySlug(slug){
         try {
-          var rows = await api('clients', 'select=id,slug,name&slug=eq.' + encodeURIComponent(slug) + '&is_active=eq.true&limit=1');
+          var names = [slug];
+          if (SLUG_ALIASES[slug]) names.push(SLUG_ALIASES[slug]);
+          var inList = names.map(function(n){ return encodeURIComponent(n); }).join(',');
+          var rows = await api('clients', 'select=id,slug,name&slug=in.(' + inList + ')&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
         } catch(e) { console.warn('loadClientBySlug error:', e); }
         return null;

@@ -135,7 +135,8 @@ function btnSummary(r){
 function renderClient(){
   var c = state.client;
   var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+'</h1>' +
-    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>' +
+    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div>' +
+    '<div class="row" style="margin-top:12px;align-items:flex-start"><div class="grow"><div class="name" style="font-size:14px">В общей ленте</div><div class="sub">'+(c.in_public_feed?'Ролики этой комнаты видны всем в общей ленте.':'Ролики видны только по ссылке комнаты.')+'</div></div><div class="seg" id="feedSw" style="flex:none;flex-wrap:nowrap"><button data-f="1" class="'+(c.in_public_feed?'on':'')+'" style="min-width:64px">Да</button><button data-f="0" class="'+(c.in_public_feed?'':'on')+'" style="min-width:64px">Нет</button></div></div></div>' +
     '<h2>Ролики</h2><button class="btn" id="addVideo">+ Добавить видео</button>';
   if (!state.reels.length) h += '<div class="empty">В комнате пока нет роликов</div>';
   state.reels.forEach(function(r, i){
@@ -152,6 +153,10 @@ function renderClient(){
       await call('deleteClient', { id: c.id }); toast('Комната удалена'); await showClients();
     });
   };
+  document.querySelectorAll('#feedSw button').forEach(function(b){ b.onclick = async function(){
+    var v = b.getAttribute('data-f') === '1'; if (v === !!c.in_public_feed) return;
+    try { await call('updateClient', { id: c.id, in_public_feed: v }); c.in_public_feed = v; toast(v ? 'Ролики показываются в общей ленте' : 'Ролики убраны из общей ленты'); renderClient(); } catch(e){ toast(e.message); }
+  }; });
   document.getElementById('slg').onclick = function(){ slugSheet(c); };
   document.getElementById('ren').onclick = function(){ renameSheet(c); };
   document.getElementById('tgl').onclick = async function(){ try { await call('updateClient', { id: c.id, is_active: !c.is_active }); c.is_active = !c.is_active; toast(c.is_active ? 'Комната включена' : 'Комната выключена'); renderClient(); } catch(e){ toast(e.message); } };

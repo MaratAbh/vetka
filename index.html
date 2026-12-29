@@ -752,14 +752,14 @@
       // Старые адреса заведений продолжают работать после переименования
       var SLUG_ALIASES = { 'coffee-house': 'lyubim-kofe', 'lyubim-kofe': 'coffee-house' };
 
-      async function loadClientBySlug(slug){
+      async function loadClientBySlug(slug, strict){
         try {
           var names = [slug];
           if (SLUG_ALIASES[slug]) names.push(SLUG_ALIASES[slug]);
           var inList = names.map(function(n){ return encodeURIComponent(n); }).join(',');
           var rows = await api('clients', 'select=id,slug,name&slug=in.(' + inList + ')&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
-        } catch(e) { console.warn('loadClientBySlug error:', e); }
+        } catch(e) { console.warn('loadClientBySlug error:', e); if (strict) throw e; }
         return null;
       }
 
@@ -2130,7 +2130,24 @@
           var parsed = parseStartParam();
 
           if (parsed.type === 'client') {
-            var client = await loadClientBySlug(parsed.value);
+            var client = await loadClientBySlug(parsed.value, true);
+            if (!client) {
+              // комнаты нет или она выключена: не показываем общую ленту с чужими роликами
+              onboardingDismissed = true;
+              onboardingClosing = true;
+              if (onboarding) {
+                try {
+                  onboarding.querySelectorAll('video').forEach(function(v){
+                    try { v.muted = true; v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
+                  });
+                } catch(e){}
+                if (onboarding.parentNode) onboarding.parentNode.removeChild(onboarding);
+                onboarding = null;
+              }
+              showEmptyState('Комната недоступна', 'Эта комната выключена или ссылка неверная. Уточните ссылку у заведения.', false);
+              loaded = true;
+              return;
+            }
             if (client) {
               var cEvents = await loadEventsByClient(client.id);
               if (!cEvents) cEvents = [];

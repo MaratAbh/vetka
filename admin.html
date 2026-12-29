@@ -33,6 +33,7 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:#fff;color:#000;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}.err{color:var(--red);font-size:13px;margin-top:8px}
 .empty{color:var(--mut);text-align:center;padding:28px 8px}
+.bar{height:8px;border-radius:99px;background:#23232d;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px;border:1px solid var(--line);background:#101016;color:var(--fg);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{border-color:var(--lime);color:var(--lime);background:rgba(205,255,74,.08)}
 </style></head><body>
@@ -53,7 +54,7 @@ function copy(text){
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
   function fallback(){ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('Не получилось скопировать'); } ta.remove(); }
 }
-var ERR = { slug_taken:'Такой адрес уже занят', bad_slug:'Адрес: 2–40 символов, латиница, цифры, - и _', name_required:'Введите название', title_required:'Введите название ролика', bad_url:'Ссылка должна начинаться с https://', forbidden:'Нет доступа', nothing_to_update:'Нечего сохранять' };
+var ERR = { bad_video_url:'Видео не найдено в хранилище', storage_not_configured:'Хранилище видео ещё не настроено', bad_client:'Комната не найдена', slug_taken:'Такой адрес уже занят', bad_slug:'Адрес: 2–40 символов, латиница, цифры, - и _', name_required:'Введите название', title_required:'Введите название ролика', bad_url:'Ссылка должна начинаться с https://', forbidden:'Нет доступа', nothing_to_update:'Нечего сохранять' };
 
 async function call(action, payload){
   if (!tg || !tg.initData) throw new Error('Откройте кабинет из Telegram (команда /admin в боте).');
@@ -134,7 +135,7 @@ function renderClient(){
   app.innerHTML = h;
   document.getElementById('bk').onclick = showClients;
   document.getElementById('cpy').onclick = function(){ copy(c.link); };
-  document.getElementById('addVideo').onclick = function(){ toast('Загрузка видео будет следующим шагом'); };
+  document.getElementById('addVideo').onclick = function(){ addVideoSheet(c); };
   document.getElementById('ren').onclick = function(){ renameSheet(c); };
   document.getElementById('tgl').onclick = async function(){ try { await call('updateClient', { id: c.id, is_active: !c.is_active }); c.is_active = !c.is_active; toast(c.is_active ? 'Комната включена' : 'Комната выключена'); renderClient(); } catch(e){ toast(e.message); } };
   app.querySelectorAll('.card[data-id]').forEach(function(card){
@@ -158,6 +159,90 @@ function renameSheet(c){
   s.querySelector('#rnGo').onclick = async function(){
     try { var v = s.querySelector('#rnName').value; await call('updateClient', { id: c.id, name: v }); c.name = v.trim(); s.close(); toast('Сохранено'); renderClient(); }
     catch(e){ s.querySelector('#rnErr').textContent = e.message; }
+  };
+}
+
+
+/* ---------- Новое видео: сжатие в браузере + загрузка ---------- */
+var BASE = new URL('vendor/ffmpeg/', location.href).href;
+var ffmpegP = null;
+function loadScript(src){ return new Promise(function(res, rej){ var el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = function(){ rej(new Error('Не загрузился ' + src.split('/').pop())); }; document.head.appendChild(el); }); }
+function getFFmpeg(onStatus){
+  if (ffmpegP) return ffmpegP;
+  ffmpegP = (async function(){
+    onStatus('Готовлю программу сжатия (один раз, около 30 МБ)…');
+    await loadScript(BASE + 'ffmpeg.js'); await loadScript(BASE + 'util.js');
+    var ff = new window.FFmpegWASM.FFmpeg();
+    await ff.load({ coreURL: BASE + 'ffmpeg-core.js', wasmURL: BASE + 'ffmpeg-core.wasm', classWorkerURL: BASE + '814.ffmpeg.js' });
+    return ff;
+  })();
+  ffmpegP.catch(function(){ ffmpegP = null; });
+  return ffmpegP;
+}
+function fmtMB(n){ return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' МБ'; }
+function putFile(url, blob, onProgress){
+  return new Promise(function(res, rej){
+    var x = new XMLHttpRequest(); x.open('PUT', url);
+    x.setRequestHeader('Content-Type', 'video/mp4');
+    x.upload.onprogress = function(e){ if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = function(){ x.status >= 200 && x.status < 300 ? res() : rej(new Error('Хранилище не приняло файл (' + x.status + ')')); };
+    x.onerror = function(){ rej(new Error('Не удалось отправить файл. Проверьте интернет.')); };
+    x.send(blob);
+  });
+}
+function addVideoSheet(c){
+  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Новое видео</h1>' +
+    '<label>Файл с видео</label><input type="file" id="avFile" accept="video/*">' +
+    '<label>Название ролика</label><input type="text" id="avTitle" maxlength="120" placeholder="Например, Вечер винила">' +
+    '<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="avPack" checked style="width:auto"> Сжать видео (меньше места и быстрее грузится)</label>' +
+    '<div class="sub" id="avInfo" style="margin-top:6px"></div>' +
+    '<div id="avProg" style="display:none"><div class="bar"><i id="avBar"></i></div><div class="sub" id="avStatus"></div></div>' +
+    '<div class="err" id="avErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="avGo">Загрузить</button></div>');
+  var busy = false;
+  var file = s.querySelector('#avFile'), title = s.querySelector('#avTitle'), pack = s.querySelector('#avPack');
+  var info = s.querySelector('#avInfo'), prog = s.querySelector('#avProg'), bar = s.querySelector('#avBar'), st = s.querySelector('#avStatus'), err = s.querySelector('#avErr'), go = s.querySelector('#avGo');
+  function setP(f, t){ prog.style.display = ''; bar.style.width = Math.round(f * 100) + '%'; if (t) st.textContent = t; }
+  s.querySelector('[data-x]').onclick = function(){ if (busy) { toast('Подождите, идёт загрузка'); return; } s.close(); };
+  file.onchange = function(){
+    var f = file.files[0]; if (!f) return;
+    info.textContent = f.name + ', ' + fmtMB(f.size) + (f.size > 400 * 1048576 ? '. Файл очень большой, лучше сначала сократить его в галерее.' : '');
+    if (!title.value) title.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120);
+    if (f.size < 8 * 1048576 && /mp4/i.test(f.type)) pack.checked = false;
+  };
+  go.onclick = async function(){
+    var f = file.files[0];
+    err.textContent = '';
+    if (!f) { err.textContent = 'Выберите файл с видео'; return; }
+    if (!title.value.trim()) { err.textContent = 'Введите название ролика'; return; }
+    busy = true; go.disabled = true; file.disabled = true; title.disabled = true; pack.disabled = true;
+    try {
+      var blob = f;
+      if (pack.checked) {
+        var ff = await getFFmpeg(function(t){ setP(0.02, t); });
+        var onP = function(e){ setP(Math.min(0.5, Math.max(0, e.progress) * 0.5), 'Сжимаю видео… ' + Math.round(Math.min(1, Math.max(0, e.progress)) * 100) + '%'); };
+        ff.on('progress', onP);
+        try {
+          setP(0.03, 'Читаю файл…');
+          await ff.writeFile('in', await window.FFmpegUtil.fetchFile(f));
+          var code = await ff.exec(['-i', 'in', '-vf', "scale='if(gt(iw,ih),min(1280,iw),min(720,iw))':-2", '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-maxrate', '3M', '-bufsize', '6M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', 'out.mp4']);
+          if (code !== 0) throw new Error('Не удалось сжать это видео. Снимите галочку «Сжать» и загрузите как есть.');
+          var out = await ff.readFile('out.mp4');
+          blob = new Blob([out.buffer], { type: 'video/mp4' });
+          try { await ff.deleteFile('in'); await ff.deleteFile('out.mp4'); } catch(e){}
+        } finally { ff.off('progress', onP); }
+        setP(0.5, 'Было ' + fmtMB(f.size) + ', стало ' + fmtMB(blob.size) + '. Отправляю…');
+      } else {
+        setP(0.5, 'Отправляю…');
+      }
+      var pre = await call('presignUpload', { client_id: c.id, size: blob.size });
+      await putFile(pre.put_url, blob, function(x){ setP(0.5 + x * 0.48, 'Отправляю… ' + Math.round(x * 100) + '%'); });
+      setP(0.99, 'Добавляю в комнату…');
+      var r = await call('createReel', { client_id: c.id, video_url: pre.public_url, vibe_title: title.value });
+      busy = false; s.close(); toast('Видео добавлено');
+      state.reels.push(r.reel); renderClient(); editReelSheet(r.reel.id);
+    } catch(e){
+      console.error('upload failed', e && (e.stack || e.message || e)); busy = false; err.textContent = (e && e.message) || 'Ошибка загрузки'; go.disabled = false; file.disabled = false; title.disabled = false; pack.disabled = false;
+    }
   };
 }
 

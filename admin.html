@@ -290,8 +290,8 @@ function editReelSheet(id){
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Настройки ролика</h1>' +
     '<div class="row" style="margin-bottom:6px"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><button class="btn sm sec" id="erVid">Заменить видео</button></div></div>' +
     '<label>Заголовок</label><input type="text" id="erTitle" spellcheck="true" lang="ru" maxlength="120" value="'+esc(r.vibe_title)+'">' +
-    '<label>Подпись</label><textarea id="erSub" maxlength="600" spellcheck="true" lang="ru">'+esc(r.vibe_subtitle)+'</textarea>' +
-    '<label>Место (подпись)</label><input type="text" id="erPlace" spellcheck="true" lang="ru" maxlength="160" value="'+esc(r.place)+'">' +
+    '<label>Описание</label><textarea id="erSub" maxlength="600" spellcheck="true" lang="ru">'+esc(r.vibe_subtitle)+'</textarea>' +
+    '<label>Место</label><input type="text" id="erPlace" spellcheck="true" lang="ru" maxlength="160" value="'+esc(r.place)+'">' +
     '<h2>Кнопка под роликом</h2><label style="margin-top:0">Что делает кнопка при нажатии</label><div class="seg" id="erMode"><button data-m="follow">Подписывает на новости заведения</button><button data-m="link">Открывает ссылку</button><button data-m="none">Кнопки нет</button></div>' +
     '<div id="erBtnFields"><label>Что написано на кнопке</label><input type="text" id="erLabel" spellcheck="true" lang="ru" maxlength="40" placeholder="Быть в курсе событий" value="'+esc(r.cta_label)+'">' +
     '<div class="sub" style="margin-top:10px">Так увидит гость:</div><div class="btn sm" id="erPrev" style="display:inline-block;margin-top:6px;cursor:default"></div>' +

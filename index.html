@@ -136,6 +136,12 @@
   .reel-gate .rg-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;}
   .reel-gate .rg-kicker{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(20px,6vw,28px);line-height:1.1;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.7);}
   .reel-gate .rg-btn{margin-top:10px;font-size:15px;padding:14px 30px;border:0;font-family:'Inter',sans-serif;cursor:pointer;}
+  .consent{position:fixed;inset:0;z-index:800;background:#07070a;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;padding-bottom:max(28px,env(safe-area-inset-bottom,0px));overflow:auto;}
+  .consent h2{font-family:'Unbounded',sans-serif;font-weight:500;font-size:22px;line-height:1.15;letter-spacing:-.03em;margin:0 0 14px;color:#fff;}
+  .consent p{font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);margin:0 0 12px;}
+  .consent a{color:#CDFF4A;text-decoration:underline;text-underline-offset:2px;}
+  .consent .c-btn{margin-top:10px;font-size:15px;padding:14px 30px;border:0;font-family:'Inter',sans-serif;cursor:pointer;align-self:flex-start;}
+  .consent .c-note{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;}
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%, 20px);z-index:800;padding:12px 20px;border-radius:100px;background:rgba(0,0,0,.88);border:1px solid rgba(205,255,74,.35);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;box-shadow:0 0 24px rgba(205,255,74,.2);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);}
   .toast::before{content:'';width:6px;height:6px;border-radius:50%;background:#CDFF4A;box-shadow:0 0 8px rgba(205,255,74,.9);flex:none;}
   .toast.show{opacity:1;transform:translate(-50%, 0);}
@@ -620,6 +626,47 @@
       var esText = document.getElementById('esText');
       var retryBtn = document.getElementById('retryBtn');
       var onboarding = document.getElementById('onboarding');
+
+      /* ===== Согласие на обработку персональных данных (экран при первом входе) ===== */
+      var CONSENT_KEY = 'vetka_consent_v1';
+      var LEGAL_BASE = 'https://maratabh.github.io/vetka/legal/';
+      var consentGiven = false;
+      try { consentGiven = localStorage.getItem(CONSENT_KEY) === '1'; } catch(e){}
+      function openLegal(url){
+        try {
+          var tg = window.Telegram && window.Telegram.WebApp;
+          if (tg && typeof tg.openLink === 'function') { tg.openLink(url); return; }
+        } catch(e){}
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      function acceptConsent(el){
+        consentGiven = true;
+        try { localStorage.setItem(CONSENT_KEY, '1'); } catch(e){}
+        try { cloudSet(CONSENT_KEY, '1'); } catch(e){}
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        trackEvent('consent_given', { version: 'v1-2026-12-29' });
+        flushEvents();
+      }
+      function showConsentScreen(){
+        var el = document.createElement('div');
+        el.className = 'consent';
+        el.id = 'consentScreen';
+        el.innerHTML = '<h2>Прежде чем начать</h2>' +
+          '<p>Чтобы пользоваться приложением, нужно принять <a href="' + LEGAL_BASE + 'terms.html" data-legal>Пользовательское соглашение</a>, ознакомиться с <a href="' + LEGAL_BASE + 'privacy.html" data-legal>Политикой обработки персональных данных</a> и дать <a href="' + LEGAL_BASE + 'consent.html" data-legal>согласие на обработку персональных данных</a>.</p>' +
+          '<p>Мы получаем из Telegram ваше имя и ник, запоминаем подписки и действия в приложении. Данные не передаются местам и другим лицам.</p>' +
+          '<button type="button" class="go-btn c-btn">Принимаю</button>' +
+          '<div class="c-note">Сообщения от мест приходят только если вы сами подпишетесь. Отписаться можно командой /stop в боте.</div>';
+        document.body.appendChild(el);
+        var links = el.querySelectorAll('a[data-legal]');
+        for (var i = 0; i < links.length; i++) {
+          links[i].addEventListener('click', function(ev){ ev.preventDefault(); openLegal(this.getAttribute('href')); });
+        }
+        el.querySelector('.c-btn').addEventListener('click', function(){ acceptConsent(el); });
+        // согласие, данное на другом устройстве (CloudStorage)
+        cloudGet(CONSENT_KEY).then(function(v){ if (v === '1' && !consentGiven) acceptConsent(el); });
+      }
+      if (!consentGiven) showConsentScreen();
+
       // ссылка на ролик (например, из рассылки): онбординг не показываем вовсе, сразу заставка ролика
       try {
         if (onboarding && getStartParam() && parseStartParam().type === 'reel') {
@@ -2027,6 +2074,7 @@
 
       async function flushEvents(){
         if (flushing) return;
+        if (!consentGiven) return;
         if (pendingEvents.length === 0) return;
         flushing = true;
         var batch = pendingEvents.slice(); pendingEvents = [];

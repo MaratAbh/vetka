@@ -33,6 +33,7 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:#fff;color:#000;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}.err{color:var(--red);font-size:13px;margin-top:8px}
 .empty{color:var(--mut);text-align:center;padding:28px 8px}
+.btn.dng{background:#3a1d22;color:#ff8d8d}
 .bar{height:8px;border-radius:99px;background:#23232d;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px;border:1px solid var(--line);background:#101016;color:var(--fg);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{border-color:var(--lime);color:var(--lime);background:rgba(205,255,74,.08)}
@@ -54,7 +55,7 @@ function copy(text){
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
   function fallback(){ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('Не получилось скопировать'); } ta.remove(); }
 }
-var ERR = { bad_video_url:'Видео не найдено в хранилище', storage_not_configured:'Хранилище видео ещё не настроено', bad_client:'Комната не найдена', slug_taken:'Такой адрес уже занят', bad_slug:'Адрес: 2–40 символов, латиница, цифры, - и _', name_required:'Введите название', title_required:'Введите название ролика', bad_url:'Ссылка должна начинаться с https://', forbidden:'Нет доступа', nothing_to_update:'Нечего сохранять' };
+var ERR = { same_slug:'Этот адрес уже стоит',  has_subscribers:'В комнате есть подписчики или рассылки, удалить её нельзя. Выключите комнату.', has_activations:'У ролика есть активации бонуса, удалить его нельзя. Скройте ролик.',  bad_video_url:'Видео не найдено в хранилище', storage_not_configured:'Хранилище видео ещё не настроено', bad_client:'Комната не найдена', slug_taken:'Такой адрес уже занят', bad_slug:'Адрес: 2–40 символов, латиница, цифры, - и _', name_required:'Введите название', title_required:'Введите заголовок', bad_url:'Ссылка должна начинаться с https://', forbidden:'Нет доступа', nothing_to_update:'Нечего сохранять' };
 
 async function call(action, payload){
   if (!tg || !tg.initData) throw new Error('Откройте кабинет из Telegram (команда /admin в боте).');
@@ -87,6 +88,16 @@ function sheet(html){
   var s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = html; document.body.appendChild(s);
   s.close = function(){ s.remove(); };
   return s;
+}
+
+function confirmSheet(title, text, okLabel, fn){
+  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>'+esc(title)+'</h1><div class="sub" style="font-size:15px;color:var(--fg)">'+esc(text)+'</div><div class="err" id="cfErr"></div><div class="row" style="margin-top:18px"><button class="btn dng" id="cfGo">'+esc(okLabel)+'</button><button class="btn sec" data-x2>Отмена</button></div>');
+  s.querySelector('[data-x]').onclick = function(){ s.close(); };
+  s.querySelector('[data-x2]').onclick = function(){ s.close(); };
+  s.querySelector('#cfGo').onclick = async function(){
+    var b = this; b.disabled = true; s.querySelector('#cfErr').textContent = '';
+    try { await fn(); s.close(); } catch(e){ s.querySelector('#cfErr').textContent = e.message; b.disabled = false; }
+  };
 }
 
 function newRoomSheet(){
@@ -124,7 +135,7 @@ function btnSummary(r){
 function renderClient(){
   var c = state.client;
   var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+'</h1>' +
-    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button></div></div>' +
+    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>' +
     '<h2>Ролики</h2><button class="btn" id="addVideo">+ Добавить видео</button>';
   if (!state.reels.length) h += '<div class="empty">В комнате пока нет роликов</div>';
   state.reels.forEach(function(r, i){
@@ -136,6 +147,12 @@ function renderClient(){
   document.getElementById('bk').onclick = showClients;
   document.getElementById('cpy').onclick = function(){ copy(c.link); };
   document.getElementById('addVideo').onclick = function(){ addVideoSheet(c); };
+  document.getElementById('delRoom').onclick = function(){
+    confirmSheet('Удалить комнату?', 'Комната «'+c.name+'» и все её ролики ('+state.reels.length+') будут удалены без возможности вернуть. Если нужно только убрать комнату из показа, выключите её.', 'Удалить комнату', async function(){
+      await call('deleteClient', { id: c.id }); toast('Комната удалена'); await showClients();
+    });
+  };
+  document.getElementById('slg').onclick = function(){ slugSheet(c); };
   document.getElementById('ren').onclick = function(){ renameSheet(c); };
   document.getElementById('tgl').onclick = async function(){ try { await call('updateClient', { id: c.id, is_active: !c.is_active }); c.is_active = !c.is_active; toast(c.is_active ? 'Комната включена' : 'Комната выключена'); renderClient(); } catch(e){ toast(e.message); } };
   app.querySelectorAll('.card[data-id]').forEach(function(card){
@@ -152,6 +169,20 @@ async function move(id, d){
   renderClient();
   try { await call('reorderReels', { client_id: state.client.id, ids: state.reels.map(function(r){ return r.id; }) }); }
   catch(e){ toast(e.message); showClient(state.client); }
+}
+function slugSheet(c){
+  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Адрес комнаты</h1>' +
+    '<label>Короткий адрес (латиницей)</label><input type="text" id="slName" maxlength="40" autocapitalize="off" autocomplete="off" value="'+esc(c.slug)+'">' +
+    '<div class="sub" style="margin-top:6px">Ссылка будет такой: https://t.me/vetkaevent_bot?startapp=c_<b id="slPrev">'+esc(c.slug)+'</b><br>Прежняя ссылка продолжит работать. Но новую нужно отдать заведению.</div>' +
+    '<div class="err" id="slErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="slGo">Сохранить</button></div>');
+  var inp = s.querySelector('#slName');
+  inp.addEventListener('input', function(){ s.querySelector('#slPrev').textContent = inp.value.trim().toLowerCase(); });
+  s.querySelector('[data-x]').onclick = function(){ s.close(); };
+  s.querySelector('#slGo').onclick = async function(){
+    var b = this; b.disabled = true; s.querySelector('#slErr').textContent = '';
+    try { var r = await call('updateClient', { id: c.id, slug: inp.value }); c.slug = r.slug; c.link = r.link; s.close(); toast('Адрес изменён'); renderClient(); }
+    catch(e){ s.querySelector('#slErr').textContent = e.message; b.disabled = false; }
+  };
 }
 function renameSheet(c){
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Название</h1><input type="text" id="rnName" maxlength="80" value="'+esc(c.name)+'"><div class="err" id="rnErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="rnGo">Сохранить</button></div>');
@@ -190,15 +221,16 @@ function putFile(url, blob, onProgress){
     x.send(blob);
   });
 }
-function addVideoSheet(c){
-  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Новое видео</h1>' +
+function addVideoSheet(c, rep){
+  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>'+(rep ? 'Заменить видео' : 'Новое видео')+'</h1>' +
     '<label>Файл с видео</label><input type="file" id="avFile" accept="video/*">' +
-    '<label>Название ролика</label><input type="text" id="avTitle" maxlength="120" placeholder="Например, Вечер винила">' +
+    '<div id="avTitleBox"><label>Заголовок</label><input type="text" id="avTitle" maxlength="120" placeholder="Например, Вечер винила" spellcheck="true" lang="ru" autocapitalize="sentences"></div>' +
     '<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="avPack" checked style="width:auto"> Сжать видео (меньше места и быстрее грузится)</label>' +
     '<div class="sub" id="avInfo" style="margin-top:6px"></div>' +
     '<div id="avProg" style="display:none"><div class="bar"><i id="avBar"></i></div><div class="sub" id="avStatus"></div></div>' +
     '<div class="err" id="avErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="avGo">Загрузить</button></div>');
   var busy = false;
+  if (rep) s.querySelector('#avTitleBox').style.display = 'none';
   var file = s.querySelector('#avFile'), title = s.querySelector('#avTitle'), pack = s.querySelector('#avPack');
   var info = s.querySelector('#avInfo'), prog = s.querySelector('#avProg'), bar = s.querySelector('#avBar'), st = s.querySelector('#avStatus'), err = s.querySelector('#avErr'), go = s.querySelector('#avGo');
   function setP(f, t){ prog.style.display = ''; bar.style.width = Math.round(f * 100) + '%'; if (t) st.textContent = t; }
@@ -213,7 +245,7 @@ function addVideoSheet(c){
     var f = file.files[0];
     err.textContent = '';
     if (!f) { err.textContent = 'Выберите файл с видео'; return; }
-    if (!title.value.trim()) { err.textContent = 'Введите название ролика'; return; }
+    if (!rep && !title.value.trim()) { err.textContent = 'Введите заголовок'; return; }
     busy = true; go.disabled = true; file.disabled = true; title.disabled = true; pack.disabled = true;
     try {
       var blob = f;
@@ -237,6 +269,10 @@ function addVideoSheet(c){
       var pre = await call('presignUpload', { client_id: c.id, size: blob.size });
       await putFile(pre.put_url, blob, function(x){ setP(0.5 + x * 0.48, 'Отправляю… ' + Math.round(x * 100) + '%'); });
       setP(0.99, 'Добавляю в комнату…');
+      if (rep) {
+        await call('updateReel', { id: rep.id, video_url: pre.public_url });
+        rep.video_url = pre.public_url; busy = false; s.close(); toast('Видео заменено'); renderClient(); return;
+      }
       var r = await call('createReel', { client_id: c.id, video_url: pre.public_url, vibe_title: title.value });
       busy = false; s.close(); toast('Видео добавлено');
       state.reels.push(r.reel); renderClient(); editReelSheet(r.reel.id);
@@ -252,14 +288,18 @@ function editReelSheet(id){
   var url = (r.cta_url == null ? '' : String(r.cta_url)).trim();
   var mode = url.toLowerCase() === 'none' ? 'none' : (url ? 'link' : 'follow');
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Настройки ролика</h1>' +
-    '<label>Название</label><input type="text" id="erTitle" maxlength="120" value="'+esc(r.vibe_title)+'">' +
-    '<label>Описание</label><textarea id="erSub" maxlength="600">'+esc(r.vibe_subtitle)+'</textarea>' +
-    '<label>Место (подпись)</label><input type="text" id="erPlace" maxlength="160" value="'+esc(r.place)+'">' +
-    '<h2>Кнопка под роликом</h2><div class="seg" id="erMode"><button data-m="follow">Быть в курсе</button><button data-m="link">Своя ссылка</button><button data-m="none">Без кнопки</button></div>' +
-    '<div id="erBtnFields"><label>Текст кнопки</label><input type="text" id="erLabel" maxlength="40" placeholder="Быть в курсе событий" value="'+esc(r.cta_label)+'">' +
-    '<div id="erUrlBox"><label>Адрес ссылки</label><input type="text" id="erUrl" placeholder="https://..." autocapitalize="off" value="'+esc(mode==='link'?url:'')+'"></div></div>' +
+    '<div class="row" style="margin-bottom:6px"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><button class="btn sm sec" id="erVid">Заменить видео</button></div></div>' +
+    '<label>Заголовок</label><input type="text" id="erTitle" spellcheck="true" lang="ru" maxlength="120" value="'+esc(r.vibe_title)+'">' +
+    '<label>Подпись</label><textarea id="erSub" maxlength="600" spellcheck="true" lang="ru">'+esc(r.vibe_subtitle)+'</textarea>' +
+    '<label>Место (подпись)</label><input type="text" id="erPlace" spellcheck="true" lang="ru" maxlength="160" value="'+esc(r.place)+'">' +
+    '<h2>Кнопка под роликом</h2><label style="margin-top:0">Что делает кнопка при нажатии</label><div class="seg" id="erMode"><button data-m="follow">Подписывает на новости заведения</button><button data-m="link">Открывает ссылку</button><button data-m="none">Кнопки нет</button></div>' +
+    '<div id="erBtnFields"><label>Что написано на кнопке</label><input type="text" id="erLabel" spellcheck="true" lang="ru" maxlength="40" placeholder="Быть в курсе событий" value="'+esc(r.cta_label)+'">' +
+    '<div class="sub" style="margin-top:10px">Так увидит гость:</div><div class="btn sm" id="erPrev" style="display:inline-block;margin-top:6px;cursor:default"></div>' +
+    '<div id="erUrlBox"><label>Куда ведёт кнопка (адрес ссылки)</label><input type="text" id="erUrl" placeholder="https://..." autocapitalize="off" value="'+esc(mode==='link'?url:'')+'"></div></div>' +
     '<h2>Показ</h2><div class="seg" id="erAct"><button data-a="1">Показывается</button><button data-a="0">Скрыт</button></div>' +
-    '<div class="err" id="erErr"></div><div class="row" style="margin-top:18px"><button class="btn" id="erGo">Сохранить</button></div>');
+    '<div class="err" id="erErr"></div><div class="row" style="margin-top:18px"><button class="btn" id="erGo">Сохранить</button><button class="btn dng" id="erDel">Удалить ролик</button></div>');
+  s.querySelector('#erVid').onclick = function(){ s.close(); addVideoSheet(state.client, r); };
+  s.querySelector('#erDel').onclick = function(){ confirmSheet('Удалить ролик?', '«'+r.vibe_title+'» будет удалён без возможности вернуть. Если нужно только убрать ролик из показа, выберите «Скрыт».', 'Удалить ролик', async function(){ await call('deleteReel', { id: r.id }); state.reels = state.reels.filter(function(x){ return x.id !== r.id; }); s.close(); toast('Ролик удалён'); renderClient(); }); };
   var act = r.is_active ? '1' : '0';
   function paint(){
     s.querySelectorAll('#erMode button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === mode); });
@@ -269,6 +309,10 @@ function editReelSheet(id){
   }
   s.querySelectorAll('#erMode button').forEach(function(b){ b.onclick = function(){ mode = b.getAttribute('data-m'); paint(); }; });
   s.querySelectorAll('#erAct button').forEach(function(b){ b.onclick = function(){ act = b.getAttribute('data-a'); paint(); }; });
+  function prev(){ var t = s.querySelector('#erLabel').value.trim(); s.querySelector('#erPrev').textContent = t || (mode === 'link' ? 'Перейти' : 'Быть в курсе событий'); }
+  s.querySelector('#erLabel').addEventListener('input', prev);
+  s.querySelectorAll('#erMode button').forEach(function(b){ b.addEventListener('click', prev); });
+  prev();
   paint();
   s.querySelector('[data-x]').onclick = function(){ s.close(); };
   s.querySelector('#erGo').onclick = async function(){

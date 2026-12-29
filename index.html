@@ -759,6 +759,12 @@
           var inList = names.map(function(n){ return encodeURIComponent(n); }).join(',');
           var rows = await api('clients', 'select=id,slug,name&slug=in.(' + inList + ')&is_active=eq.true&limit=1');
           if (rows && rows.length) return rows[0];
+          // прежний адрес комнаты после смены адреса продолжает работать
+          var al = await api('client_slug_aliases', 'select=client_id&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
+          if (al && al.length) {
+            var byId = await api('clients', 'select=id,slug,name&id=eq.' + encodeURIComponent(al[0].client_id) + '&is_active=eq.true&limit=1');
+            if (byId && byId.length) return byId[0];
+          }
         } catch(e) { console.warn('loadClientBySlug error:', e); if (strict) throw e; }
         return null;
       }

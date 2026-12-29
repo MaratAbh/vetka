@@ -11,6 +11,8 @@
 <link rel="dns-prefetch" href="https://telegram.org">
 <link rel="preconnect" href="https://rlkjsjgktyltvxnfyski.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://rlkjsjgktyltvxnfyski.supabase.co">
+<link rel="preconnect" href="https://storage.yandexcloud.net" crossorigin>
+<link rel="dns-prefetch" href="https://storage.yandexcloud.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -1173,6 +1175,14 @@
 
         bindHandlers();
         refreshSubscriptionUI();
+        // пока человек листает заставку, первое видео уже начинает грузиться
+        try {
+          var warmIdx = 0, pp = parseStartParam();
+          if (pp.type === 'reel' && pp.value) {
+            for (var wi = 0; wi < slides.length; wi++) { if (slides[wi].dataset.id === pp.value) { warmIdx = wi; break; } }
+          }
+          rebuildVideoFor(warmIdx, false, false);
+        } catch(e){}
       }
 
       function renderSingleReel(reel){

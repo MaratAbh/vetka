@@ -1569,6 +1569,15 @@
           dismissOnboarding();
         });
 
+        // на компьютере заставку убираем колесом мыши и клавишами, не только щелчком
+        onboarding.addEventListener('wheel', function(e){
+          if (e.deltaY > 8) { e.preventDefault(); dismissOnboarding(); }
+        }, { passive: false });
+        document.addEventListener('keydown', function(e){
+          if (!onboarding || onboardingClosing) return;
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); dismissOnboarding(); }
+        });
+
         (function loadOnbFromHardcoded(){
           if (HARDCODED_MODE && HARDCODED_REELS.length > 0) {
             try {

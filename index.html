@@ -1283,8 +1283,27 @@
         try { if (v.parentNode) v.parentNode.removeChild(v); } catch(e){}
       }
 
-      function setActiveSlide(idx){
+      /* Самолечение видео: на айфоне ролик иногда не прогружается и остаётся чёрным.
+         Если у показанного ролика через несколько секунд нет кадра, пересоздаём его (до 3 раз). */
+      var healTimer = null, healIdx = -1, healTries = 0;
+      function armVideoHeal(idx, isRetry){
+        if (healIdx !== idx || !isRetry) { healIdx = idx; healTries = 0; }
+        clearTimeout(healTimer);
+        healTimer = setTimeout(function(){
+          if (currentIndex !== idx || !slides[idx]) return;
+          var v = getVideo(idx);
+          var dead = !v || v.error || v.readyState < 2;
+          if (!dead) return;
+          if (healTries >= 3) return;
+          healTries++;
+          try { unloadVideo(idx); } catch(e){}
+          setActiveSlide(idx, true);
+        }, healTries === 0 ? 3500 : 5000);
+      }
+
+      function setActiveSlide(idx, isRetry){
         if (!slides.length) return;
+        armVideoHeal(idx, !!isRetry);
 
         var KEEP_BACK = 1;
         var KEEP_FWD  = 1;

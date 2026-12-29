@@ -999,17 +999,15 @@
         try {
           var user = await authReady; if (!user) return { error: 'no_auth' };
           if (!bonusId) return { error: 'no_bonus' };
-          var tgId = readTgId();
+          // идентификатор Telegram сервер берёт из подписи, поэтому от клиента его не передаём
+          var token = null;
+          try { var sess = await supabaseClient.auth.getSession(); token = sess && sess.data && sess.data.session && sess.data.session.access_token; } catch(e){}
+          if (!token) return { error: 'no_auth' };
+          var r = await edgeCall('activateBonus', { bonus_id: bonusId, reel_id: reelId || null, access_token: token });
+          if (!r) { console.warn('activateBonus: edge call failed'); return { error: 'rpc_error' }; }
+          if (r.error) { console.warn('activateBonus error:', r.error); return { error: r.error === 'no_auth' ? 'no_auth' : 'rpc_error' }; }
 
-          var r = await supabaseClient.rpc('activate_bonus', {
-            p_bonus_id: bonusId,
-            p_reel_id: reelId || null,
-            p_tg_id: tgId
-          });
-
-          if (r.error) { console.warn('activate_bonus rpc error:', r.error); return { error: 'rpc_error' }; }
-
-          var row = r.data && r.data[0];
+          var row = r.row;
           if (!row) return { error: 'empty' };
           if (row.limit_reached) return { error: 'limit_reached' };
           if (row.error_code) return { error: row.error_code };

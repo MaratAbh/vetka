@@ -173,7 +173,7 @@ async function move(id, d){
 function slugSheet(c){
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Адрес комнаты</h1>' +
     '<label>Короткий адрес (латиницей)</label><input type="text" id="slName" maxlength="40" autocapitalize="off" autocomplete="off" value="'+esc(c.slug)+'">' +
-    '<div class="sub" style="margin-top:6px">Ссылка будет такой: https://t.me/vetkaevent_bot?startapp=c_<b id="slPrev">'+esc(c.slug)+'</b><br>Прежняя ссылка продолжит работать. Но новую нужно отдать заведению.</div>' +
+    '<div class="sub" style="margin-top:6px">Ссылка будет такой: https://t.me/vetkaevent_bot?startapp=c_<b id="slPrev">'+esc(c.slug)+'</b><br>Прежняя ссылка тоже останется рабочей.</div>' +
     '<div class="err" id="slErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="slGo">Сохранить</button></div>');
   var inp = s.querySelector('#slName');
   inp.addEventListener('input', function(){ s.querySelector('#slPrev').textContent = inp.value.trim().toLowerCase(); });

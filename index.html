@@ -56,6 +56,8 @@
 
   @keyframes onbTextIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 
+  .onb-venue{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(26px,8vw,34px);line-height:1.08;letter-spacing:-.02em;color:#fff;margin-bottom:14px;animation:onbTextIn .7s ease .15s both;overflow-wrap:anywhere;}
+  .onboarding.plain{background:radial-gradient(80% 50% at 50% 30%,#14141d 0%,#07070a 70%);}
   .onb-mark{width:44px;height:44px;color:#fff;margin-bottom:16px;animation:onbTextIn .7s ease .1s both;}
   .onb-mark svg{width:100%;height:100%;display:block;}
   .onb-logo{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(48px,15vw,68px);line-height:.94;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.7);animation:onbTextIn .7s ease .2s both;}
@@ -116,7 +118,7 @@
   .go-btn.subscribed{background:rgba(205,255,74,.14);color:#CDFF4A;border:1px solid rgba(205,255,74,.55);box-shadow:none;opacity:1;}
   .go-btn svg{width:14px;height:14px;flex:none;}
 
-  .actions-row{position:absolute;right:14px;bottom:calc(100% + 6px);display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:none;z-index:10;}
+  .actions-row{position:absolute;right:14px;bottom:calc(100% + 18px);display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:none;z-index:10;}
 
   .share-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:0;color:inherit;}
   .share-btn:disabled{opacity:.65;cursor:default;}
@@ -221,6 +223,7 @@
           <circle cx="20" cy="13" r="2.1" fill="#CDFF4A"/>
         </svg>
       </div>
+      <div class="onb-venue" id="onbVenue" style="display:none"></div>
       <div class="onb-logo">VETKA<em>.</em></div>
       <div class="onb-tag" data-i18n="onboard_tag">Меньше афиши. <em>Больше вайба.</em></div>
       <div class="onb-description" data-i18n="onboard_description">
@@ -721,10 +724,10 @@
 
       async function loadAllEvents(){
         try {
-          return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit)&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+          return await api('reels', 'select=*,bonuses(title,description,terms,button_text,status,starts_at,expires_at,total_limit),clients!inner(in_public_feed)&is_active=eq.true&reel_kind=eq.event&clients.in_public_feed=eq.true&order=sort_order.asc&limit=100');
         } catch(e) {
           console.warn('loadAllEvents embed failed, fallback to plain:', e);
-          return await api('reels', 'select=*&is_active=eq.true&reel_kind=eq.event&order=sort_order.asc&limit=100');
+          return await api('reels', 'select=*,clients!inner(in_public_feed)&is_active=eq.true&reel_kind=eq.event&clients.in_public_feed=eq.true&order=sort_order.asc&limit=100');
         }
       }
       async function loadReelById(id){
@@ -1393,7 +1396,7 @@
               var p = parseStartParam();
               if (p.type === 'client') {
                 var c = await loadClientBySlug(p.value);
-                if (c) return '&client_id=eq.' + encodeURIComponent(c.id);
+                if (c) { onbRoomMode = true; onbRoomName = c.name || ''; return '&client_id=eq.' + encodeURIComponent(c.id); }
               }
             } catch(e){}
             return '';
@@ -1402,6 +1405,7 @@
         return onbClientFilterP;
       }
 
+      var onbRoomMode = false, onbRoomName = '';
       var onbFirstLeft = false;
       var onbFirstRight = false;
       var onbMosaicShown = false;
@@ -1589,7 +1593,7 @@
 
           (function loadOnbFromSupabase(attempt){
             attempt = attempt || 1;
-            onbClientFilter().then(function(f){ return api('reels', 'select=*&is_active=eq.true' + f + '&order=sort_order.asc&limit=12'); })
+            onbClientFilter().then(function(f){ return api('reels', f ? 'select=*&is_active=eq.true' + f + '&order=sort_order.asc&limit=12' : 'select=*,clients!inner(in_public_feed)&is_active=eq.true&clients.in_public_feed=eq.true&order=sort_order.asc&limit=12'); })
               .then(function(rows){
                 if (!onboarding) return;
                 try {
@@ -1600,6 +1604,14 @@
                       var u = (r && (r.preview_url || r.video_url));
                       if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
                     }
+                  }
+                  if (onbRoomMode && urls.length < 4) {
+                    // в комнате меньше 4 роликов: вместо мозаики тёмный фон с названием заведения
+                    var vn = document.getElementById('onbVenue');
+                    if (vn && onbRoomName) { vn.textContent = onbRoomName; vn.style.display = ''; }
+                    onbMosaicShown = true;
+                    onboarding.classList.add('plain');
+                    return;
                   }
                   if (!urls.length) {
                     if (attempt < 5) return setTimeout(function(){ loadOnbFromSupabase(attempt + 1); }, 500 * attempt);

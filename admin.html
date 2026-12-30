@@ -145,7 +145,7 @@ function renderClient(){
       '<div style="display:flex;flex-direction:column;gap:6px"><button class="ic" data-act="up" '+(i===0?'disabled':'')+'>▲</button><button class="ic" data-act="down" '+(i===state.reels.length-1?'disabled':'')+'>▼</button></div></div>' +
       '</div>';
   });
-  h += '<h2>Настройки комнаты</h2><div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>';
+  h += '<h2>Настройки комнаты</h2><div class="card"><div style="margin-bottom:14px"><div class="name" style="font-size:14px">Подписка гостей</div><div class="sub" style="margin-bottom:8px">'+(c.sub_mode==='reel'?'Гость подписывается на каждый ролик отдельно. Рассылку можно отправить подписчикам одного ролика.':'Гость подписывается один раз на всю комнату. Мы запоминаем, с какого ролика он пришел.')+'</div><div class="seg" id="modeSw"><button data-m="venue" class="'+(c.sub_mode==='reel'?'':'on')+'">На всю комнату</button><button data-m="reel" class="'+(c.sub_mode==='reel'?'on':'')+'">По роликам</button></div></div><div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>';
   app.innerHTML = h;
   document.getElementById('bk').onclick = showClients;
   document.getElementById('cpy').onclick = function(){ copy(c.link); };
@@ -158,6 +158,10 @@ function renderClient(){
   document.querySelectorAll('#feedSw button').forEach(function(b){ b.onclick = async function(){
     var v = b.getAttribute('data-f') === '1'; if (v === !!c.in_public_feed) return;
     try { await call('updateClient', { id: c.id, in_public_feed: v }); c.in_public_feed = v; toast(v ? 'Ролики показываются в общей ленте' : 'Ролики убраны из общей ленты'); renderClient(); } catch(e){ toast(e.message); }
+  }; });
+  document.querySelectorAll('#modeSw button').forEach(function(b){ b.onclick = async function(){
+    var v = b.getAttribute('data-m'); if (v === (c.sub_mode === 'reel' ? 'reel' : 'venue')) return;
+    try { await call('updateClient', { id: c.id, sub_mode: v }); c.sub_mode = v; toast(v === 'reel' ? 'Подписка по роликам включена' : 'Подписка на всю комнату включена'); renderClient(); } catch(e){ toast(e.message); }
   }; });
   document.getElementById('slg').onclick = function(){ slugSheet(c); };
   document.getElementById('ren').onclick = function(){ renameSheet(c); };

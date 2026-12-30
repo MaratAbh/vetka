@@ -690,6 +690,14 @@
       var allEventReels = [];
       var mySubscribed = {};
       var myClientSubs = {};   // подписки на заведения: client_id -> true
+      var myReelSubs = {};     // подписки на ролики в комнатах с режимом «по роликам»: reel_id -> true
+      var clientModes = {};    // client_id -> 'venue' | 'reel'
+      // Подписка на этот ролик уже оформлена? (режим комнаты: на заведение или по роликам)
+      function followDone(reel){
+        if (!reel || !reel.client_id) return false;
+        if (clientModes[reel.client_id] === 'reel') return !!myReelSubs[reel.id];
+        return !!myClientSubs[reel.client_id];
+      }
       var myActivatedBonuses = {};
 
       var slides = [];
@@ -890,9 +898,18 @@
           if (resC && Array.isArray(resC.client_ids)) {
             resC.client_ids.forEach(function(id){ if (id) myClientSubs[id] = true; });
           }
+          if (resC && Array.isArray(resC.reel_ids)) {
+            resC.reel_ids.forEach(function(id){ if (id) myReelSubs[id] = true; });
+          }
         } catch(e){
           console.warn('loadMySubscriptions client subs error:', e);
         }
+
+        // 5. Режим подписки у каждой комнаты (на заведение или по роликам)
+        try {
+          var modes = await api('clients', 'select=id,sub_mode&is_active=eq.true&limit=200');
+          (modes || []).forEach(function(c){ if (c && c.id) clientModes[c.id] = c.sub_mode === 'reel' ? 'reel' : 'venue'; });
+        } catch(e){ console.warn('loadMySubscriptions modes error:', e); }
       }
 
       async function loadMyBonusActivations(){
@@ -974,7 +991,7 @@
       function goBtnHtml(reel){
         var state = ctaState(reel);
         if (state === 'hidden') return '';
-        if (state === 'follow' && reel.client_id && myClientSubs[reel.client_id]) return '';
+        if (state === 'follow' && followDone(reel)) return '';
         var isBonus = state === 'bonus';
         var activated = isBonus ? !!myActivatedBonuses[reel.bonus_id] : !!mySubscribed[reel.id];
         var cls = activated ? 'go-btn subscribed' : 'go-btn';
@@ -1008,7 +1025,7 @@
           if (!btn) return;
           var reel = findReelById(id);
           if (!reel) return;
-          if (ctaState(reel) === 'follow' && reel.client_id && myClientSubs[reel.client_id]) {
+          if (ctaState(reel) === 'follow' && followDone(reel)) {
             btn.remove();
             return;
           }
@@ -1886,9 +1903,10 @@
 
       async function subscribeToClient(reel){
         await askWriteAccess();
-        var res = await edgeCall('subscribeClient', { client_id: reel.client_id });
+        var res = await edgeCall('subscribeClient', { client_id: reel.client_id, reel_id: reel.id });
         if (!res || !res.ok) return false;
         myClientSubs[reel.client_id] = true;
+        if (res.mode === 'reel') { clientModes[reel.client_id] = 'reel'; myReelSubs[reel.id] = true; }
         refreshSubscriptionUI();
         if (!res.delivered) showSubHint();
         return true;

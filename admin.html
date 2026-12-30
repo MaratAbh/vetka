@@ -18,11 +18,12 @@ h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em
 .row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
 .name{font-weight:600}.sub{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
 .btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--lime);color:#0b0b0f}
-.btn.sec{background:#23232d;color:var(--fg)}.btn.sm{padding:7px 12px;font-size:13px}
+.btn.sec{background:#23232d;color:var(--fg)}.btn.sm{padding:9px 14px;font-size:13px;min-height:40px}
 .btn:disabled{opacity:.45;cursor:default}
-.ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#1b1b24;color:var(--fg);font-size:16px;cursor:pointer;flex:none}
+.ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#1b1b24;color:var(--fg);font-size:16px;cursor:pointer;flex:none}
 .ic:disabled{opacity:.3}
 label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
+input[type=checkbox]{accent-color:var(--lime)}
 input[type=text],textarea,select{width:100%;background:#101016;border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:10px 12px}
 textarea{min-height:84px;resize:vertical}
 .chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#23232d;color:var(--mut)}
@@ -91,7 +92,7 @@ function sheet(html){
 }
 
 function confirmSheet(title, text, okLabel, fn){
-  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>'+esc(title)+'</h1><div class="sub" style="font-size:15px;color:var(--fg)">'+esc(text)+'</div><div class="err" id="cfErr"></div><div class="row" style="margin-top:18px"><button class="btn dng" id="cfGo">'+esc(okLabel)+'</button><button class="btn sec" data-x2>Отмена</button></div>');
+  var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>'+esc(title)+'</h1><div class="sub" style="font-size:15px;color:var(--fg)">'+esc(text)+'</div><div class="err" id="cfErr"></div><div class="row" style="margin-top:18px"><button class="btn sec" data-x2>Отмена</button><button class="btn dng" id="cfGo">'+esc(okLabel)+'</button></div>');
   s.querySelector('[data-x]').onclick = function(){ s.close(); };
   s.querySelector('[data-x2]').onclick = function(){ s.close(); };
   s.querySelector('#cfGo').onclick = async function(){
@@ -104,7 +105,7 @@ function newRoomSheet(){
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>Новая комната</h1>' +
     '<label>Название заведения</label><input type="text" id="nrName" placeholder="Например, Любим кофе" maxlength="80">' +
     '<label>Короткий адрес (латиницей)</label><input type="text" id="nrSlug" placeholder="lyubim-kofe" maxlength="40" autocapitalize="off" autocomplete="off">' +
-    '<div class="sub" style="margin-top:6px">Адрес попадёт в ссылку. Потом менять не стоит: старая ссылка перестанет работать.</div>' +
+    '<div class="sub" style="margin-top:6px">Адрес попадет в ссылку комнаты. Позже его можно изменить, прежняя ссылка продолжит работать.</div>' +
     '<div class="err" id="nrErr"></div><div class="row" style="margin-top:16px"><button class="btn" id="nrGo">Создать</button></div>');
   var nm = s.querySelector('#nrName'), sl = s.querySelector('#nrSlug'), touched = false;
   var tr = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ы:'y',э:'e',ю:'yu',я:'ya',ь:'',ъ:'' };
@@ -134,15 +135,15 @@ function btnSummary(r){
 }
 function renderClient(){
   var c = state.client;
-  var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+'</h1>' +
+  var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+' <span class="chip '+(c.is_active?'on':'')+'" style="vertical-align:middle">'+(c.is_active?'работает':'выключена')+'</span></h1>' +
     '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button></div>' +
     '<div class="row" style="margin-top:12px;align-items:flex-start"><div class="grow"><div class="name" style="font-size:14px">В общей ленте</div><div class="sub">'+(c.in_public_feed?'Ролики этой комнаты видны всем в общей ленте.':'Ролики видны только по ссылке комнаты.')+'</div></div><div class="seg" id="feedSw" style="flex:none;flex-wrap:nowrap"><button data-f="1" class="'+(c.in_public_feed?'on':'')+'" style="min-width:64px">Да</button><button data-f="0" class="'+(c.in_public_feed?'':'on')+'" style="min-width:64px">Нет</button></div></div></div>' +
     '<h2>Ролики</h2><button class="btn" id="addVideo">+ Добавить видео</button>';
   if (!state.reels.length) h += '<div class="empty">В комнате пока нет роликов</div>';
   state.reels.forEach(function(r, i){
-    h += '<div class="card" data-id="'+esc(r.id)+'"><div class="row"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><div class="name">'+esc(r.vibe_title)+'</div><div class="sub">'+esc(btnSummary(r))+'</div><span class="chip '+(r.is_active?'on':'')+'">'+(r.is_active?'показывается':'скрыт')+'</span></div>' +
+    h += '<div class="card" data-id="'+esc(r.id)+'"><div class="row"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><div class="name">'+esc(r.vibe_title)+'</div><div class="sub">'+esc(btnSummary(r))+'</div><div class="row" style="margin-top:6px;justify-content:space-between"><span class="chip '+(r.is_active?'on':'')+'">'+(r.is_active?'показывается':'скрыт')+'</span><button class="btn sm sec" data-act="edit">Настроить</button></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:6px"><button class="ic" data-act="up" '+(i===0?'disabled':'')+'>▲</button><button class="ic" data-act="down" '+(i===state.reels.length-1?'disabled':'')+'>▼</button></div></div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn sm sec" data-act="edit">Настроить</button></div></div>';
+      '</div>';
   });
   h += '<h2>Настройки комнаты</h2><div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>';
   app.innerHTML = h;
@@ -229,7 +230,7 @@ function putFile(url, blob, onProgress){
 }
 function addVideoSheet(c, rep){
   var s = sheet('<div class="top"><button class="back" data-x>← Назад</button></div><h1>'+(rep ? 'Заменить видео' : 'Новое видео')+'</h1>' +
-    '<label>Файл с видео</label><input type="file" id="avFile" accept="video/*">' +
+    '<label>Файл с видео</label><input type="file" id="avFile" accept="video/*" style="display:none"><div class="row"><button type="button" class="btn sm sec" id="avPick">Выбрать видео</button><span class="sub" id="avName">Файл не выбран</span></div>' +
     '<div id="avTitleBox"><label>Заголовок</label><input type="text" id="avTitle" maxlength="120" placeholder="Например, Вечер винила" spellcheck="true" lang="ru" autocapitalize="sentences"></div>' +
     '<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="avPack" checked style="width:auto"> Сжать видео (меньше места и быстрее грузится)</label>' +
     '<div class="sub" id="avInfo" style="margin-top:6px"></div>' +
@@ -238,6 +239,8 @@ function addVideoSheet(c, rep){
   var busy = false;
   if (rep) s.querySelector('#avTitleBox').style.display = 'none';
   var file = s.querySelector('#avFile'), title = s.querySelector('#avTitle'), pack = s.querySelector('#avPack');
+  s.querySelector('#avPick').onclick = function(){ file.click(); };
+  file.addEventListener('change', function(){ s.querySelector('#avName').textContent = file.files && file.files[0] ? file.files[0].name : 'Файл не выбран'; });
   var info = s.querySelector('#avInfo'), prog = s.querySelector('#avProg'), bar = s.querySelector('#avBar'), st = s.querySelector('#avStatus'), err = s.querySelector('#avErr'), go = s.querySelector('#avGo');
   function setP(f, t){ prog.style.display = ''; bar.style.width = Math.round(f * 100) + '%'; if (t) st.textContent = t; }
   s.querySelector('[data-x]').onclick = function(){ if (busy) { toast('Подождите, идёт загрузка'); return; } s.close(); };

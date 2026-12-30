@@ -15,15 +15,12 @@ h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em
 .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .back{background:none;border:0;color:var(--lime);font:inherit;font-weight:600;padding:6px 0;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>.grow{flex:1 1 140px}.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
 .name{font-weight:600}.sub{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
 .btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--lime);color:#0b0b0f}
-.btn.sec{background:#23232d;color:var(--fg)}.btn.sm{padding:9px 14px;font-size:13px;min-height:40px}
-.btn.block{display:block;width:100%;text-align:center}.stack{display:flex;flex-direction:column;gap:8px}
-.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.hline{border-top:1px solid var(--line);margin:14px 0}
+.btn.sec{background:#23232d;color:var(--fg)}.btn.sm{padding:7px 12px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
-.ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#1b1b24;color:var(--fg);font-size:16px;cursor:pointer;flex:none}
+.ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#1b1b24;color:var(--fg);font-size:16px;cursor:pointer;flex:none}
 .ic:disabled{opacity:.3}
 label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
 input[type=text],textarea,select{width:100%;background:#101016;border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:10px 12px}
@@ -137,21 +134,17 @@ function btnSummary(r){
 }
 function renderClient(){
   var c = state.client;
-  var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+' <span class="chip '+(c.is_active?'on':'')+'" style="vertical-align:middle">'+(c.is_active?'работает':'выключена')+'</span></h1>' +
-    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><button class="btn sm block" id="cpy">Скопировать ссылку</button></div>' +
+  var h = '<div class="top"><button class="back" id="bk">← Все комнаты</button></div><h1>'+esc(c.name)+'</h1>' +
+    '<div class="card"><div class="sub">Ссылка комнаты</div><div class="link">'+esc(c.link)+'</div><div class="row"><button class="btn sm" id="cpy">Скопировать</button></div>' +
+    '<div class="row" style="margin-top:12px;align-items:flex-start"><div class="grow"><div class="name" style="font-size:14px">В общей ленте</div><div class="sub">'+(c.in_public_feed?'Ролики этой комнаты видны всем в общей ленте.':'Ролики видны только по ссылке комнаты.')+'</div></div><div class="seg" id="feedSw" style="flex:none;flex-wrap:nowrap"><button data-f="1" class="'+(c.in_public_feed?'on':'')+'" style="min-width:64px">Да</button><button data-f="0" class="'+(c.in_public_feed?'':'on')+'" style="min-width:64px">Нет</button></div></div></div>' +
     '<h2>Ролики</h2><button class="btn" id="addVideo">+ Добавить видео</button>';
   if (!state.reels.length) h += '<div class="empty">В комнате пока нет роликов</div>';
   state.reels.forEach(function(r, i){
-    h += '<div class="card" data-id="'+esc(r.id)+'"><div class="row"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><div class="name clamp">'+esc(r.vibe_title)+'</div><div class="sub">'+esc(btnSummary(r))+'</div><span class="chip '+(r.is_active?'on':'')+'">'+(r.is_active?'показывается':'скрыт')+'</span></div>' +
+    h += '<div class="card" data-id="'+esc(r.id)+'"><div class="row"><video class="thumb" muted playsinline preload="metadata" src="'+esc(r.video_url)+'#t=0.1"></video><div class="grow"><div class="name">'+esc(r.vibe_title)+'</div><div class="sub">'+esc(btnSummary(r))+'</div><span class="chip '+(r.is_active?'on':'')+'">'+(r.is_active?'показывается':'скрыт')+'</span></div>' +
       '<div style="display:flex;flex-direction:column;gap:6px"><button class="ic" data-act="up" '+(i===0?'disabled':'')+'>▲</button><button class="ic" data-act="down" '+(i===state.reels.length-1?'disabled':'')+'>▼</button></div></div>' +
-      '<div style="margin-top:10px"><button class="btn sm sec block" data-act="edit">Настроить ролик</button></div></div>';
+      '<div class="row" style="margin-top:10px"><button class="btn sm sec" data-act="edit">Настроить</button></div></div>';
   });
-  h += '<h2>Настройки комнаты</h2><div class="card">' +
-    '<div class="row" style="align-items:flex-start"><div class="grow"><div class="name" style="font-size:14px">Комната</div><div class="sub">'+(c.is_active?'Гости открывают комнату по ссылке.':'Выключена: гости видят «Комната недоступна».')+'</div></div><div class="seg" id="actSw" style="flex:none;flex-wrap:nowrap"><button data-a="1" class="'+(c.is_active?'on':'')+'" style="min-width:92px">Включена</button><button data-a="0" class="'+(c.is_active?'':'on')+'" style="min-width:92px">Выключена</button></div></div>' +
-    '<div class="hline"></div>' +
-    '<div class="row" style="align-items:flex-start"><div class="grow"><div class="name" style="font-size:14px">В общей ленте</div><div class="sub">'+(c.in_public_feed?'Ролики этой комнаты видны всем в общей ленте.':'Ролики видны только по ссылке комнаты.')+'</div></div><div class="seg" id="feedSw" style="flex:none;flex-wrap:nowrap"><button data-f="1" class="'+(c.in_public_feed?'on':'')+'" style="min-width:64px">Да</button><button data-f="0" class="'+(c.in_public_feed?'':'on')+'" style="min-width:64px">Нет</button></div></div>' +
-    '<div class="hline"></div>' +
-    '<div class="stack"><button class="btn sm sec block" id="ren">Переименовать комнату</button><button class="btn sm sec block" id="slg">Изменить адрес комнаты</button><button class="btn sm dng block" id="delRoom">Удалить комнату</button></div></div>';
+  h += '<h2>Настройки комнаты</h2><div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn sm sec" id="ren">Переименовать</button><button class="btn sm sec" id="slg">Изменить адрес</button><button class="btn sm sec" id="tgl">'+(c.is_active?'Выключить комнату':'Включить комнату')+'</button><button class="btn sm dng" id="delRoom">Удалить комнату</button></div></div>';
   app.innerHTML = h;
   document.getElementById('bk').onclick = showClients;
   document.getElementById('cpy').onclick = function(){ copy(c.link); };
@@ -167,10 +160,7 @@ function renderClient(){
   }; });
   document.getElementById('slg').onclick = function(){ slugSheet(c); };
   document.getElementById('ren').onclick = function(){ renameSheet(c); };
-  document.querySelectorAll('#actSw button').forEach(function(b){ b.onclick = async function(){
-    var v = b.getAttribute('data-a') === '1'; if (v === !!c.is_active) return;
-    try { await call('updateClient', { id: c.id, is_active: v }); c.is_active = v; toast(v ? 'Комната включена' : 'Комната выключена'); renderClient(); } catch(e){ toast(e.message); }
-  }; });
+  document.getElementById('tgl').onclick = async function(){ try { await call('updateClient', { id: c.id, is_active: !c.is_active }); c.is_active = !c.is_active; toast(c.is_active ? 'Комната включена' : 'Комната выключена'); renderClient(); } catch(e){ toast(e.message); } };
   app.querySelectorAll('.card[data-id]').forEach(function(card){
     var id = card.getAttribute('data-id');
     card.querySelector('[data-act=edit]').onclick = function(){ editReelSheet(id); };
